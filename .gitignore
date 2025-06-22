@@ -1,0 +1,11 @@
+# virtual environment
+.venv/
+
+# environment variables (api-keys)
+.env
+
+# mypy
+.mypy_cache
+
+# IDE
+.vscode/

@@ -9,3 +9,10 @@
 
 # IDE
 .vscode/
+
+# python cache
+__pycache__/
+
+# tests
+.coverage
+.pytest_cache

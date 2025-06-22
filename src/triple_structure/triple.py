@@ -1,6 +1,6 @@
 from pydantic import Field
 
-from interfaces import AbstractTriple
+from src.triple_structure.interfaces import AbstractTriple
 
 
 class Triple(AbstractTriple):

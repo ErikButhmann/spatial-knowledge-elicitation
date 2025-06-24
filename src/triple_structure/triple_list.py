@@ -1,3 +1,5 @@
+import json
+
 from pydantic import Field
 from networkx import DiGraph
 
@@ -121,3 +123,35 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
                     self._graph[triple.get_predicate()].add_edge(triple.get_subject(), triple.get_object())
 
         return self._graph
+
+    def save(self, filepath: str) -> None:
+        '''
+        Save the TripleList as a json file.
+
+        Args:
+            filepath (str): path to the file to save the TripleList.
+        '''
+        if not filepath.endswith('.json'):
+            raise ValueError('file must be a .json-file')
+        with open(filepath,mode='w', encoding="utf-8") as f:
+            f.write(self.model_dump_json())
+
+    @classmethod
+    def load(cls, filepath: str) -> 'TripleList[T]':
+        '''
+        Loads existing triples from a json file, validates if the contents match the model's structure and returns a new TripleList instance.
+        You need to specify the type-variable T since pydantic needs an implementation of AbstractTriple to validate the model.
+        Example-Usage: TripleList[Triple].load('some_file')
+
+        Args:
+            filepath (str): path to the file to load the TripleList.
+
+        Returns:
+            TripleList[AbstractTriple]: the list of Triples in the json-file.
+        '''
+        if not filepath.endswith('.json'):
+            raise ValueError('file must be a .json-file')
+        with open(filepath,mode='r', encoding="utf-8") as f:
+            loaded_model = f.read()
+        return cls.model_validate_json(loaded_model)
+

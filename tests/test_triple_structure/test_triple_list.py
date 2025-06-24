@@ -63,6 +63,13 @@ def graph_disjoint() -> DiGraph:
     mygraph.add_edge('Dresden', 'Berlin')
     return mygraph
 
+@pytest.fixture
+def file_content_triple_list() -> str:
+    return '{"triples":[{"subject":"Dresden","predicate":"within","object":"Germany"},{"subject":"Berlin","predicate":"within","object":"Germany"},{"subject":"Dresden","predicate":"disjoint","object":"Berlin"}]}'
+
+@pytest.fixture
+def file_content_bool_triple_list() -> str:
+    return '{"triples":[{"triple":{"subject":"Dresden","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Berlin","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Berlin"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Saxony"},"truthful":false},{"triple":{"subject":"Dresden","predicate":"crosses","object":"Saxony"},"truthful":false}]}'
 
 # tests
 @pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
@@ -153,3 +160,32 @@ def test_get_graph_correct_graphs_predicates_cached(container_type, predicate, e
     # testing if method works if it is run a second time 
     container_type.get_model_predicates()
     assert graphs_equal(container_type.get_graph()[predicate], expected)
+
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), lf('file_content_triple_list')), (lf('bool_triple_list'), lf('file_content_bool_triple_list'))])
+def test_save(test_value, expected, tmp_path):
+    f = tmp_path / 'test_save.json'
+    test_value.save(str(f))
+    with open(f,mode='r', encoding="utf-8") as loaded_file:
+            loaded_model = loaded_file.read()
+    assert loaded_model == expected
+
+@pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
+def test_save_wrong_file(test_value, tmp_path):
+    f = tmp_path / 'test_save.txt'
+    with pytest.raises(ValueError):
+        test_value.save(str(f))
+
+@pytest.mark.parametrize('test_value,expected', [(lf('file_content_triple_list'), lf('triple_list')), (lf('file_content_bool_triple_list'), lf('bool_triple_list'))])
+def test_load(test_value, expected, tmp_path):
+    f = tmp_path / 'test_load.json'
+    with open(f,mode='w', encoding="utf-8") as loaded_file:
+            loaded_file.write(test_value)
+    assert expected.__class__.load(str(f)) == expected
+
+@pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
+def test_load_wrong_file(test_value, tmp_path):
+    f = tmp_path / 'test_load.txt'
+    with open(f,mode='w', encoding="utf-8") as loaded_file:
+            loaded_file.write('some unimportant text')
+    with pytest.raises(ValueError):
+        test_value.load(str(f))

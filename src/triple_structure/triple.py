@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, ConfigDict
 
 from src.triple_structure.interfaces import AbstractTriple
 
@@ -31,6 +31,33 @@ class Triple(AbstractTriple):
         '''
         return True
 
+    def get_subject(self) -> str:
+        '''
+        Return the subject of the triple as a string.
+
+        Returns:
+            str: the subject
+        '''
+        return self.subject
+
+    def get_predicate(self) -> str:
+        '''
+        Return the predicate of the triple as a string.
+
+        Returns:
+            str: the predicate
+        '''
+        return self.predicate
+
+    def get_object(self) -> str:
+        '''
+        Return the object of the triple as a string.
+
+        Returns:
+            str: the object
+        '''
+        return self.object
+
 
 class BoolTriple(AbstractTriple):
     '''
@@ -58,3 +85,30 @@ class BoolTriple(AbstractTriple):
             bool: True if the triple is part of the model, else: False
         '''
         return self.truthful
+
+    def get_subject(self) -> str:
+        '''
+        Return the subject of the nested triple as a string.
+
+        Returns:
+            str: the subject
+        '''
+        return self.triple.get_subject()
+
+    def get_predicate(self) -> str:
+        '''
+        Return the predicate of the nested triple as a string.
+
+        Returns:
+            str: the predicate
+        '''
+        return self.triple.get_predicate()
+
+    def get_object(self) -> str:
+        '''
+        Return the object of the nested triple as a string.
+
+        Returns:
+            str: the object
+        '''
+        return self.triple.get_object()

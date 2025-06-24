@@ -33,6 +33,36 @@ class AbstractTriple(BaseModel, ABC):
         '''
         ...
 
+    @abstractmethod
+    def get_subject(self) -> str:
+        '''
+        Return the subject of the triple as a string.
+
+        Returns:
+            str: the subject
+        '''
+        ...
+
+    @abstractmethod
+    def get_predicate(self) -> str:
+        '''
+        Return the predicate of the triple as a string.
+
+        Returns:
+            str: the predicate
+        '''
+        ...
+
+    @abstractmethod
+    def get_object(self) -> str:
+        '''
+        Return the object of the triple as a string.
+
+        Returns:
+            str: the object
+        '''
+        ...
+
 
 class TripleContainer[T: AbstractTriple](BaseModel, ABC):
     '''
@@ -44,26 +74,62 @@ class TripleContainer[T: AbstractTriple](BaseModel, ABC):
 
     @abstractmethod
     def get_model_entities(self) -> set[str]:
+        '''
+        Get the names of the (spatial) entities from triples that are marked as belonging to the model.
+
+        Returns:
+            set[str]: names of the (spatial) entities.
+        '''
         ...
 
     @abstractmethod
     def get_all_entities(self) -> set[str]:
+        '''
+        Get the names of the (spatial) entities from all triples.
+
+        Returns:
+            set[str]: names of the (spatial) entities.
+        '''
         ...
 
     @abstractmethod
-    def get_model_relationships(self) -> set[str]:
+    def get_model_predicates(self) -> set[str]:
+        '''
+        Get the names of the predicates from triples that are marked as belonging to the model.
+
+        Returns:
+            set[str]: names of the predicates.
+        '''
         ...
 
     @abstractmethod
-    def get_all_relationships(self) -> set[str]:
+    def get_all_predicates(self) -> set[str]:
+        '''
+        Get the names of the predicates from all triples.
+
+        Returns:
+            set[str]: names of the predicates.
+        '''
         ...
 
     @abstractmethod
     def get_model_triples(self) -> set[T]:
+        '''
+        Get the triples which belong to the model.
+
+        Returns:
+            set[T: AbstractTriple]: the triples.
+        '''
         ...
 
     @abstractmethod
     def get_all_triples(self) -> set[T]:
+        '''
+        Get all triples of the TripleContainer.
+
+        Returns:
+            set[T: AbstractTriple]: the triples.
+        '''
         ...
 
     @abstractmethod

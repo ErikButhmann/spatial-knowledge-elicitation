@@ -27,3 +27,15 @@ def test_get_basic_triple(test_value, triple):
 @pytest.mark.parametrize("test_value,expected", [(lf('true_triple'), True), (lf('false_triple'), False)])
 def test_part_of_model(test_value, expected):
     assert test_value.part_of_model() == expected
+
+@pytest.mark.parametrize("test_value", [(lf('true_triple')), (lf('false_triple'))])
+def test_get_subject(test_value):
+    assert test_value.get_subject() == 'Dresden'
+
+@pytest.mark.parametrize("test_value", [(lf('true_triple')), (lf('false_triple'))])
+def test_get_predicate(test_value):
+    assert test_value.get_predicate() == 'within'
+
+@pytest.mark.parametrize("test_value", [(lf('true_triple')), (lf('false_triple'))])
+def test_get_object(test_value):
+    assert test_value.get_object() == 'Saxony'

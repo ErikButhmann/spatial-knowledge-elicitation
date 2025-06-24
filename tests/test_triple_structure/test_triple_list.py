@@ -52,12 +52,24 @@ def bool_triple_list(bool_triple1, bool_triple2, bool_triple3, bool_triple4, boo
 def test_get_model_entities(test_value, expected):
     assert test_value.get_model_entities() == expected
 
+@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
+def test_get_model_entities_cached(test_value, expected):
+    # testing if second invocation returns same result (testing other branch of if-condition)
+    test_value.get_model_entities()
+    assert test_value.get_model_entities() == expected
+
 @pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin', 'Saxony'})])
 def test_get_all_entities(test_value, expected):
     assert test_value.get_all_entities() == expected
 
 @pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
 def test_get_model_predicates(test_value, expected):
+    assert test_value.get_model_predicates() == expected
+
+@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
+def test_get_model_predicates_cached(test_value, expected):
+    # testing if second invocation returns same result (testing other branch of if-condition)
+    test_value.get_model_predicates()
     assert test_value.get_model_predicates() == expected
 
 @pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint', 'crosses'})])

@@ -86,4 +86,38 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
         # (pylance does not recognize set comprehension correctly and frozen triples are hashable)
 
     def get_graph(self) -> dict[str, DiGraph]:
-        raise NotImplementedError
+        '''
+        Provides a graph representation of the model represented by this Container. Returns a dictionary which keys are the predicates in the model.
+        For each predicate there exists one networkx.DiGraph representing the graph for this specific predicate.
+        An edge is only drawn if the predicate is part of the model for these two entities as denotet by the part_of_model() method of the triple.
+
+        Returns:
+            dict[str, DiGraph]: dictionary with predicate names as keys and graphs as values
+        '''
+        if not self._graph:
+            # entities and relationships are needed in the following
+            # therefore, we need to create these sets if they are not present yet
+            if not self._model_entities:
+                # get_model_entities() overwrites self._model_entities, so this assignment is not neccessary but done anyway for safety reasons since the assignment in get_model_entities() is implicit
+                self._model_entities = self.get_model_entities()
+            if not self._model_predicates:
+                # get_model_predicates() overwrites self._model_predicates, so this assignment is not neccessary but done anyway for safety reasons since the assignment in get_model_predicates() is implicit
+                self._model_predicates = self.get_model_predicates()
+
+            # helper-function for dict-comprehension
+            def create_edgeless_digraph():
+                '''
+                Create a DiGraph instance with all model entities as nodes but no relationships
+                '''
+                graph = DiGraph()
+                graph.add_nodes_from(self._model_entities)
+                return graph
+
+            # each key receives a graph with all entities as nodes but no edges (see function above)
+            self._graph = {predicate:create_edgeless_digraph() for predicate in self._model_predicates}
+
+            for triple in self.triples:
+                if triple.part_of_model():
+                    self._graph[triple.get_predicate()].add_edge(triple.get_subject(), triple.get_object())
+
+        return self._graph

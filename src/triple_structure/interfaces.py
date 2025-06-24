@@ -134,4 +134,11 @@ class TripleContainer[T: AbstractTriple](BaseModel, ABC):
 
     @abstractmethod
     def get_graph(self) -> dict[str, DiGraph]:
+        '''
+        Provides a graph representation of the model represented by this Container. Returns a dictionary which keys are the predicates in the model.
+        For each predicate there exists one networkx.DiGraph representing the graph for this specific predicate.
+
+        Returns:
+            dict[str, DiGraph]: dictionary with predicate names as keys and graphs as values
+        '''
         ...

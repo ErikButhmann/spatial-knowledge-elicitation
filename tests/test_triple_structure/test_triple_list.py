@@ -1,6 +1,9 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
+from networkx import DiGraph
+from networkx.utils.misc import graphs_equal
+
 from src.triple_structure.triple import Triple
 from src.triple_structure.triple import BoolTriple
 from src.triple_structure.triple_list import TripleList
@@ -46,46 +49,107 @@ def triple_list(triple1, triple2, triple3) -> TripleList[Triple]:
 def bool_triple_list(bool_triple1, bool_triple2, bool_triple3, bool_triple4, bool_triple5) -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[bool_triple1, bool_triple2, bool_triple3, bool_triple4, bool_triple5])
 
+@pytest.fixture
+def graph_within() -> DiGraph:
+    mygraph: DiGraph = DiGraph()
+    mygraph.add_nodes_from({'Dresden', 'Germany', 'Berlin'})
+    mygraph.add_edges_from([('Dresden', 'Germany'), ('Berlin', 'Germany')])
+    return mygraph
+
+@pytest.fixture
+def graph_disjoint() -> DiGraph:
+    mygraph: DiGraph = DiGraph()
+    mygraph.add_nodes_from({'Dresden', 'Germany', 'Berlin'})
+    mygraph.add_edge('Dresden', 'Berlin')
+    return mygraph
+
 
 # tests
-@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
 def test_get_model_entities(test_value, expected):
     assert test_value.get_model_entities() == expected
 
-@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
 def test_get_model_entities_cached(test_value, expected):
     # testing if second invocation returns same result (testing other branch of if-condition)
     test_value.get_model_entities()
     assert test_value.get_model_entities() == expected
 
-@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin', 'Saxony'})])
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin', 'Saxony'})])
 def test_get_all_entities(test_value, expected):
     assert test_value.get_all_entities() == expected
 
-@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
 def test_get_model_predicates(test_value, expected):
     assert test_value.get_model_predicates() == expected
 
-@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
 def test_get_model_predicates_cached(test_value, expected):
     # testing if second invocation returns same result (testing other branch of if-condition)
     test_value.get_model_predicates()
     assert test_value.get_model_predicates() == expected
 
-@pytest.mark.parametrize("test_value,expected", [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint', 'crosses'})])
+@pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint', 'crosses'})])
 def test_get_all_predicates(test_value, expected):
     assert test_value.get_all_predicates() == expected
 
-@pytest.mark.parametrize("test_value,expected",
+@pytest.mark.parametrize('test_value,expected',
         [(lf('triple_list'), {lf('triple1'), lf('triple2'), lf('triple3')}),
           (lf('bool_triple_list'), {lf('bool_triple1'), lf('bool_triple2'), lf('bool_triple3')})])
 def test_get_model_triples(test_value, expected):
     assert test_value.get_model_triples() == expected
 
-@pytest.mark.parametrize("test_value,expected", [
+@pytest.mark.parametrize('test_value,expected', [
     (lf('triple_list'),
         {lf('triple1'), lf('triple2'), lf('triple3')}),
     (lf('bool_triple_list'),
         {lf('bool_triple1'), lf('bool_triple2'), lf('bool_triple3'), lf('bool_triple4'), lf('bool_triple5')})])
 def test_get_all_triples(test_value, expected):
     assert test_value.get_all_triples() == expected
+
+@pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
+def test_get_graph_dict_keys(test_value):
+    assert test_value.get_graph().keys() == {'within', 'disjoint'}
+
+@pytest.mark.parametrize('container_type,predicate,expected', [
+    (lf('triple_list'), 'within', lf('graph_within')),
+    (lf('triple_list'), 'disjoint', lf('graph_disjoint')),
+    (lf('bool_triple_list'), 'within', lf('graph_within')),
+    (lf('bool_triple_list'), 'disjoint', lf('graph_disjoint'))
+    ])
+def test_get_graph_correct_graphs(container_type, predicate, expected):
+    assert graphs_equal(container_type.get_graph()[predicate], expected)
+
+@pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
+def test_get_graph_dict_keys_entities_cached(test_value):
+    # testing if method works if it is run a second time 
+    test_value.get_model_entities()
+    assert test_value.get_graph().keys() == {'within', 'disjoint'}
+
+@pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
+def test_get_graph_dict_keys_predicates_cached(test_value):
+    # testing if method works if it is run a second time 
+    test_value.get_model_predicates()
+    assert test_value.get_graph().keys() == {'within', 'disjoint'}
+
+@pytest.mark.parametrize('container_type,predicate,expected', [
+    (lf('triple_list'), 'within', lf('graph_within')),
+    (lf('triple_list'), 'disjoint', lf('graph_disjoint')),
+    (lf('bool_triple_list'), 'within', lf('graph_within')),
+    (lf('bool_triple_list'), 'disjoint', lf('graph_disjoint'))
+    ])
+def test_get_graph_correct_graphs_entities_cached(container_type, predicate, expected):
+    # testing if method works if it is run a second time 
+    container_type.get_model_entities()
+    assert graphs_equal(container_type.get_graph()[predicate], expected)
+
+@pytest.mark.parametrize('container_type,predicate,expected', [
+    (lf('triple_list'), 'within', lf('graph_within')),
+    (lf('triple_list'), 'disjoint', lf('graph_disjoint')),
+    (lf('bool_triple_list'), 'within', lf('graph_within')),
+    (lf('bool_triple_list'), 'disjoint', lf('graph_disjoint'))
+    ])
+def test_get_graph_correct_graphs_predicates_cached(container_type, predicate, expected):
+    # testing if method works if it is run a second time 
+    container_type.get_model_predicates()
+    assert graphs_equal(container_type.get_graph()[predicate], expected)

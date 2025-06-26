@@ -1,5 +1,4 @@
 import pytest
-from pytest_lazy_fixtures import lf
 
 from src.triple_structure.triple import Triple
 from src.triple_structure.triple_list import TripleList

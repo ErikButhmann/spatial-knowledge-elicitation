@@ -15,14 +15,14 @@ class TripleListDfGenerator(TripleContainerGenerator[geopd.GeoDataFrame, Triple]
     column names of the geometry column and the names column when initialising.
     '''
 
-    def __init__(self, geom_col: str, name_col: str):
+    def __init__(self, name_col: str, geom_col: str = 'geometry'):
         '''
         Implementation of the TripleContainerGenerator interface. Allows creating a TripleList
         with basic Triples from a geopandas Geodataframe. Therefore, one has to provide the
         column names of the geometry column and the names column when initialising.
 
         Args:
-            geom_col (str): name of the column in the geodataframe that provides the geometries
+            geom_col (str): name of the column in the geodataframe that provides the geometries. Default: 'geometry'
             name_col (str): name of the column in the geodataframe that provides the names of the entities
         '''
         self._geom_col = geom_col

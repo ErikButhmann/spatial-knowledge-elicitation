@@ -1,0 +1,1 @@
+This directory should provide data to be used, for example, as ground truth.

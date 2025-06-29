@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 
 from pydantic import BaseModel, ConfigDict
 from networkx import DiGraph
@@ -140,5 +141,30 @@ class TripleContainer[T: AbstractTriple](BaseModel, ABC):
 
         Returns:
             dict[str, DiGraph]: dictionary with predicate names as keys and graphs as values
+        '''
+        ...
+
+
+class TripleContainerGenerator[E, T:AbstractTriple](ABC):
+    '''
+    Interface for the generation of spatial relationship triple containers.
+    Provides a contract (it's method) for methods that can create triples based on
+    entities and relationships .
+    '''
+
+    @abstractmethod
+    def create_triple_container(self, entities: E, relationships: list[Callable]) -> TripleContainer[T]:
+        '''
+        Contract for the creation of TripleContainers based on given entities and relationships
+
+        Args:
+            entities(E: any):   Any object that provides entities. Implementations of this method should
+                                provide a binding for E, for example a geopandas.GeoDataFrame.
+            relationships(list[Callable]):  A list of functions. Each function represents one relationship and
+                                            should indicate (e.g. with boolean output) if the relationship is
+                                            valid for two entities.
+        
+        Returns:
+            TripleContainer[T: AbstractTriple]: A TripleContainer with the resulting triples.
         '''
         ...

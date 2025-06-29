@@ -10,6 +10,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
     Implementation of a spatial relationship model using a list of triples. The triples must be an implementation of AbstractTriple.
     '''
 
+    # note: since we use a list here, equality tests of two TripleLists with exactly the same Triples in a different order will return False
     triples: list[T] = Field(frozen=True)
 
     # private attributes for speeding up retrieval of sets

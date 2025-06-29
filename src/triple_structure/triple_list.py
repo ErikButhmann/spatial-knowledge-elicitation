@@ -1,4 +1,4 @@
-import json
+from typing import Any
 
 from pydantic import Field
 from networkx import DiGraph
@@ -156,3 +156,27 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
             loaded_model = f.read()
         return cls.model_validate_json(loaded_model)
 
+    @classmethod
+    def model_parametrized_name(cls, params: tuple[type[Any], ...]) -> str:
+        # it is neccessary to overwrite this method because the apis cannot handle
+        # a class title in the json-schema which contains []
+        # docstring is copied from pydantic source
+        """Compute the class name for parametrizations of generic classes.
+
+        This method can be overridden to achieve a custom naming scheme for generic BaseModels.
+
+        Args:
+            params: Tuple of types of the class. Given a generic class
+                `Model` with 2 type variables and a concrete model `Model[str, int]`,
+                the value `(str, int)` would be passed to `params`.
+
+        Returns:
+            String representing the new class where `params` are passed to `cls` as type variables.
+
+        Raises:
+            TypeError: Raised when trying to generate concrete names for non-generic models.
+        """
+        model_title = super().model_parametrized_name(params)
+        model_title = model_title.replace('[', '_')
+        model_title = model_title.replace(']', '_')
+        return model_title

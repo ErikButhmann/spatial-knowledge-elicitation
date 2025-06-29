@@ -1,6 +1,8 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
+from re import fullmatch
+
 from networkx import DiGraph
 from networkx.utils.misc import graphs_equal
 
@@ -189,3 +191,8 @@ def test_load_wrong_file(test_value, tmp_path):
             loaded_file.write('some unimportant text')
     with pytest.raises(ValueError):
         test_value.load(str(f))
+
+@pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
+def test_model_parametrized_name(test_value):
+    # ensures class title can be handled by the used APIs
+    assert fullmatch('^[a-zA-Z0-9_-]+$', test_value.model_parametrized_name(tuple())) is not None

@@ -134,6 +134,26 @@ class TripleContainer[T: AbstractTriple](BaseModel, ABC):
         ...
 
     @abstractmethod
+    def get_model_triples_by_predicate(self) -> dict[str, set[T]]:
+        '''
+        Get the triples which belong to the model mapped to their predicate.
+
+        Returns:
+            dict[str, T: AbstractTriple]: a dict with the predicates as keys and sets of the triples with this predicate as values
+        '''
+        ...
+
+    @abstractmethod
+    def get_all_triples_by_predicate(self) -> dict[str, set[T]]:
+        '''
+        Get all triples of the TripleContainer mapped to their predicate.
+
+        Returns:
+            dict[str, T: AbstractTriple]: a dict with the predicates as keys and sets of the triples with this predicate as values
+        '''
+        ...
+
+    @abstractmethod
     def get_graph(self) -> dict[str, DiGraph]:
         '''
         Provides a graph representation of the model represented by this Container. Returns a dictionary which keys are the predicates in the model.

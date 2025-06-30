@@ -24,6 +24,10 @@ def triple3() -> Triple:
     return Triple(subject='Dresden', predicate='disjoint', object='Berlin')
 
 @pytest.fixture
+def triple4() -> Triple:
+    return Triple(subject='Elbe', predicate='crosses', object='Hamburg')
+
+@pytest.fixture
 def bool_triple1(triple1) -> BoolTriple:
     return BoolTriple(triple=triple1, truthful=True)
 
@@ -46,6 +50,10 @@ def bool_triple5() -> BoolTriple:
 @pytest.fixture
 def triple_list(triple1, triple2, triple3) -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def triple_list2(triple1, triple2, triple3, triple4) -> TripleList[Triple]:
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
 def bool_triple_list(bool_triple1, bool_triple2, bool_triple3, bool_triple4, bool_triple5) -> TripleList[BoolTriple]:
@@ -79,9 +87,12 @@ def test_get_model_entities(test_value, expected):
     assert test_value.get_model_entities() == expected
 
 @pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin'})])
-def test_get_model_entities_cached(test_value, expected):
+def test_get_model_entities_cached(test_value, expected, triple_list2):
     # testing if second invocation returns same result (testing other branch of if-condition)
     test_value.get_model_entities()
+    # testing if entities are saved for the instance and not the class
+    # if everything is correct, calling .get_model_entities() on another instance should not change anything
+    triple_list2.get_model_entities()
     assert test_value.get_model_entities() == expected
 
 @pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'Dresden', 'Germany', 'Berlin'}), (lf('bool_triple_list'), {'Dresden', 'Germany', 'Berlin', 'Saxony'})])
@@ -93,9 +104,12 @@ def test_get_model_predicates(test_value, expected):
     assert test_value.get_model_predicates() == expected
 
 @pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint'})])
-def test_get_model_predicates_cached(test_value, expected):
+def test_get_model_predicates_cached(test_value, expected, triple_list2):
     # testing if second invocation returns same result (testing other branch of if-condition)
     test_value.get_model_predicates()
+    # testing if predicates are saved for the instance and not the class
+    # if everything is correct, calling .get_model_predicates() on another instance should not change anything
+    triple_list2.get_model_predicates()
     assert test_value.get_model_predicates() == expected
 
 @pytest.mark.parametrize('test_value,expected', [(lf('triple_list'), {'within', 'disjoint'}), (lf('bool_triple_list'), {'within', 'disjoint', 'crosses'})])
@@ -108,6 +122,17 @@ def test_get_all_predicates(test_value, expected):
 def test_get_model_triples(test_value, expected):
     assert test_value.get_model_triples() == expected
 
+@pytest.mark.parametrize('test_value,expected',
+        [(lf('triple_list'), {lf('triple1'), lf('triple2'), lf('triple3')}),
+          (lf('bool_triple_list'), {lf('bool_triple1'), lf('bool_triple2'), lf('bool_triple3')})])
+def test_get_model_triples_cached(test_value, expected, triple_list2):
+    # testing if second invocation returns same result (testing other branch of if-condition)
+    test_value.get_model_triples()
+    # testing if triples are saved for the instance and not the class
+    # if everything is correct, calling .get_model_triples() on another instance should not change anything
+    triple_list2.get_model_triples()
+    assert test_value.get_model_triples() == expected
+
 @pytest.mark.parametrize('test_value,expected', [
     (lf('triple_list'),
         {lf('triple1'), lf('triple2'), lf('triple3')}),
@@ -115,6 +140,31 @@ def test_get_model_triples(test_value, expected):
         {lf('bool_triple1'), lf('bool_triple2'), lf('bool_triple3'), lf('bool_triple4'), lf('bool_triple5')})])
 def test_get_all_triples(test_value, expected):
     assert test_value.get_all_triples() == expected
+
+@pytest.mark.parametrize('test_value,expected',
+        [(lf('triple_list'), {'within': {lf('triple1'), lf('triple2')}, 'disjoint': {lf('triple3')}}),
+          (lf('bool_triple_list'), {'within': {lf('bool_triple1'), lf('bool_triple2')}, 'disjoint': {lf('bool_triple3')}})])
+def test_get_model_triples_by_predicate(test_value, expected):
+    assert test_value.get_model_triples_by_predicate() == expected
+
+@pytest.mark.parametrize('test_value,expected',
+        [(lf('triple_list'), {'within': {lf('triple1'), lf('triple2')}, 'disjoint': {lf('triple3')}}),
+          (lf('bool_triple_list'), {'within': {lf('bool_triple1'), lf('bool_triple2')}, 'disjoint': {lf('bool_triple3')}})])
+def test_get_model_triples_by_predicate_cached(test_value, expected, triple_list2):
+    # testing if second invocation returns same result (testing other branch of if-condition)
+    test_value.get_model_triples_by_predicate()
+    # testing if triples are saved for the instance and not the class
+    # if everything is correct, calling .get_model_triples_by_predicate() on another instance should not change anything
+    triple_list2.get_model_triples_by_predicate()
+    assert test_value.get_model_triples_by_predicate() == expected
+
+@pytest.mark.parametrize('test_value,expected', [
+    (lf('triple_list'),
+        {'within': {lf('triple1'), lf('triple2')}, 'disjoint': {lf('triple3')}}),
+    (lf('bool_triple_list'),
+        {'within': {lf('bool_triple1'), lf('bool_triple2')}, 'disjoint': {lf('bool_triple3'), lf('bool_triple4')}, 'crosses': {lf('bool_triple5')}})])
+def test_get_all_triples_by_predicate(test_value, expected):
+    assert test_value.get_all_triples_by_predicate() == expected
 
 @pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
 def test_get_graph_dict_keys(test_value):
@@ -127,6 +177,19 @@ def test_get_graph_dict_keys(test_value):
     (lf('bool_triple_list'), 'disjoint', lf('graph_disjoint'))
     ])
 def test_get_graph_correct_graphs(container_type, predicate, expected):
+    assert graphs_equal(container_type.get_graph()[predicate], expected)
+
+@pytest.mark.parametrize('container_type,predicate,expected', [
+    (lf('triple_list'), 'within', lf('graph_within')),
+    (lf('triple_list'), 'disjoint', lf('graph_disjoint')),
+    (lf('bool_triple_list'), 'within', lf('graph_within')),
+    (lf('bool_triple_list'), 'disjoint', lf('graph_disjoint'))
+    ])
+def test_get_graph_correct_graphs_cached(container_type, predicate, expected, triple_list2):
+    container_type.get_graph()
+    # testing if graphs are saved for the instance and not the class
+    # if everything is correct, calling .get_graph() on another instance should not change anything
+    triple_list2.get_graph()
     assert graphs_equal(container_type.get_graph()[predicate], expected)
 
 @pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])

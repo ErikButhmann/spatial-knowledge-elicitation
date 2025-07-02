@@ -1,8 +1,11 @@
 from abc import ABC, abstractmethod
 from typing import TypedDict
+from copy import deepcopy
 
 from src.evaluation.interfaces import ModelEvaluation
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
+from src.triple_structure.triple_list import TripleList
+from src.triple_structure.triple import Triple
 
 
 class Statistics(ModelEvaluation, ABC):
@@ -172,6 +175,27 @@ class Statistics(ModelEvaluation, ABC):
                                                 truth-model. Often the overall-value will be the result of an aggregation of the single
                                                 relationship-values.
         '''
+        # check if test model does not have more relationships and/or entities than the ground truth
+        predicate_overhead = test.get_model_predicates().difference(truth.get_model_predicates())
+        entities_overhead = test.get_model_entities().difference(truth.get_model_entities())
+
+        if len(predicate_overhead) > 0 or len(entities_overhead) > 0:
+            # make deep copy of test to prevent altering original test-model
+            test_model_triples = deepcopy(test.get_model_triples_by_predicate())
+            for pred in predicate_overhead:
+                # remove all predicates which are not in truth
+                del test_model_triples[pred]
+            correct_triple_list = []
+            for triple_set in test_model_triples.values():
+                for triple in triple_set:
+                    # remove all triples which have entities that are not in truth
+                    # i.e. only add triples to new list which entities are not in the overhead
+                    if not (triple.get_subject() in entities_overhead or triple.get_object() in entities_overhead):
+                        # constructing completely new Triple ensures flexibility with future code changes in Triple or TripleList
+                        correct_triple_list.append(Triple(subject=triple.get_subject(), predicate=triple.get_predicate(), object=triple.get_object()))
+            # overwrite test triple list with shortened version
+            test = TripleList[Triple](triples= correct_triple_list) #type:ignore
+
         # maybe use numpy.multiply here instead of simple loops (could be better for performance)
         numerator_dict = self.numerator(truth, test)
         denominator_dict = self.denominator(truth, test)

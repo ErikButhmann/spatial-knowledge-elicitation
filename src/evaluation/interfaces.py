@@ -10,8 +10,8 @@ class ModelEvaluation(ABC):
 
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following method
     class EvalDict(TypedDict):
-        overall: float
-        relationships: dict[str, float]
+        overall: float | None
+        relationships: dict[str, float | None]
 
     @abstractmethod
     def compare_models(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> EvalDict:

@@ -1,0 +1,178 @@
+import pytest
+from pytest_lazy_fixtures import lf
+
+from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.statistics import Statistics, Precision
+from src.triple_structure.triple import Triple
+from src.triple_structure.triple_list import TripleList
+
+# fixtures
+@pytest.fixture
+def true_triple_list() -> TripleList[Triple]:
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def input_triple_list1() -> TripleList[Triple]:
+    '''tests same models, i.e. no FP or FN.
+    '''
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def expected_triple_list1() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    precision: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+    return {'numerator': numerator, 'denominator':denominator, 'precision':precision}
+
+@pytest.fixture
+def input_triple_list2() -> TripleList[Triple]:
+    '''tests slightly changed models.
+    '''
+    triple1 = Triple(subject='Germany', predicate='within', object='Dresden')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def expected_triple_list2() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    numerator: Statistics.CountDict = {'overall':2, 'relationships': {'within':1 , 'disjoint':1}}
+    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    precision: ModelEvaluation.EvalDict = {'overall':2/3, 'relationships': {'within':1/2 , 'disjoint':1}}
+    return {'numerator': numerator, 'denominator':denominator, 'precision':precision}
+
+@pytest.fixture
+def input_triple_list3() -> TripleList[Triple]:
+    '''tests slightly changed model with one triple more.
+    '''
+    triple1 = Triple(subject='Germany', predicate='within', object='Dresden')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='within', object='Germany')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def expected_triple_list3() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: Statistics.CountDict = {'overall':4, 'relationships': {'within':3 , 'disjoint':1}}
+    precision: ModelEvaluation.EvalDict = {'overall':3/4, 'relationships': {'within':2/3 , 'disjoint':1}}
+    return {'numerator': numerator, 'denominator':denominator, 'precision':precision}
+
+@pytest.fixture
+def input_triple_list4() -> TripleList[Triple]:
+    '''tests TripleList with only one triple thats true.
+    '''
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    return TripleList[Triple](triples=[triple2])
+
+@pytest.fixture
+def expected_triple_list4() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    numerator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
+    denominator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
+    precision: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':None}}
+    return {'numerator': numerator, 'denominator':denominator, 'precision':precision}
+
+@pytest.fixture
+def input_triple_list5() -> TripleList[Triple]:
+    '''tests TripleList with only one triple thats false.
+    '''
+    triple2 = Triple(subject='Germany', predicate='within', object='Berlin')
+    return TripleList[Triple](triples=[triple2])
+
+@pytest.fixture
+def expected_triple_list5() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
+    precision: ModelEvaluation.EvalDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':None}}
+    return {'numerator': numerator, 'denominator':denominator, 'precision':precision}
+
+@pytest.fixture
+def input_triple_list6() -> TripleList[Triple]:
+    '''tests completely false model
+    '''
+    triple1 = Triple(subject='Germany', predicate='within', object='Dresden')
+    triple2 = Triple(subject='Germany', predicate='within', object='Berlin')
+    triple3 = Triple(subject='Germany', predicate='disjoint', object='Germany')
+    triple4 = Triple(subject='Dresden', predicate='disjoint', object='Dresden')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def expected_triple_list6() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: Statistics.CountDict = {'overall':4, 'relationships': {'within':2 , 'disjoint':2}}
+    precision: ModelEvaluation.EvalDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    return {'numerator': numerator, 'denominator':denominator, 'precision':precision}
+
+@pytest.fixture
+def input_triple_list7() -> TripleList[Triple]:
+    '''model with additional entity
+    '''
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='disjoint', object='Bremen')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def expected_triple_list7() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    precision: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+    return {'precision':precision}
+
+@pytest.fixture
+def input_triple_list8() -> TripleList[Triple]:
+    '''model with additional relationship
+    '''
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='crosses', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def expected_triple_list8() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+    precision: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+    return {'precision':precision}
+
+# tests
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+def test_numerator(true_triple_list, test, expected):
+    my_precision = Precision()
+    assert my_precision.numerator(true_triple_list, test)== expected['numerator']
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+def test_denominator(true_triple_list, test, expected):
+    my_precision = Precision()
+    assert my_precision.denominator(true_triple_list, test)== expected['denominator']
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6')),
+                                           (lf('input_triple_list7'), lf('expected_triple_list7')),
+                                           (lf('input_triple_list8'), lf('expected_triple_list8'))])
+def test_compare_models(true_triple_list, test, expected):
+    my_precision = Precision()
+    assert my_precision.compare_models(true_triple_list, test)== expected['precision']
+
+@pytest.mark.parametrize('test', [(lf('input_triple_list7')), (lf('input_triple_list8'))])
+def test__exception(true_triple_list, test):
+    my_precision = Precision()
+    with pytest.raises(ValueError):
+        my_precision.true_positives(true_triple_list, test)

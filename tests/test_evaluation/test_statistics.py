@@ -1,0 +1,209 @@
+import pytest
+from pytest_lazy_fixtures import lf
+
+from src.evaluation.statistics import Statistics
+from src.triple_structure.interfaces import AbstractTriple, TripleContainer
+from src.triple_structure.triple import Triple
+from src.triple_structure.triple_list import TripleList
+
+class ConcreteStatistics(Statistics):
+    '''Concrete Subclass of Statistics. Needed to test methods of Statistics that are not abstract. There are no meaningful implementations
+    of the abstract methods in this Subclass either, but this class can be instantiated and therefore we can use it foor testing Statistics.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        raise NotImplementedError
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        raise NotImplementedError
+
+# fixtures
+@pytest.fixture
+def true_triple_list() -> TripleList[Triple]:
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def input_triple_list1() -> TripleList[Triple]:
+    '''tests same models, i.e. no FP or FN.
+    '''
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def expected_triple_list1() -> dict[str,Statistics.CountDict]:
+    true_positive: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
+    true_negative: Statistics.CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
+    false_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    false_negative: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+
+@pytest.fixture
+def input_triple_list2() -> TripleList[Triple]:
+    '''tests slightly changed models.
+    '''
+    triple1 = Triple(subject='Germany', predicate='within', object='Dresden')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def expected_triple_list2() -> dict[str,Statistics.CountDict]:
+    true_positive: Statistics.CountDict = {'overall': 2, 'relationships': {'within':1 , 'disjoint':1}}
+    true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
+    false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
+    false_negative: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+
+@pytest.fixture
+def input_triple_list3() -> TripleList[Triple]:
+    '''tests slightly changed model with one triple more.
+    '''
+    triple1 = Triple(subject='Germany', predicate='within', object='Dresden')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='within', object='Germany')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def expected_triple_list3() -> dict[str,Statistics.CountDict]:
+    true_positive: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
+    true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
+    false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
+    false_negative: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+
+@pytest.fixture
+def input_triple_list4() -> TripleList[Triple]:
+    '''tests TripleList with only one triple thats true.
+    '''
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    return TripleList[Triple](triples=[triple2])
+
+@pytest.fixture
+def expected_triple_list4() -> dict[str,Statistics.CountDict]:
+    true_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
+    true_negative: Statistics.CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
+    false_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    false_negative: Statistics.CountDict = {'overall': 2, 'relationships': {'within':1 , 'disjoint':1}}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+
+@pytest.fixture
+def input_triple_list5() -> TripleList[Triple]:
+    '''tests TripleList with only one triple thats false.
+    '''
+    triple2 = Triple(subject='Germany', predicate='within', object='Berlin')
+    return TripleList[Triple](triples=[triple2])
+
+@pytest.fixture
+def expected_triple_list5() -> dict[str,Statistics.CountDict]:
+    true_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
+    false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
+    false_negative: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+
+@pytest.fixture
+def input_triple_list6() -> TripleList[Triple]:
+    '''tests completely false model
+    '''
+    triple1 = Triple(subject='Germany', predicate='within', object='Dresden')
+    triple2 = Triple(subject='Germany', predicate='within', object='Berlin')
+    triple3 = Triple(subject='Germany', predicate='disjoint', object='Germany')
+    triple4 = Triple(subject='Dresden', predicate='disjoint', object='Dresden')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def expected_triple_list6() -> dict[str,Statistics.CountDict]:
+    true_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    true_negative: Statistics.CountDict = {'overall': 11, 'relationships': {'within':5 , 'disjoint':6}}
+    false_positive: Statistics.CountDict = {'overall': 4, 'relationships': {'within':2 , 'disjoint':2}}
+    false_negative: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+
+
+@pytest.fixture
+def entities_exception_triple_list() -> TripleList[Triple]:
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='disjoint', object='Bremen')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+@pytest.fixture
+def predicates_exception_triple_list() -> TripleList[Triple]:
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='crosses', object='Berlin')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
+
+# tests
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+def test_true_positives(true_triple_list, test, expected):
+    my_statistics = ConcreteStatistics()
+    assert my_statistics.true_positives(true_triple_list, test)== expected['true_positive']
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+def test_true_negatives(true_triple_list, test, expected):
+    my_statistics = ConcreteStatistics()
+    assert my_statistics.true_negatives(true_triple_list, test)== expected['true_negative']
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+def test_false_positives(true_triple_list, test, expected):
+    my_statistics = ConcreteStatistics()
+    assert my_statistics.false_positives(true_triple_list, test)== expected['false_positive']
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+def test_false_negatives(true_triple_list, test, expected):
+    my_statistics = ConcreteStatistics()
+    assert my_statistics.false_negatives(true_triple_list, test)== expected['false_negative']
+
+
+@pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
+def test_true_positives_exception(true_triple_list, test):
+    my_statistics = ConcreteStatistics()
+    with pytest.raises(ValueError):
+        my_statistics.true_positives(true_triple_list, test)
+
+@pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
+def test_true_negatives_exception(true_triple_list, test):
+    my_statistics = ConcreteStatistics()
+    with pytest.raises(ValueError):
+        my_statistics.true_negatives(true_triple_list, test)
+
+@pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
+def test_false_positives_exception(true_triple_list, test):
+    my_statistics = ConcreteStatistics()
+    with pytest.raises(ValueError):
+        my_statistics.false_positives(true_triple_list, test)
+
+@pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
+def test_false_negatives_exception(true_triple_list, test):
+    my_statistics = ConcreteStatistics()
+    with pytest.raises(ValueError):
+        my_statistics.false_negatives(true_triple_list, test)

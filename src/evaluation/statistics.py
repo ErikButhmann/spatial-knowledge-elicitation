@@ -1,0 +1,333 @@
+from abc import ABC, abstractmethod
+from typing import TypedDict
+from copy import deepcopy
+
+from src.evaluation.interfaces import ModelEvaluation
+from src.triple_structure.interfaces import TripleContainer, AbstractTriple
+from src.triple_structure.triple_list import TripleList
+from src.triple_structure.triple import Triple
+
+
+class Statistics(ModelEvaluation, ABC):
+    '''Implementation of the ModelEvaluation interface. Provides a skeleton algorithm to calculate different statistical metrics
+    like accuracy or precision. For this purpose, subclasses have to implement how the numerator and the denominator of such
+    a calculation should be calculated. Therefore, this class provides methods to get counts of true positives, true negatives,
+    false positives, and false negatives.
+    '''
+
+    # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following methods.
+    class CountDict(TypedDict):
+        overall: int
+        relationships: dict[str, int]
+
+    def true_positives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+        '''Calculate number of True Positives using 'truth' as ground truth and 'test' as the prediction.
+        Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting count of True Positives. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
+            raise ValueError('Cannot compute true positives. Test-model defines more entities than the truth model.')
+        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
+            raise ValueError('Cannot compute true positives. Test-model defines more predicates than the truth model.')
+
+        # create a dict which' structure matches the CountDict type defined above
+        # the relationships dict is created by iterating through the relationships of the true model and
+        # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the intersection
+        # using _model_ methods to prevent the influence of false-flagged triples in evaluation
+        out_dict: Statistics.CountDict = {'overall': len(truth.get_model_triples().intersection(test.get_model_triples())),
+                    'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel].intersection(test.get_model_triples_by_predicate().get(rel, set()))) for rel in truth.get_model_predicates()}}
+        return out_dict
+
+    def true_negatives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+        '''Calculate number of True Negatives using 'truth' as ground truth and 'test' as the prediction.
+        Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting count of True Negatives. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
+            raise ValueError('Cannot compute true negatives. Test-model defines more entities than the truth model.')
+        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
+            raise ValueError('Cannot compute true negatives. Test-model defines more predicates than the truth model.')
+
+        # calculating amount of all possible combinations
+        count_entities = len(truth.get_model_entities())
+        count_entities_combi = count_entities**2 # combination possibilities for one predicate
+        count_predicates = len(truth.get_model_predicates())
+
+        # calculating count of trues which are all triples stated by the true model
+        count_true_triples: Statistics.CountDict = {'overall': len(truth.get_model_triples()),
+                               'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel]) for rel in truth.get_model_predicates()}}
+
+        # get false positives with method in this class
+        count_false_positive = self.false_positives(truth, test)
+
+        # calculating true negatives which follows this formular: TN = All_Combis - True_Triples - False_Positives
+        # this is done for the overall model and for each predicate
+        return {'overall': (count_entities_combi*count_predicates) - count_true_triples['overall'] - count_false_positive['overall'],
+                'relationships': {rel: count_entities_combi - count_true_triples['relationships'][rel] - count_false_positive['relationships'][rel] for rel in truth.get_model_predicates()}}
+    
+    def false_positives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+        '''Calculate number of False Positives using 'truth' as ground truth and 'test' as the prediction.
+        Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting count of False Positives. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
+            raise ValueError('Cannot compute false positives. Test-model defines more entities than the truth model.')
+        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
+            raise ValueError('Cannot compute false positives. Test-model defines more predicates than the truth model.')
+
+        # create a dict which' structure matches the CountDict type defined above
+        # the relationships dict is created by iterating through the relationships of the true model and
+        # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the difference (test - truth)
+        # using _model_ methods to prevent the influence of false-flagged triples in evaluation
+        out_dict: Statistics.CountDict = {'overall': len(test.get_model_triples().difference(truth.get_model_triples())),
+                    'relationships': {rel: len(test.get_model_triples_by_predicate().get(rel, set()).difference(truth.get_model_triples_by_predicate()[rel])) for rel in truth.get_model_predicates()}}
+        return out_dict
+    
+    def false_negatives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+        '''Calculate number of False Negatives using 'truth' as ground truth and 'test' as the prediction.
+        Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting count of False Negatives. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
+            raise ValueError('Cannot compute false negatives. Test-model defines more entities than the truth model.')
+        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
+            raise ValueError('Cannot compute false negatives. Test-model defines more predicates than the truth model.')
+
+        # create a dict which' structure matches the CountDict type defined above
+        # the relationships dict is created by iterating through the relationships of the true model and
+        # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the difference (truth - test)
+        # using _model_ methods to prevent the influence of false-flagged triples in evaluation
+        out_dict: Statistics.CountDict = {'overall': len(truth.get_model_triples().difference(test.get_model_triples())),
+                    'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel].difference(test.get_model_triples_by_predicate().get(rel, set()))) for rel in truth.get_model_predicates()}}
+        return out_dict
+    
+    @abstractmethod
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+        '''Calculate the numerator for a statistical metric.
+
+        This method is part of a Template Method. Subclasses must implement this method to flesh out the actual algorithm.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        ...
+
+    @abstractmethod
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+        '''Calculate the denominator for a statistical metric.
+
+        This method is part of a Template Method. Subclasses must implement this method to flesh out the actual algorithm.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        ...
+
+    def compare_models(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> ModelEvaluation.EvalDict:
+        '''Compares two models of relationships between entities. This method provides the skeleton algorithm for specialized algorithms in the subclasses.
+
+        This method is part of a Strategy-pattern and a Template Method. Subclasses implement details of the formular to use for calculation.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, float|dict[str, float]]:  resulting values of the comparison. The resulting dict has two entries: the 'overall'-key
+                                                provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                                another dict that has a comparison-value for each relationship (the keys in this dict) of the
+                                                truth-model. Often the overall-value will be the result of an aggregation of the single
+                                                relationship-values.
+        '''
+        # check if test model does not have more relationships and/or entities than the ground truth
+        predicate_overhead = test.get_model_predicates().difference(truth.get_model_predicates())
+        entities_overhead = test.get_model_entities().difference(truth.get_model_entities())
+
+        if len(predicate_overhead) > 0 or len(entities_overhead) > 0:
+            # make deep copy of test to prevent altering original test-model
+            test_model_triples = deepcopy(test.get_model_triples_by_predicate())
+            for pred in predicate_overhead:
+                # remove all predicates which are not in truth
+                del test_model_triples[pred]
+            correct_triple_list = []
+            for triple_set in test_model_triples.values():
+                for triple in triple_set:
+                    # remove all triples which have entities that are not in truth
+                    # i.e. only add triples to new list which entities are not in the overhead
+                    if not (triple.get_subject() in entities_overhead or triple.get_object() in entities_overhead):
+                        # constructing completely new Triple ensures flexibility with future code changes in Triple or TripleList
+                        correct_triple_list.append(Triple(subject=triple.get_subject(), predicate=triple.get_predicate(), object=triple.get_object()))
+            # overwrite test triple list with shortened version
+            test = TripleList[Triple](triples= correct_triple_list) #type:ignore
+
+        def divide(num:int, denom:int) -> float|None:
+            '''Helper function which divides two values and returns None if division through zero occurs.
+            '''
+            try:
+                return float(num/denom)
+            except ZeroDivisionError:
+                return None
+
+        # maybe use numpy.multiply here instead of simple loops (could be better for performance)
+        numerator_dict = self.numerator(truth, test)
+        denominator_dict = self.denominator(truth, test)
+        # create a dict which' structure matches the EvalDict type defined in the ModelEvaluation interface
+        # the relationships dict is created by iterating through the relationships of the true model and
+        # getting the numerator and denominator values for them
+        out_dict: ModelEvaluation.EvalDict = {'overall': divide(numerator_dict['overall'], denominator_dict['overall']),
+                                            'relationships': {rel: divide(numerator_dict['relationships'][rel],denominator_dict['relationships'][rel]) for rel in truth.get_model_predicates()}}
+        return out_dict
+
+
+class Accuracy(Statistics):
+    '''Subclass of Statistics that implements the calculation of Accuracy. Implements the numerator and denominator method
+    for this purpose. Accuracy-values can be calculated by using the compare_models method.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the numerator for Accuracy. This is done by adding True Positives and True Negatives.
+
+        This method is part of a Template Method. Its skeletn algrithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        true_positives = self.true_positives(truth, test)
+        true_negatives = self.true_negatives(truth, test)
+        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + true_negatives['overall'],
+                                            'relationships': {rel: true_positives['relationships'][rel] + true_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
+        return out_dict
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the denominator for Accuracy. This is done by calculating the amount of all possible combinations.
+
+        This method is part of a Template Method. Its skeletn algrithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        # calculating amount of all possible combinations
+        count_entities = len(truth.get_model_entities())
+        count_entities_combi = count_entities**2 # combination possibilities for one predicate
+        count_predicates = len(truth.get_model_predicates())
+        out_dict: Statistics.CountDict = {'overall': count_predicates*count_entities_combi,
+                                            'relationships': {rel: count_entities_combi for rel in truth.get_model_predicates()}}
+        return out_dict
+
+
+class Precision(Statistics):
+    '''Subclass of Statistics that implements the calculation of Precision. Implements the numerator and denominator method
+    for this purpose. Precision-values can be calculated by using the compare_models method.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the numerator for Precision. This is done by calculating the amount of True Positives.
+
+        This method is part of a Template Method. Its skeletn algrithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        return self.true_positives(truth, test)
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the denominator for Precision. This is done by adding True Positives and False Positives.
+
+        This method is part of a Template Method. Its skeletn algrithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):    the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):     the model to test against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            truth-model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        true_positives = self.true_positives(truth, test)
+        false_positives = self.false_positives(truth, test)
+        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + false_positives['overall'],
+                                            'relationships': {rel: true_positives['relationships'][rel] + false_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
+        return out_dict

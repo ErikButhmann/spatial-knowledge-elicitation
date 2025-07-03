@@ -15,8 +15,11 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
 
     # private attributes for speeding up retrieval of sets
     # these attributes are not considered as Fields and therefore not part of the pydantic model
+    # these attributes are considered as instance variables by pydantic. Note that this is a difference to standard python
     _model_entities: set[str] = set()
     _model_predicates: set[str] = set()
+    _model_triples: set[T] = set()
+    _model_triples_by_predicate: dict[str, set[T]] = dict()
     _graph: dict[str, DiGraph] = dict()
 
     def get_model_entities(self) -> set[str]:
@@ -75,8 +78,10 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
         Returns:
             set[T: AbstractTriple]: the triples.
         '''
-        return {triple for triple in self.triples if triple.part_of_model()} # type: ignore
-        #(pylance does not recognize set comprehension correctly and frozen triples are hashable)
+        if not self._model_triples:
+            self._model_triples = {triple for triple in self.triples if triple.part_of_model()} # type: ignore
+            #(pylance does not recognize set comprehension correctly and frozen triples are hashable)
+        return self._model_triples
 
     def get_all_triples(self) -> set[T]:
         '''
@@ -87,6 +92,34 @@ class TripleList[T: AbstractTriple](TripleContainer[T]):
         '''
         return {triple for triple in self.triples} # type: ignore
         # (pylance does not recognize set comprehension correctly and frozen triples are hashable)
+
+    def get_model_triples_by_predicate(self) -> dict[str, set[T]]:
+        '''
+        Get the triples which belong to the model mapped to their predicate.
+
+        Returns:
+            dict[str, T: AbstractTriple]: a dict with the predicates as keys and sets of the triples with this predicate as values
+        '''
+        if not self._model_triples_by_predicate:
+            triples_by_predicate: dict[str, set[T]] = {pred: set() for pred in self.get_model_predicates()}
+            for triple in self.triples:
+                if triple.part_of_model():
+                    triples_by_predicate[triple.get_predicate()].add(triple)
+            self._model_triples_by_predicate = triples_by_predicate
+        return self._model_triples_by_predicate
+
+    def get_all_triples_by_predicate(self) -> dict[str, set[T]]:
+        '''
+        Get all triples of the TripleContainer mapped to their predicate.
+
+        Returns:
+            dict[str, T: AbstractTriple]: a dict with the predicates as keys and sets of the triples with this predicate as values
+        '''
+        triples_by_predicate: dict[str, set[T]] = {pred: set() for pred in self.get_all_predicates()}
+        for triple in self.triples:
+            triples_by_predicate[triple.get_predicate()].add(triple)
+        self._model_triples_by_predicate = triples_by_predicate
+        return triples_by_predicate
 
     def get_graph(self) -> dict[str, DiGraph]:
         '''

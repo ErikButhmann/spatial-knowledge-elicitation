@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import TypedDict
+from collections.abc import Mapping
 from copy import deepcopy
 
 from src.evaluation.interfaces import ModelEvaluation
@@ -18,7 +19,7 @@ class Statistics(ModelEvaluation, ABC):
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following methods.
     class CountDict(TypedDict):
         overall: int
-        relationships: dict[str, int]
+        relationships: Mapping[str, int]
 
     def true_positives(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> CountDict:
         '''Calculate number of True Positives using 'tc1' as ground truth and 'tc2' as the prediction.

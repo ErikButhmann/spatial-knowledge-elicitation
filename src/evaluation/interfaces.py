@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import TypedDict
+from collections.abc import Mapping
 
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 
@@ -11,7 +12,7 @@ class ModelEvaluation(ABC):
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following method
     class EvalDict(TypedDict):
         overall: float | None
-        relationships: dict[str, float | None]
+        relationships: Mapping[str, float | None]
 
     @abstractmethod
     def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> EvalDict:

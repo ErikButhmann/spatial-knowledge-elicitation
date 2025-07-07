@@ -168,9 +168,21 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list6'), lf('expected_triple_list6')),
                                            (lf('input_triple_list7'), lf('expected_triple_list7')),
                                            (lf('input_triple_list8'), lf('expected_triple_list8'))])
-def test_compare_models(true_triple_list, test, expected):
+def test_compare_models_overall(true_triple_list, test, expected):
     my_accuracy = Accuracy()
-    assert my_accuracy.compare_models(true_triple_list, test)== expected['accuracy']
+    assert my_accuracy.compare_models(true_triple_list, test)['overall'] == pytest.approx(expected['accuracy']['overall'])
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6')),
+                                           (lf('input_triple_list7'), lf('expected_triple_list7')),
+                                           (lf('input_triple_list8'), lf('expected_triple_list8'))])
+def test_compare_models_relationships(true_triple_list, test, expected):
+    my_accuracy = Accuracy()
+    assert my_accuracy.compare_models(true_triple_list, test)['relationships'] == pytest.approx(expected['accuracy']['relationships'])
 
 @pytest.mark.parametrize('test', [(lf('input_triple_list7')), (lf('input_triple_list8'))])
 def test__exception(true_triple_list, test):

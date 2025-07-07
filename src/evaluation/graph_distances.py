@@ -1,0 +1,179 @@
+from abc import ABC, abstractmethod
+from copy import deepcopy
+
+import numpy as np
+import networkx as nx
+
+from src.evaluation.interfaces import ModelEvaluation
+from src.triple_structure.interfaces import AbstractTriple, TripleContainer
+
+class GraphDistances(ModelEvaluation, ABC):
+    '''Implementation of the ModelEvaluation interface. Provides a skeleton algorithm to calculate different graph distances
+    like DeltaCon or Differences in Volume for each predicate of a TripleContainer and overall for the whole Container. For
+    this purpose, subclasses have to implement how the calculation of the distance between two Graphs work. In addition,
+    this class provides a default implementation of how the aggregation of graph distances for different relationships /
+    predicates works. However, subclasses can (and sometimes should) override this default behaviour.
+    '''
+
+    @abstractmethod
+    def distance(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the distance between the graphs g1 and g2. Concrete distance algorithm is provided by subclasses.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm and should be implemented
+        by subclasses.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the distance between the directed graphs g1 and g2
+        '''
+        ...
+
+    def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], distances: dict[str, float]) -> float:
+        '''Aggregates the distances for different predicates / relationships into one number. This default implementation weights the distances
+        based on the amount of Triples in both TripleContainers for the respective relationship / predicate.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm and could be implemented
+        by subclasses if the default implementation is unwanted.
+
+        Args:
+            tc1 (TripleContainer[AbstractTriple]):  First TripleContainer used for the calculation of the distance-values in distances.
+            tc2 (TripleContainer[AbstractTriple]):  Second TripleContainer used for the calculation of the distance-values in distances.
+            distances (dict[str, float]):           distances dictionary. Each key is a predicate / relationship from tc1 or tc2 (or both),
+                                                    each value is the distance value for the respective graphs of tc1 and tc2.
+
+        Returns:
+            (float): the aggregation of the distances, providing an overall measure  for the comparison of both TripleContainers.
+        '''
+        # sum up all triples from both TripleContainers
+        count_all_triples = len(tc1.get_model_triples()) + len(tc2.get_model_triples())
+        agg_distance = 0.0
+        for rel, dis in distances.items():
+            # using get-method to provide empty set if the relationship does not exist in one of the TripleContainers
+            # a noot existing relationship means we have 0 triples for this relationship
+            agg_distance += dis * (len(tc1.get_all_triples_by_predicate().get(rel, set())) + len(tc2.get_all_triples_by_predicate().get(rel, set()))) / count_all_triples
+        return agg_distance
+
+    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> ModelEvaluation.EvalDict:
+        '''Compares two models of relationships between entities. Uses a graph distance for this. The concrete metric for the distance
+        calculation has to be implemented by the subclasses. The computation of the overall distance value can be changed by overriding
+        the aggregate() function.
+
+        This method is part of a Strategy-pattern and a Template Method. Subclasses implement details of the formular to use for calculation.
+
+        Args:
+            tc1 (TripleContainer[AbstractTriple]):  model of relationships between entities
+            tc2 (TripleContainer[AbstractTriple]):  model of relationships between entities
+
+        Returns:
+            dict[str, float|dict[str, float]]:  resulting values of the comparison. The resulting dict has two entries: the 'overall'-key
+                                                provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                                another dict that has a comparison-value for each relationship (the keys in this dict). Often
+                                                the overall-value will be the result of an aggregation of the single relationship-values.
+        '''
+        # helper-function for creating a default graph
+        def create_edgeless_digraph(entities: set[str]):
+            '''
+            Create a DiGraph instance with the given entities as nodes but no relationships
+            '''
+            graph: nx.DiGraph = nx.DiGraph()
+            graph.add_nodes_from(entities)
+            return graph
+
+        all_predicates = tc1.get_model_predicates().union(tc2.get_model_predicates())
+        rel_dict: dict[str, float] = {}
+        for rel in all_predicates:
+            # iterating over relationships and comparing associated graphs using distance() -> needs to be implemented in subclasses
+            # if a relationship is not present in one of the two graphs, use an empty graph for this relationship
+            # if the relationship is not present we can interprete this as an graph with the entities as nodes but no edges
+            rel_dict[rel] = self.distance(tc1.get_graph().get(rel, create_edgeless_digraph(tc1.get_model_entities())), tc2.get_graph().get(rel, create_edgeless_digraph(tc2.get_model_entities())))
+        overall_value = self.aggregate(tc1, tc2, rel_dict)
+        return {'overall': overall_value, 'relationships': rel_dict}
+
+
+class DeltaCon(GraphDistances):
+    '''Implementation of the ModelEvaluation interface. Allows calculating the graph distance DeltaCon via the compare_models() method.
+    Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    This implementation of DeltaCon is strongly inspired by the implementation of DeltaCon in the netrd-package
+    (https://github.com/netsiphd/netrd/blob/master/netrd/distance/deltacon.py) by Stefan McCabe.
+    
+    Reference:
+
+        Koutra, Danai, Joshua T. Vogelstein, and Christos Faloutsos. 2013. “Deltacon: A
+        Principled Massive-Graph Similarity Function.” In Proceedings of the 2013 SIAM
+        International Conference on Data Mining, 162–70. Society for Industrial and
+        Applied Mathematics. https://doi.org/10.1137/1.9781611972832.18.
+    '''
+
+    def distance(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the distance between the graphs g1 and g2 using DeltaCon. This implementation is strongly inspired by the implementation
+        of DeltaCon in the netrd-package (https://github.com/netsiphd/netrd/blob/master/netrd/distance/deltacon.py) by Stefan McCabe.
+
+        Reference:
+
+            Koutra, Danai, Joshua T. Vogelstein, and Christos Faloutsos. 2013. “Deltacon: A
+            Principled Massive-Graph Similarity Function.” In Proceedings of the 2013 SIAM
+            International Conference on Data Mining, 162–70. Society for Industrial and
+            Applied Mathematics. https://doi.org/10.1137/1.9781611972832.18.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the DeltaCon-distance between the directed graphs g1 and g2
+        '''
+
+        # check if two graphs share the same nodes
+        node_set1 = set(g1.nodes)
+        node_set2 = set(g2.nodes)
+        node_diff_1 = node_set1 - node_set2
+        node_diff_2 = node_set2 - node_set1
+
+        # ensure both graphs have the same nodes
+        # add nodes which do not exist in the graphs
+        # making copy of the input graph since we do not want to change the
+        # graph representation in the corresponding TripleContainer
+        if len(node_diff_1) > 0:
+            g2 = deepcopy(g2)
+            g2.add_nodes_from(node_diff_1)
+        if len(node_diff_2) > 0:
+            g1 = deepcopy(g1)
+            g1.add_nodes_from(node_diff_2)
+
+        # sorted list of nodes is needed for coherent creation of adjacency matrices
+        sorted_nodes = sorted(g1.nodes)
+
+        # much of the following code is copied from netrd package (https://github.com/netsiphd/netrd/blob/master/netrd/distance/deltacon.py)
+        # this follows the explanations in Koutra et al. 2013
+        # calculating degree marix for graph 1
+        A1 = nx.to_numpy_array(g1, nodelist=sorted_nodes)
+        L1 = nx.laplacian_matrix(g1, nodelist=sorted_nodes).toarray()
+        D1 = L1 + A1
+
+        # calculating degree matrix for graph 2
+        A2 = nx.to_numpy_array(g2, nodelist=sorted_nodes)
+        L2 = nx.laplacian_matrix(g2, nodelist=sorted_nodes).toarray()
+        D2 = L2 + A2
+
+        # calculating epsilon like stated in Koutra et al. 2013
+        # epsilon is a measure for the influence of neighboring nodes
+        eps_1 = 1 / (1 + np.max(D1))
+        eps_2 = 1 / (1 + np.max(D2))
+
+        # fast belief propagation
+        # using matrix inversion can be costly (there even exists a more efficient version of this algorithm)
+        node_number = g1.number_of_nodes()
+        S1 = np.linalg.inv(np.eye(node_number) + (eps_1**2) * D1 - eps_1 * A1)
+        S2 = np.linalg.inv(np.eye(node_number) + (eps_2**2) * D2 - eps_2 * A2)
+
+        # using root euclidean aka Matusita distance for actual distance calculation
+        dist = np.sqrt(np.sum(np.square(np.sqrt(S1) - np.sqrt(S2))))
+
+        # normalizing the distance to the [0,1] interval
+        # result will be a np.float64 dtype which is equivalent to python's standard float type
+        return 1/(1+dist)

@@ -117,3 +117,29 @@ def test_compare_models_relationships(tc1, tc2, expected):
 def test_compare_models_overall(tc1, tc2, expected):
     my_deltacon = DeltaCon()
     assert my_deltacon.compare_models(tc1, tc2)['overall'] == pytest.approx(expected)
+
+def test_compare_models_no_mutation(triple_list1, triple_list2, triple_list3, triple_list5):
+    '''running compare_models on different TripleContainers should not change the TripleContainers
+    '''
+    my_deltacon = DeltaCon()
+    my_deltacon.compare_models(triple_list1, triple_list2)
+    my_deltacon.compare_models(triple_list1, triple_list3)
+    assert triple_list1.get_model_triples() == triple_list5.get_model_triples()
+
+def test_compare_models_same_results_relationships(triple_list1, triple_list2, triple_list3):
+    '''running compare_models on different TripleContainers should not influence the results
+    '''
+    my_deltacon = DeltaCon()
+    result_1 = my_deltacon.compare_models(triple_list1, triple_list2)
+    my_deltacon.compare_models(triple_list1, triple_list3)
+    result_2 = my_deltacon.compare_models(triple_list1, triple_list2)
+    assert result_1['relationships'] == pytest.approx(result_2['relationships'])
+
+def test_compare_models_same_results_overall(triple_list1, triple_list2, triple_list3):
+    '''running compare_models on different TripleContainers should not influence the results
+    '''
+    my_deltacon = DeltaCon()
+    result_1 = my_deltacon.compare_models(triple_list1, triple_list2)
+    my_deltacon.compare_models(triple_list1, triple_list3)
+    result_2 = my_deltacon.compare_models(triple_list1, triple_list2)
+    assert result_1['overall'] == pytest.approx(result_2['overall'])

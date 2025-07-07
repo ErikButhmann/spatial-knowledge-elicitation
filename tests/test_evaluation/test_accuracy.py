@@ -189,3 +189,29 @@ def test__exception(true_triple_list, test):
     my_accuracy = Accuracy()
     with pytest.raises(ValueError):
         my_accuracy.true_positives(true_triple_list, test)
+
+def test_compare_models_no_mutation(true_triple_list, input_triple_list4, input_triple_list3, input_triple_list1):
+    '''running compare_models on different TripleContainers should not change the TripleContainers
+    '''
+    my_accuracy = Accuracy()
+    my_accuracy.compare_models(true_triple_list, input_triple_list4)
+    my_accuracy.compare_models(true_triple_list, input_triple_list3)
+    assert true_triple_list.get_model_triples() == input_triple_list1.get_model_triples()
+
+def test_compare_models_same_results_relationships(true_triple_list, input_triple_list4, input_triple_list3):
+    '''running compare_models on different TripleContainers should not influence the results
+    '''
+    my_accuracy = Accuracy()
+    result_1 = my_accuracy.compare_models(true_triple_list, input_triple_list4)
+    my_accuracy.compare_models(true_triple_list, input_triple_list3)
+    result_2 = my_accuracy.compare_models(true_triple_list, input_triple_list4)
+    assert result_1['relationships'] == pytest.approx(result_2['relationships'])
+
+def test_compare_models_same_results_overall(true_triple_list, input_triple_list4, input_triple_list3):
+    '''running compare_models on different TripleContainers should not influence the results
+    '''
+    my_accuracy = Accuracy()
+    result_1 = my_accuracy.compare_models(true_triple_list, input_triple_list4)
+    my_accuracy.compare_models(true_triple_list, input_triple_list3)
+    result_2 = my_accuracy.compare_models(true_triple_list, input_triple_list4)
+    assert result_1['overall'] == pytest.approx(result_2['overall'])

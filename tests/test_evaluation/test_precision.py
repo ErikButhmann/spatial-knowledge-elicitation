@@ -167,12 +167,50 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list6'), lf('expected_triple_list6')),
                                            (lf('input_triple_list7'), lf('expected_triple_list7')),
                                            (lf('input_triple_list8'), lf('expected_triple_list8'))])
-def test_compare_models(true_triple_list, test, expected):
+def test_compare_models_overall(true_triple_list, test, expected):
     my_precision = Precision()
-    assert my_precision.compare_models(true_triple_list, test)== expected['precision']
+    assert my_precision.compare_models(true_triple_list, test)['overall'] == pytest.approx(expected['precision']['overall'])
+
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6')),
+                                           (lf('input_triple_list7'), lf('expected_triple_list7')),
+                                           (lf('input_triple_list8'), lf('expected_triple_list8'))])
+def test_compare_models_relationships(true_triple_list, test, expected):
+    my_precision = Precision()
+    assert my_precision.compare_models(true_triple_list, test)['relationships'] == pytest.approx(expected['precision']['relationships'])
 
 @pytest.mark.parametrize('test', [(lf('input_triple_list7')), (lf('input_triple_list8'))])
 def test__exception(true_triple_list, test):
     my_precision = Precision()
     with pytest.raises(ValueError):
         my_precision.true_positives(true_triple_list, test)
+
+def test_compare_models_no_mutation(true_triple_list, input_triple_list4, input_triple_list3, input_triple_list1):
+    '''running compare_models on different TripleContainers should not change the TripleContainers
+    '''
+    my_precision = Precision()
+    my_precision.compare_models(true_triple_list, input_triple_list4)
+    my_precision.compare_models(true_triple_list, input_triple_list3)
+    assert true_triple_list.get_model_triples() == input_triple_list1.get_model_triples()
+
+def test_compare_models_same_results_relationships(true_triple_list, input_triple_list4, input_triple_list3):
+    '''running compare_models on different TripleContainers should not influence the results
+    '''
+    my_precision = Precision()
+    result_1 = my_precision.compare_models(true_triple_list, input_triple_list4)
+    my_precision.compare_models(true_triple_list, input_triple_list3)
+    result_2 = my_precision.compare_models(true_triple_list, input_triple_list4)
+    assert result_1['relationships'] == pytest.approx(result_2['relationships'])
+
+def test_compare_models_same_results_overall(true_triple_list, input_triple_list4, input_triple_list3):
+    '''running compare_models on different TripleContainers should not influence the results
+    '''
+    my_precision = Precision()
+    result_1 = my_precision.compare_models(true_triple_list, input_triple_list4)
+    my_precision.compare_models(true_triple_list, input_triple_list3)
+    result_2 = my_precision.compare_models(true_triple_list, input_triple_list4)
+    assert result_1['overall'] == pytest.approx(result_2['overall'])

@@ -332,3 +332,199 @@ class Precision(Statistics):
         out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + false_positives['overall'],
                                             'relationships': {rel: true_positives['relationships'][rel] + false_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
+
+
+class Sensitivity(Statistics):
+    '''Subclass of Statistics that implements the calculation of Sensitivity. Implements the numerator and denominator method
+    for this purpose. Sensitivity-values can be calculated by using the compare_models method.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the numerator for Sensitivity. This is done by calculating the amount of True Positives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        return self.true_positives(truth, test)
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the denominator for Sensitivity. This is done by adding True Positives and False Negatives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        true_positives = self.true_positives(truth, test)
+        false_negatives = self.false_negatives(truth, test)
+        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + false_negatives['overall'],
+                                            'relationships': {rel: true_positives['relationships'][rel] + false_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
+        return out_dict
+
+
+class Specificity(Statistics):
+    '''Subclass of Statistics that implements the calculation of Specificity. Implements the numerator and denominator method
+    for this purpose. Specificity-values can be calculated by using the compare_models method.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the numerator for Specificity. This is done by calculating the amount of True Negatives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        return self.true_negatives(truth, test)
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the denominator for Specificity. This is done by adding True Negatives and False Positives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        true_negatives = self.true_negatives(truth, test)
+        false_positives = self.false_positives(truth, test)
+        out_dict: Statistics.CountDict = {'overall': true_negatives['overall'] + false_positives['overall'],
+                                            'relationships': {rel: true_negatives['relationships'][rel] + false_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
+        return out_dict
+
+
+class FalsePositiveRate(Statistics):
+    '''Subclass of Statistics that implements the calculation of the False Positive Rate. Implements the numerator and denominator method
+    for this purpose. False Positive Rate-values can be calculated by using the compare_models method.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the numerator for the False Positive Rate. This is done by calculating the amount of False Positives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        return self.false_positives(truth, test)
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the denominator for the False Positive Rate. This is done by adding True Negatives and False Positives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        false_positives = self.false_positives(truth, test)
+        true_negatives = self.true_negatives(truth, test)
+        out_dict: Statistics.CountDict = {'overall': false_positives['overall'] + true_negatives['overall'],
+                                            'relationships': {rel: false_positives['relationships'][rel] + true_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
+        return out_dict
+
+
+class FalseNegativeRate(Statistics):
+    '''Subclass of Statistics that implements the calculation of the False Negative Rate. Implements the numerator and denominator method
+    for this purpose. False Negative Rate-values can be calculated by using the compare_models method.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
+    '''
+
+    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the numerator for the False Negative Rate. This is done by calculating the amount of False Negatives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        return self.false_negatives(truth, test)
+
+    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+        '''Calculate the denominator for the False Negative Rate. This is done by adding False Negatives and True Positives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        false_negatives = self.false_negatives(truth, test)
+        true_positives = self.true_positives(truth, test)
+        out_dict: Statistics.CountDict = {'overall': false_negatives['overall'] + true_positives['overall'],
+                                            'relationships': {rel: false_negatives['relationships'][rel] + true_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
+        return out_dict

@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from copy import deepcopy
+from math import inf
 
 import numpy as np
 import networkx as nx
@@ -177,3 +178,43 @@ class DeltaCon(GraphSimilarity):
         # this transformes the distance into a similarity measure
         # result will be a np.float64 dtype which is equivalent to python's standard float type
         return 1/(1+dist)
+
+
+class EdgeCountDifference(GraphSimilarity):
+    '''Implementation of the ModelEvaluation interface. Allows calculating the difference between the amount of edges
+    via the compare_models() method. Overrides the default calculation of an overall value with summing up the count
+    of edges from all graphs.
+    '''
+
+    def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
+        '''Aggregates the similarities for different predicates / relationships into one number. This implementation overrides the default
+        implementation in the superclass and simply adds all similarity values.
+
+        This method is part of a Template Method.
+
+        Args:
+            tc1 (TripleContainer[AbstractTriple]):  First TripleContainer used for the calculation of the similarity-values in similarities.
+            tc2 (TripleContainer[AbstractTriple]):  Second TripleContainer used for the calculation of the similarity-values in similarities.
+            similarities (dict[str, float]):        similarities dictionary. Each key is a predicate / relationship from tc1 or tc2 (or both),
+                                                    each value is the similarity value for the respective graphs of tc1 and tc2.
+
+        Returns:
+            (float): the aggregation of the similarities, providing an overall measure for the comparison of both TripleContainers.
+        '''
+        if len(similarities) == 0:
+            return inf
+        return sum(similarities.values())
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using the difference of the number of edges.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the absolute difference in edge-count between both the directed graphs g1 and g2.
+        '''
+        return abs(g1.number_of_edges() - g2.number_of_edges())

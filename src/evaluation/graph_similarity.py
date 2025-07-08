@@ -32,6 +32,37 @@ class GraphSimilarity(ModelEvaluation, ABC):
         '''
         ...
 
+    def enforce_same_node_set(self, g1: nx.DiGraph, g2: nx.DiGraph) -> tuple[nx.DiGraph, nx.DiGraph]:
+        '''Helper-method which checks if the input graphs share the same nodes. If not, the missing nodes are
+        added without altering the original graphs (using deepcopy). No edges are added.
+        This method can be helpful if adjacency- or other matrices of the same shape are needed for calculations.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            (networkx.DiGraph, networkx.DiGraph):   References to the input graphs if they already share the same node-set.
+                                                    If the input does not share the same node set, deepcopies with the additional
+                                                    nodes added.
+        '''
+        # check if the graphs share the same nodes
+        node_set1 = set(g1.nodes)
+        node_set2 = set(g2.nodes)
+        node_diff_1 = node_set1 - node_set2
+        node_diff_2 = node_set2 - node_set1
+
+        # add nodes which do not exist in the graphs
+        # making copy of the input graph since we do not want to change the
+        # graph representation in the corresponding TripleContainer
+        if len(node_diff_1) > 0:
+            g2 = deepcopy(g2)
+            g2.add_nodes_from(node_diff_1)
+        if len(node_diff_2) > 0:
+            g1 = deepcopy(g1)
+            g1.add_nodes_from(node_diff_2)
+        return (g1, g2)
+
     def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
         '''Aggregates the similarities for different predicates / relationships into one number. This default implementation weights the similarities
         based on the amount of Triples in both TripleContainers for the respective relationship / predicate.
@@ -127,23 +158,8 @@ class DeltaCon(GraphSimilarity):
         Returns:
             float: the DeltaCon-similarity between the directed graphs g1 and g2
         '''
-
-        # check if two graphs share the same nodes
-        node_set1 = set(g1.nodes)
-        node_set2 = set(g2.nodes)
-        node_diff_1 = node_set1 - node_set2
-        node_diff_2 = node_set2 - node_set1
-
-        # ensure both graphs have the same nodes
-        # add nodes which do not exist in the graphs
-        # making copy of the input graph since we do not want to change the
-        # graph representation in the corresponding TripleContainer
-        if len(node_diff_1) > 0:
-            g2 = deepcopy(g2)
-            g2.add_nodes_from(node_diff_1)
-        if len(node_diff_2) > 0:
-            g1 = deepcopy(g1)
-            g1.add_nodes_from(node_diff_2)
+        # enforce same nodes in both graphs for matrices of the same size
+        g1, g2 = self.enforce_same_node_set(g1, g2)
 
         # sorted list of nodes is needed for coherent creation of adjacency matrices
         sorted_nodes = sorted(g1.nodes)

@@ -1,7 +1,9 @@
 import pytest
 from pytest_lazy_fixtures import lf
+from copy import deepcopy
 
 from networkx import DiGraph
+from networkx.utils import graphs_equal
 
 from src.evaluation.graph_similarity import DeltaCon
 from src.triple_structure.triple import Triple
@@ -125,6 +127,15 @@ def test_compare_models_no_mutation(triple_list1, triple_list2, triple_list3, tr
     my_deltacon.compare_models(triple_list1, triple_list2)
     my_deltacon.compare_models(triple_list1, triple_list3)
     assert triple_list1.get_model_triples() == triple_list5.get_model_triples()
+
+def test_compare_models_no_mutation_graphs(triple_list1, triple_list4):
+    '''running compare_models should not change the TripleContainer's graph representation.
+    This is especially important to test if there are less entities in one of the triple_lists
+    '''
+    my_deltacon = DeltaCon()
+    crosses_graph = deepcopy(triple_list4.get_graph()['crosses'])
+    my_deltacon.compare_models(triple_list1, triple_list4)
+    assert graphs_equal(crosses_graph, triple_list4.get_graph()['crosses'])
 
 def test_compare_models_same_results_relationships(triple_list1, triple_list2, triple_list3):
     '''running compare_models on different TripleContainers should not influence the results

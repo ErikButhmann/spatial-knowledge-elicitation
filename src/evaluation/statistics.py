@@ -239,6 +239,14 @@ class Statistics(ModelEvaluation, ABC):
 class Accuracy(Statistics):
     '''Subclass of Statistics that implements the calculation of Accuracy. Implements the numerator and denominator method
     for this purpose. Accuracy-values can be calculated by using the compare_models method.
+
+    Accuracy is defined as the ratio between the correct classified samples (Triples in our case) and the total amount of
+    samples (i.e. the total number of possible combinations of entities and relationships). It can therefore give a good
+    overview of the performance of a classifier (like an LLM). Accuracy is sensitive to imbalanced data. Therefore, be
+    careful when comparing accuracy scores for different ground truth data.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
     def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
@@ -289,8 +297,16 @@ class Accuracy(Statistics):
 
 
 class Precision(Statistics):
-    '''Subclass of Statistics that implements the calculation of Precision. Implements the numerator and denominator method
-    for this purpose. Precision-values can be calculated by using the compare_models method.
+    '''Subclass of Statistics that implements the calculation of Precision (or Positive Prediction Value - PPV). Implements
+    the numerator and denominator method for this purpose. Precision-values can be calculated by using the compare_models method.
+
+    Precision is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
+    an LLM in our case) and the total amount of positive predicted samples (i.e. the total number of Triples seen as True by an LLM). It provides a good
+    complement to accuracy since it shows if an LLM only returns many Triples resulting in high accuracy scores while causing a bad recognition
+    of Negatives. Precision is sensitive to imbalanced data. Therefore, be careful when comparing Precision scores for different ground truth data.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
     def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
@@ -335,8 +351,12 @@ class Precision(Statistics):
 
 
 class Sensitivity(Statistics):
-    '''Subclass of Statistics that implements the calculation of Sensitivity. Implements the numerator and denominator method
-    for this purpose. Sensitivity-values can be calculated by using the compare_models method.
+    '''Subclass of Statistics that implements the calculation of Sensitivity (True Positive Rate - TPR, hit rate, recall). Implements the
+    numerator and denominator method for this purpose. Sensitivity-values can be calculated by using the compare_models method.
+
+    Sensitivity is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
+    an LLM in our case) and the total amount of positive samples (i.e. the total number of Triples in the ground truth model). It provides a good
+    complement to accuracy since it can be described as the accuracy for positive samples. Sensitivity is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -384,8 +404,13 @@ class Sensitivity(Statistics):
 
 
 class Specificity(Statistics):
-    '''Subclass of Statistics that implements the calculation of Specificity. Implements the numerator and denominator method
-    for this purpose. Specificity-values can be calculated by using the compare_models method.
+    '''Subclass of Statistics that implements the calculation of Specificity (True Negative Rate - TNR, inverse recall). Implements the
+    numerator and denominator method for this purpose. Specificity-values can be calculated by using the compare_models method.
+
+    Specificity is defined as the ratio between the correct classified negative samples (Triples that do not belong to ground truth and
+    are not returned by an LLM in our case) and the total amount of negative samples (i.e. the total number of possible combinations of
+    entities and relationships that are not in the ground truth model). It provides a good complement to accuracy since it can be described
+    as the accuracy for negative samples. Specificity is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -433,8 +458,14 @@ class Specificity(Statistics):
 
 
 class FalsePositiveRate(Statistics):
-    '''Subclass of Statistics that implements the calculation of the False Positive Rate. Implements the numerator and denominator method
-    for this purpose. False Positive Rate-values can be calculated by using the compare_models method.
+    '''Subclass of Statistics that implements the calculation of the False Positive Rate (false alarm rate - FAR, Fallout). Implements the
+    numerator and denominator method for this purpose. False Positive Rate-values can be calculated by using the compare_models method.
+
+    The False Positive Rate is defined as the ratio between the incorrectly classified negative samples (Triples that do not belong to
+    ground truth but are returned by an LLM in our case) and the total amount of negative samples (i.e. the total number of possible
+    combinations of entities and relationships that are not in the ground truth model). It provides a good complement to specificity since
+    it can be described as the proportion of negatives that were incorrectly classified. The False Positive Rate is NOT sensitive to
+    imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -482,8 +513,13 @@ class FalsePositiveRate(Statistics):
 
 
 class FalseNegativeRate(Statistics):
-    '''Subclass of Statistics that implements the calculation of the False Negative Rate. Implements the numerator and denominator method
+    '''Subclass of Statistics that implements the calculation of the False Negative Rate (miss rate). Implements the numerator and denominator method
     for this purpose. False Negative Rate-values can be calculated by using the compare_models method.
+
+    The False Negative Rate is defined as the ratio between the incorrectly classified positive samples (Triples that do belong to
+    ground truth but are not returned by an LLM in our case) and the total amount of positive samples (i.e. the total number of Triples
+    in the ground truth model). It provides a good complement to sensitivity since it can be described as the proportion of positives
+    that were incorrectly classified. The False Negative Rate is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.

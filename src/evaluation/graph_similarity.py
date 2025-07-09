@@ -3,6 +3,7 @@ from copy import deepcopy
 from math import inf
 
 import numpy as np
+from numpy import linalg as LA
 import networkx as nx
 
 from src.evaluation.interfaces import ModelEvaluation
@@ -234,3 +235,58 @@ class EdgeCountDifference(GraphSimilarity):
             float: the absolute difference in edge-count between both the directed graphs g1 and g2.
         '''
         return abs(g1.number_of_edges() - g2.number_of_edges())
+
+
+class AdjacencySpectrum(GraphSimilarity):
+    # maybe not suitable for directed graphs due to complex eigenvalues of non-symmetrical adjacency matrices
+    '''Implementation of the ModelEvaluation interface. Allows calculating the graph similarity based on the
+    Adjacency Spectrum Distance via the compare_models() method.
+    The calculation involves computing the eigenvalues of the adjacency-values and calculating the euclidean
+    distance between these two ordered lists of eigenvalues.
+    Higher values of the compare_models() method indicate a greater similarity.
+    
+    Reference:
+            Wilson, Richard C.; Zhu, Ping (2008): A study of graph spectra for comparing graphs and trees.
+            In: Pattern Recognition 41 (9), S. 2833–2841. DOI: 10.1016/j.patcog.2008.03.011.
+    '''
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using Adjacency Spectral Distance.
+
+        Reference:
+            Wilson, Richard C.; Zhu, Ping (2008): A study of graph spectra for comparing graphs and trees.
+            In: Pattern Recognition 41 (9), S. 2833–2841. DOI: 10.1016/j.patcog.2008.03.011.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the similarity between the directed graphs g1 and g2 based on the adjacency spectral distance
+        '''
+        # esnuring both graphs share same nodes
+        g1, g2 = self.enforce_same_node_set(g1, g2)
+
+        # sorted list of nodes is not needed since this is a metric that does not
+        # need node correspondence. But sorting nodes does not result in errors.
+        # this sorting could be omitted if performance should be improved
+        sorted_nodes = sorted(g1.nodes)
+        # calculating adjacency matrices
+        A1 = nx.to_numpy_array(g1, nodelist=sorted_nodes)
+        A2 = nx.to_numpy_array(g2, nodelist=sorted_nodes)
+
+        # compute eigenvalues and sort them
+        eig1 = LA.eigvals(A1)
+        eig2 = LA.eigvals(A2)
+        eig1.sort()
+        eig2.sort()
+
+        # euclidean distance
+        dist = np.square(eig1 - eig2)
+        dist = np.sum(dist)
+        dist = np.abs(np.sqrt(dist))
+
+        # transform to similarity
+        return 1/(1+dist)

@@ -261,3 +261,32 @@ class Jaccard(GraphSimilarity):
         g2_edges = set(g2.edges)
         return len(g1_edges.intersection(g2_edges))/len(g1_edges.union(g2_edges))
 
+
+class Euclidean(GraphSimilarity):
+    '''Implementation of the ModelEvaluation interface. Allows calculating graph similarity values based on the euclidean distance of
+    the adjacency matrices via the compare_models() method.
+    Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    Higher values of the compare_models() method indicate a greater similarity.
+    '''
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using the Euclidean distance between the adjacency matrices.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the euclidean distance similarity between the directed graphs g1 and g2
+        '''
+        # enforce same nodes in both graphs for matrices of the same size
+        g1, g2 = self.enforce_same_node_set(g1, g2)
+
+        # sorted list of nodes is needed for coherent creation of adjacency matrices
+        sorted_nodes = sorted(g1.nodes)
+        A1 = nx.to_numpy_array(g1, nodelist=sorted_nodes)
+        A2 = nx.to_numpy_array(g2, nodelist=sorted_nodes)
+
+        return 1/(1 + np.sqrt(np.sum(np.square(A1-A2))))

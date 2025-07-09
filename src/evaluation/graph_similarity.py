@@ -127,6 +127,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
 class DeltaCon(GraphSimilarity):
     '''Implementation of the ModelEvaluation interface. Allows calculating the graph similarity metric DeltaCon via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    Higher values of the compare_models() method indicate a greater similarity.
     This implementation of DeltaCon is strongly inspired by the implementation of DeltaCon in the netrd-package
     (https://github.com/netsiphd/netrd/blob/master/netrd/distance/deltacon.py) by Stefan McCabe.
     
@@ -200,6 +201,7 @@ class EdgeCountDifference(GraphSimilarity):
     '''Implementation of the ModelEvaluation interface. Allows calculating the difference between the amount of edges
     via the compare_models() method. Overrides the default calculation of an overall value with summing up the count
     of edges from all graphs.
+    Higher values of the compare_models() method indicate a lower similarity.
     '''
 
     def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
@@ -234,3 +236,28 @@ class EdgeCountDifference(GraphSimilarity):
             float: the absolute difference in edge-count between both the directed graphs g1 and g2.
         '''
         return abs(g1.number_of_edges() - g2.number_of_edges())
+
+
+class Jaccard(GraphSimilarity):
+    '''Implementation of the ModelEvaluation interface. Allows calculating the Jaccard-Similarity via the compare_models() method.
+    Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    Higher values of the compare_models() method indicate a greater similarity.
+    '''
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using Jaccard Similarity which is the ratio between the cardinality
+        of intersection and the cardinality of union of the graphs' edge-sets.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the Jaccard-similarity between the directed graphs g1 and g2
+        '''
+        g1_edges = set(g1.edges)
+        g2_edges = set(g2.edges)
+        return len(g1_edges.intersection(g2_edges))/len(g1_edges.union(g2_edges))
+

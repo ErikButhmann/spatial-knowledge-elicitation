@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from copy import deepcopy
+from math import inf
 
 import numpy as np
 import networkx as nx
@@ -30,6 +31,37 @@ class GraphSimilarity(ModelEvaluation, ABC):
             float: the similarity between the directed graphs g1 and g2
         '''
         ...
+
+    def enforce_same_node_set(self, g1: nx.DiGraph, g2: nx.DiGraph) -> tuple[nx.DiGraph, nx.DiGraph]:
+        '''Helper-method which checks if the input graphs share the same nodes. If not, the missing nodes are
+        added without altering the original graphs (using deepcopy). No edges are added.
+        This method can be helpful if adjacency- or other matrices of the same shape are needed for calculations.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            (networkx.DiGraph, networkx.DiGraph):   References to the input graphs if they already share the same node-set.
+                                                    If the input does not share the same node set, deepcopies with the additional
+                                                    nodes added.
+        '''
+        # check if the graphs share the same nodes
+        node_set1 = set(g1.nodes)
+        node_set2 = set(g2.nodes)
+        node_diff_1 = node_set1 - node_set2
+        node_diff_2 = node_set2 - node_set1
+
+        # add nodes which do not exist in the graphs
+        # making copy of the input graph since we do not want to change the
+        # graph representation in the corresponding TripleContainer
+        if len(node_diff_1) > 0:
+            g2 = deepcopy(g2)
+            g2.add_nodes_from(node_diff_1)
+        if len(node_diff_2) > 0:
+            g1 = deepcopy(g1)
+            g1.add_nodes_from(node_diff_2)
+        return (g1, g2)
 
     def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
         '''Aggregates the similarities for different predicates / relationships into one number. This default implementation weights the similarities
@@ -95,6 +127,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
 class DeltaCon(GraphSimilarity):
     '''Implementation of the ModelEvaluation interface. Allows calculating the graph similarity metric DeltaCon via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    Higher values of the compare_models() method indicate a greater similarity.
     This implementation of DeltaCon is strongly inspired by the implementation of DeltaCon in the netrd-package
     (https://github.com/netsiphd/netrd/blob/master/netrd/distance/deltacon.py) by Stefan McCabe.
     
@@ -126,23 +159,8 @@ class DeltaCon(GraphSimilarity):
         Returns:
             float: the DeltaCon-similarity between the directed graphs g1 and g2
         '''
-
-        # check if two graphs share the same nodes
-        node_set1 = set(g1.nodes)
-        node_set2 = set(g2.nodes)
-        node_diff_1 = node_set1 - node_set2
-        node_diff_2 = node_set2 - node_set1
-
-        # ensure both graphs have the same nodes
-        # add nodes which do not exist in the graphs
-        # making copy of the input graph since we do not want to change the
-        # graph representation in the corresponding TripleContainer
-        if len(node_diff_1) > 0:
-            g2 = deepcopy(g2)
-            g2.add_nodes_from(node_diff_1)
-        if len(node_diff_2) > 0:
-            g1 = deepcopy(g1)
-            g1.add_nodes_from(node_diff_2)
+        # enforce same nodes in both graphs for matrices of the same size
+        g1, g2 = self.enforce_same_node_set(g1, g2)
 
         # sorted list of nodes is needed for coherent creation of adjacency matrices
         sorted_nodes = sorted(g1.nodes)
@@ -177,3 +195,98 @@ class DeltaCon(GraphSimilarity):
         # this transformes the distance into a similarity measure
         # result will be a np.float64 dtype which is equivalent to python's standard float type
         return 1/(1+dist)
+
+
+class EdgeCountDifference(GraphSimilarity):
+    '''Implementation of the ModelEvaluation interface. Allows calculating the difference between the amount of edges
+    via the compare_models() method. Overrides the default calculation of an overall value with summing up the count
+    of edges from all graphs.
+    Higher values of the compare_models() method indicate a lower similarity.
+    '''
+
+    def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
+        '''Aggregates the similarities for different predicates / relationships into one number. This implementation overrides the default
+        implementation in the superclass and simply adds all similarity values.
+
+        This method is part of a Template Method.
+
+        Args:
+            tc1 (TripleContainer[AbstractTriple]):  First TripleContainer used for the calculation of the similarity-values in similarities.
+            tc2 (TripleContainer[AbstractTriple]):  Second TripleContainer used for the calculation of the similarity-values in similarities.
+            similarities (dict[str, float]):        similarities dictionary. Each key is a predicate / relationship from tc1 or tc2 (or both),
+                                                    each value is the similarity value for the respective graphs of tc1 and tc2.
+
+        Returns:
+            (float): the aggregation of the similarities, providing an overall measure for the comparison of both TripleContainers.
+        '''
+        if len(similarities) == 0:
+            return inf
+        return sum(similarities.values())
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using the difference of the number of edges.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the absolute difference in edge-count between both the directed graphs g1 and g2.
+        '''
+        return abs(g1.number_of_edges() - g2.number_of_edges())
+
+
+class Jaccard(GraphSimilarity):
+    '''Implementation of the ModelEvaluation interface. Allows calculating the Jaccard-Similarity via the compare_models() method.
+    Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    Higher values of the compare_models() method indicate a greater similarity.
+    '''
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using Jaccard Similarity which is the ratio between the cardinality
+        of intersection and the cardinality of union of the graphs' edge-sets.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the Jaccard-similarity between the directed graphs g1 and g2
+        '''
+        g1_edges = set(g1.edges)
+        g2_edges = set(g2.edges)
+        return len(g1_edges.intersection(g2_edges))/len(g1_edges.union(g2_edges))
+
+
+class Euclidean(GraphSimilarity):
+    '''Implementation of the ModelEvaluation interface. Allows calculating graph similarity values based on the euclidean distance of
+    the adjacency matrices via the compare_models() method.
+    Uses the default calculation of an overall value (weighted sum based on amount of triples).
+    Higher values of the compare_models() method indicate a greater similarity.
+    '''
+
+    def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
+        '''Calculates the similarity between the graphs g1 and g2 using the Euclidean distance between the adjacency matrices.
+
+        This method is part of a Template Method. It is used in the compare_models skeleton-algorithm.
+
+        Args:
+            g1 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+            g2 (networkx.DiGraph): A directed graph. Often the graph-representation of some TripleContainer for one specific predicate.
+
+        Returns:
+            float: the euclidean distance similarity between the directed graphs g1 and g2
+        '''
+        # enforce same nodes in both graphs for matrices of the same size
+        g1, g2 = self.enforce_same_node_set(g1, g2)
+
+        # sorted list of nodes is needed for coherent creation of adjacency matrices
+        sorted_nodes = sorted(g1.nodes)
+        A1 = nx.to_numpy_array(g1, nodelist=sorted_nodes)
+        A2 = nx.to_numpy_array(g2, nodelist=sorted_nodes)
+
+        return 1/(1 + np.sqrt(np.sum(np.square(A1-A2))))

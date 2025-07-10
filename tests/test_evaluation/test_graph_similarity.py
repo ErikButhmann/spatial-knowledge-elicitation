@@ -81,6 +81,33 @@ def dist_dict_5() -> dict[str, float]:
 def dist_dict_6() -> dict[str, float]:
     return {'crosses': 1/2}
 
+@pytest.fixture
+def graph1() -> DiGraph:
+    mygraph: DiGraph = DiGraph()
+    mygraph.add_nodes_from({'A', 'B', 'C'})
+    mygraph.add_edges_from([('A', 'B'), ('B', 'A'), ('B', 'C')])
+    return mygraph
+
+@pytest.fixture
+def graph2() -> DiGraph:
+    mygraph: DiGraph = DiGraph()
+    mygraph.add_nodes_from({'A', 'C', 'D'})
+    mygraph.add_edges_from([('C', 'C'), ('A', 'C')])
+    return mygraph
+
+@pytest.fixture
+def graph3() -> DiGraph:
+    mygraph: DiGraph = DiGraph()
+    mygraph.add_nodes_from({'A', 'C'})
+    mygraph.add_edges_from([('C', 'C'), ('A', 'C')])
+    return mygraph
+
+@pytest.fixture
+def graph_edgeless() -> DiGraph:
+    mygraph: DiGraph = DiGraph()
+    mygraph.add_nodes_from({'A', 'C', 'B'})
+    return mygraph
+
 # tests
 @pytest.mark.parametrize('tc1,tc2,dist,expected', [(lf('true_triple_list'), lf('triple_list1'), lf('dist_dict_1'), 5/12),
                                           (lf('true_triple_list'), lf('triple_list1'), lf('dist_dict_2'), 2/3),
@@ -109,3 +136,61 @@ def dist_dict_6() -> dict[str, float]:
 def test_aggregate(tc1, tc2, dist, expected):
     my_graph_similarities = ConcreteGraphSimilarity()
     assert my_graph_similarities.aggregate(tc1, tc2, dist) == pytest.approx(expected)
+
+@pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph2')),
+                                   (lf('graph2'), lf('graph1')),
+                                   (lf('graph1'), lf('graph3')),
+                                   (lf('graph1'), lf('graph_edgeless')),
+                                   (lf('graph2'), lf('graph3')),
+                                   (lf('graph2'), lf('graph_edgeless')),
+                                   (lf('graph3'), lf('graph_edgeless'))])
+def test_enforce_same_node_set(g1,g2):
+    '''test that both graphs have the same nodes after function call
+    '''
+    my_graph_similarities = ConcreteGraphSimilarity()
+    ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
+    assert ng1.nodes == ng2.nodes
+
+@pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph2')),
+                                   (lf('graph2'), lf('graph1')),
+                                   (lf('graph3'), lf('graph2')),
+                                   (lf('graph2'), lf('graph_edgeless')),
+                                   (lf('graph3'), lf('graph_edgeless'))])
+def test_enforce_same_node_set_no_mutation_g1(g1,g2):
+    '''test that input graphs g1 are not mutated
+    '''
+    my_graph_similarities = ConcreteGraphSimilarity()
+    ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
+    assert ng1.nodes != g1.nodes
+
+@pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph2')),
+                                   (lf('graph2'), lf('graph1')),
+                                   (lf('graph2'), lf('graph3')),
+                                   (lf('graph2'), lf('graph_edgeless')),
+                                   (lf('graph_edgeless'), lf('graph3'))])
+def test_enforce_same_node_set_no_mutation_g2(g1,g2):
+    '''test that input graphs g2 are not mutated
+    '''
+    my_graph_similarities = ConcreteGraphSimilarity()
+    ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
+    assert ng2.nodes != g2.nodes
+
+@pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph3')),
+                                   (lf('graph1'), lf('graph_edgeless')),
+                                   (lf('graph2'), lf('graph3'))])
+def test_enforce_same_node_set_no_copy_g1(g1,g2):
+    '''test that references are returned if no change of nodes is neccessary
+    '''
+    my_graph_similarities = ConcreteGraphSimilarity()
+    ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
+    assert ng1 is g1
+
+@pytest.mark.parametrize('g1,g2', [(lf('graph3'), lf('graph1')),
+                                   (lf('graph_edgeless'), lf('graph1')),
+                                   (lf('graph3'), lf('graph2'))])
+def test_enforce_same_node_set_no_copy_g2(g1,g2):
+    '''test that references are returned if no change of nodes is neccessary
+    '''
+    my_graph_similarities = ConcreteGraphSimilarity()
+    ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
+    assert ng2 is g2

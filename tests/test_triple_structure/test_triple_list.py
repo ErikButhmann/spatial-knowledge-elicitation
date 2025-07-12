@@ -253,7 +253,7 @@ def test_load_wrong_file(test_value, tmp_path):
     with open(f,mode='w', encoding="utf-8") as loaded_file:
             loaded_file.write('some unimportant text')
     with pytest.raises(ValueError):
-        test_value.load(str(f))
+        test_value.__class__.load(str(f))
 
 @pytest.mark.parametrize('test_value', [(lf('triple_list')), (lf('bool_triple_list'))])
 def test_model_parametrized_name(test_value):

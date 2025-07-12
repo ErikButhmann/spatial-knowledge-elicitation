@@ -3,9 +3,10 @@ from typing import Any
 from pydantic import Field
 from networkx import DiGraph
 
+from src.serialization.interfaces import serializable
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 
-class TripleList[T: AbstractTriple](TripleContainer[T]):
+class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
     '''
     Implementation of a spatial relationship model using a list of triples. The triples must be an implementation of AbstractTriple.
     '''

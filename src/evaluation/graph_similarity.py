@@ -5,6 +5,7 @@ from math import inf
 import numpy as np
 import networkx as nx
 
+from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 
@@ -88,7 +89,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
             agg_sim += sim * (len(tc1.get_all_triples_by_predicate().get(rel, set())) + len(tc2.get_all_triples_by_predicate().get(rel, set()))) / count_all_triples
         return agg_sim
 
-    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> ModelEvaluation.EvalDict:
+    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> EvalReport:
         '''Compares two models of relationships between entities. Uses a graph similarity metric for this. The concrete metric has to
         be implemented by the subclasses. The computation of the overall similarity value can be changed by overriding the aggregate() function.
 
@@ -99,10 +100,11 @@ class GraphSimilarity(ModelEvaluation, ABC):
             tc2 (TripleContainer[AbstractTriple]):  model of relationships between entities
 
         Returns:
-            dict[str, float|dict[str, float]]:  resulting values of the comparison. The resulting dict has two entries: the 'overall'-key
-                                                provides a similarity-value for the comparison of both models in total. The 'relationships'-key provides
-                                                another dict that has a similarity-value for each relationship (the keys in this dict). Often
-                                                the overall-value will be the result of an aggregation of the relationship-values.
+            EvalReport: Pydantic Model with the resulting values of the comparison. The model has three attributes: 'overall' provides a value 
+                        for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
+                        (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
+                        Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
+                        only the relationships / predicates from tc1 (the true model).
         '''
         # helper-function for creating a default graph
         def create_edgeless_digraph(entities: set[str]):
@@ -121,7 +123,8 @@ class GraphSimilarity(ModelEvaluation, ABC):
             # if the relationship is not present we can interprete this as an graph with the entities as nodes but no edges
             rel_dict[rel] = self.similarity(tc1.get_graph().get(rel, create_edgeless_digraph(tc1.get_model_entities())), tc2.get_graph().get(rel, create_edgeless_digraph(tc2.get_model_entities())))
         overall_value = self.aggregate(tc1, tc2, rel_dict)
-        return {'overall': overall_value, 'relationships': rel_dict}
+        return EvalReport(eval_name=self.__class__.__name__, overall=overall_value, relationships=rel_dict)
+        # {'overall': overall_value, 'relationships': rel_dict}
 
 
 class DeltaCon(GraphSimilarity):

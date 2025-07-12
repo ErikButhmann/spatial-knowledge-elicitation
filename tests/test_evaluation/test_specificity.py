@@ -1,6 +1,7 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
+from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.evaluation.statistics import Statistics, Specificity
 from src.triple_structure.triple import Triple
@@ -24,10 +25,10 @@ def input_triple_list1() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list1() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+def expected_triple_list1() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
 
 @pytest.fixture
@@ -40,10 +41,10 @@ def input_triple_list2() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list2() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+def expected_triple_list2() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: ModelEvaluation.EvalDict = {'overall':14/15, 'relationships': {'within':6/7 , 'disjoint':1}}
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
 
 @pytest.fixture
@@ -57,10 +58,10 @@ def input_triple_list3() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list3() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+def expected_triple_list3() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: ModelEvaluation.EvalDict = {'overall':14/15, 'relationships': {'within':6/7 , 'disjoint':1}}
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
 
 @pytest.fixture
@@ -71,10 +72,10 @@ def input_triple_list4() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list4() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+def expected_triple_list4() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
 
 @pytest.fixture
@@ -85,10 +86,10 @@ def input_triple_list5() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list5() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+def expected_triple_list5() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: ModelEvaluation.EvalDict = {'overall':14/15, 'relationships': {'within':6/7 , 'disjoint':1}}
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
 
 @pytest.fixture
@@ -102,10 +103,10 @@ def input_triple_list6() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list6() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
+def expected_triple_list6() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':11, 'relationships': {'within':5 , 'disjoint':6}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: ModelEvaluation.EvalDict = {'overall':11/15, 'relationships': {'within':5/7 , 'disjoint':6/8}}
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=11/15, relationships={'within':5/7 , 'disjoint':6/8})
     return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
 
 @pytest.fixture
@@ -119,8 +120,8 @@ def input_triple_list7() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list7() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
-    specificity: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+def expected_triple_list7() -> dict[str,Statistics.CountDict|EvalReport]:
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'specificity':specificity}
 
 @pytest.fixture
@@ -134,8 +135,8 @@ def input_triple_list8() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list8() -> dict[str,Statistics.CountDict|ModelEvaluation.EvalDict]:
-    specificity: ModelEvaluation.EvalDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':1}}
+def expected_triple_list8() -> dict[str,Statistics.CountDict|EvalReport]:
+    specificity: EvalReport = EvalReport(eval_name='Specificity', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'specificity':specificity}
 
 # tests
@@ -169,7 +170,7 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list8'), lf('expected_triple_list8'))])
 def test_compare_models_overall(true_triple_list, test, expected):
     my_spec = Specificity()
-    assert my_spec.compare_models(true_triple_list, test)['overall'] == pytest.approx(expected['specificity']['overall'])
+    assert my_spec.compare_models(true_triple_list, test).overall == pytest.approx(expected['specificity'].overall)
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -181,7 +182,7 @@ def test_compare_models_overall(true_triple_list, test, expected):
                                            (lf('input_triple_list8'), lf('expected_triple_list8'))])
 def test_compare_models_relationships(true_triple_list, test, expected):
     my_spec = Specificity()
-    assert my_spec.compare_models(true_triple_list, test)['relationships'] == pytest.approx(expected['specificity']['relationships'])
+    assert my_spec.compare_models(true_triple_list, test).relationships == pytest.approx(expected['specificity'].relationships)
 
 @pytest.mark.parametrize('test', [(lf('input_triple_list7')), (lf('input_triple_list8'))])
 def test__exception(true_triple_list, test):
@@ -204,7 +205,7 @@ def test_compare_models_same_results_relationships(true_triple_list, input_tripl
     result_1 = my_spec.compare_models(true_triple_list, input_triple_list4)
     my_spec.compare_models(true_triple_list, input_triple_list3)
     result_2 = my_spec.compare_models(true_triple_list, input_triple_list4)
-    assert result_1['relationships'] == pytest.approx(result_2['relationships'])
+    assert result_1.relationships == pytest.approx(result_2.relationships)
 
 def test_compare_models_same_results_overall(true_triple_list, input_triple_list4, input_triple_list3):
     '''running compare_models on different TripleContainers should not influence the results
@@ -213,4 +214,10 @@ def test_compare_models_same_results_overall(true_triple_list, input_triple_list
     result_1 = my_spec.compare_models(true_triple_list, input_triple_list4)
     my_spec.compare_models(true_triple_list, input_triple_list3)
     result_2 = my_spec.compare_models(true_triple_list, input_triple_list4)
-    assert result_1['overall'] == pytest.approx(result_2['overall'])
+    assert result_1.overall == pytest.approx(result_2.overall)
+
+def test_correct_name(true_triple_list, input_triple_list1, expected_triple_list1):
+    '''test if output has correct name
+    '''
+    my_spec = Specificity()
+    assert my_spec.compare_models(true_triple_list, input_triple_list1).eval_name == expected_triple_list1['specificity'].eval_name

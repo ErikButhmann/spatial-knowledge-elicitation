@@ -54,13 +54,13 @@ class LlmApi(LlmConnector):
                             model=model,
                             messages=prompt.get_prompt_message(),
                             response_format=output_format(prompt),
-                            temperature=0.2
+                            temperature=0
                         )
         else:
             response = self._client_saia.beta.chat.completions.parse(
                             model=model,
                             messages=prompt.get_prompt_message(),
                             response_format=output_format(prompt),
-                            temperature=0.2
+                            temperature=0
                         )
         return response.choices[0].message.parsed # type: ignore

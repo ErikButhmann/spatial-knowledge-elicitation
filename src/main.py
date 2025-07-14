@@ -1,9 +1,10 @@
 from collections.abc import Callable
-from typing import Type
+from typing import Sequence, Type
 import pathlib as pl
 
 import geopandas as geopd
 
+from src.evaluation.eval_report import EvalReport
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_container_generator import TripleListDfGenerator, TripleListDummyGenerator
@@ -112,7 +113,7 @@ def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
     '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses against a ground truth.
 
     Args:
-        result_folder (str):                            the absolute path to a folder which contains a folder structure created
+        result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
                                                         by create_folder_system() in a previous step. This folder-system is used
                                                         to store the evaluation results too.
         eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
@@ -154,4 +155,70 @@ def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
                 prompt_name = str(prompt_folder.parts[-1])
                 llm_name = str(llm_folder.parts[-1])
                 result_serial.save(str(p / 'evaluation' / 'rq1' / prompt_name / llm_name / (technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')))
+
+
+def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
+                                                eval_techniques: list[Type[ModelEvaluation]]) -> None:
+    '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses
+    to different elicitation techniques (prompt types) against each other.
+
+    Args:
+        result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
+                                                        by create_folder_system() in a previous step. This folder-system is used
+                                                        to store the evaluation results too.
+        eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
+                                                        implement the ModelEvaluation interface.
+    '''
+
+    p = pl.Path(result_folder)
+    r = p / 'elicitation'
+
+    # getting names of used llms and prompts
+    # llm-folders are two levels below the elicitation folder
+    prompt_names = [prompt_folder.parts[-1] for prompt_folder in r.iterdir() if prompt_folder.is_dir()]
+    llm_names = [llm_folder.parts[-1] for llm_folder in list(r.iterdir())[0].iterdir() if llm_folder.is_dir()]
+
+    for llm_name in llm_names:
+        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = {prompt_name:[] for prompt_name in prompt_names}
+
+        # loading elicitation results for each prompt type for the current llm
+        for prompt_name in prompt_names:
+            # getting folder for the current combination of prompt and llm and
+            current_folder = r / prompt_name / llm_name
+            # we need to use explicite types here so that pydantic knows which model to use
+            # however static type checkers cannot infer the correct type since it depends on
+            # the name of a folder which is only known at runtime
+            response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
+            if prompt_name == 'BoolPrompt':
+                for response in current_folder.glob('**/*.json'):
+                    response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response))) # type: ignore
+            else:
+                for response in current_folder.glob('**/*.json'):
+                    response_serial_list.append(TripleListSerialization[Triple].load(str(response)))  # type: ignore
+            elic_results[prompt_name] = response_serial_list
+        
+        # making comparisons between each two prompt-types
+        for eval_technique in eval_techniques:
+            technique = eval_technique()
+            comp_dict: dict[str, list[EvalReport]] = dict()
+            for prompt_name1, triple_serial_list1 in elic_results.items():
+                for prompt_name2, triple_serial_list2 in elic_results.items():
+                    if (prompt_name1 == prompt_name2) or (prompt_name2 + '_' + prompt_name1 in comp_dict.keys()):
+                        # graph comparisons are symmetrical, i.e. comparing the same prompts again in
+                        # different order does not make sense. Therefore, skipping to next iteration if
+                        # prompts have been compared already
+                        continue
+                    # compare every run result from the first prompt with every run result from the second prompt
+                    comp_dict[prompt_name1+ '_' +prompt_name2] = [technique.compare_models(triples1.model_triples, triples2.model_triples) for triples1 in triple_serial_list1 for triples2 in triple_serial_list2]
+
+            # calculating mean and standard deviation for each comparison and saving
+            for comp_name, comp_list in comp_dict.items():
+                mean, deviation = calc_mean_and_stdev(comp_list)
+                result_serial = EvalSerialization(model_source1=ModelSource(source_name=llm_name, prompt_type=comp_name.split(sep='_', maxsplit=1)[0]),
+                                                  model_source2=ModelSource(source_name=llm_name, prompt_type=comp_name.split(sep='_', maxsplit=1)[1]),
+                                                  std_dev=deviation,
+                                                  mean=mean,
+                                                  pop=len(comp_list))
+                save_file = p / 'evaluation' / 'rq2' / llm_name / (comp_name + '_' + technique.__class__.__name__ +'.json')
+                result_serial.save(str(save_file))
 

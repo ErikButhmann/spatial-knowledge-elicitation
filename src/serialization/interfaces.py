@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import Self
 
 class serializable(ABC):
     '''Allows an Object to write itself to file and to load a new instance of the class from such a file.
@@ -15,7 +16,7 @@ class serializable(ABC):
 
     @classmethod
     @abstractmethod
-    def load(cls, filepath: str) -> 'serializable':
+    def load(cls, filepath: str) -> Self:
         '''Load an Object from a (json) file.
 
         Args:

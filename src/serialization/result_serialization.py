@@ -1,5 +1,6 @@
 from abc import ABC
 from datetime import datetime
+from typing import Self
 
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -31,15 +32,18 @@ class AbstractSerialization(BaseModel, serializable, ABC):
             f.write(self.model_dump_json())
 
     @classmethod
-    def load(cls, filepath: str) -> serializable:
+    def load(cls, filepath: str) -> Self:
         '''Load a pydantic model from a (json) file.
 
         Args:
             filepath (str): path to the file to load the Model from. Must be a json-file.
 
         Returns:
-            serializable: a new instance of the corresponding pydantic model.
+            AbstractSerialization: a new instance of the corresponding pydantic model.
         '''
+        # the return type is a shorthand for introducing a type variable with the current
+        # class as the upper bound. This allows type-checker to get the correct type without
+        # the need to overwrite this method in subclasses
         if not filepath.endswith('.json'):
             raise ValueError('file must be a .json-file')
         with open(filepath,mode='r', encoding="utf-8") as f:

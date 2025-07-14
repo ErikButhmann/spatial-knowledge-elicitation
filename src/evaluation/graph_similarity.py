@@ -64,7 +64,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
             g1.add_nodes_from(node_diff_2)
         return (g1, g2)
 
-    def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
+    def aggregate[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2], similarities: dict[str, float]) -> float:
         '''Aggregates the similarities for different predicates / relationships into one number. This default implementation weights the similarities
         based on the amount of Triples in both TripleContainers for the respective relationship / predicate.
 
@@ -89,7 +89,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
             agg_sim += sim * (len(tc1.get_all_triples_by_predicate().get(rel, set())) + len(tc2.get_all_triples_by_predicate().get(rel, set()))) / count_all_triples
         return agg_sim
 
-    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> EvalReport:
+    def compare_models[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2]) -> EvalReport:
         '''Compares two models of relationships between entities. Uses a graph similarity metric for this. The concrete metric has to
         be implemented by the subclasses. The computation of the overall similarity value can be changed by overriding the aggregate() function.
 
@@ -207,7 +207,7 @@ class EdgeCountDifference(GraphSimilarity):
     Higher values of the compare_models() method indicate a lower similarity.
     '''
 
-    def aggregate(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple], similarities: dict[str, float]) -> float:
+    def aggregate[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2], similarities: dict[str, float]) -> float:
         '''Aggregates the similarities for different predicates / relationships into one number. This implementation overrides the default
         implementation in the superclass and simply adds all similarity values.
 

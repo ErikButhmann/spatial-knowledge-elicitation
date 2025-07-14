@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import override
 
 from openai.types.chat import ChatCompletionMessageParam
 
@@ -15,6 +16,7 @@ class BasePrompt(Prompt, ABC):
         self.ground_truth = ground_truth
         self._prompt_message: list[ChatCompletionMessageParam] = []
 
+    @override
     def get_prompt_message(self) -> list[ChatCompletionMessageParam]:
         '''
         Returns a ChatCompletionMessageParam-object that can be used to prompt an llm using openai's chat completion api.

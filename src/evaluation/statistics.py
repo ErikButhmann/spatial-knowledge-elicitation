@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import TypedDict
+from typing import TypedDict, override
 from collections.abc import Mapping
 from copy import deepcopy
 
@@ -180,6 +180,7 @@ class Statistics(ModelEvaluation, ABC):
         '''
         ...
 
+    @override
     def compare_models[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2]) -> EvalReport:
         '''Compares two models of relationships between entities. This method provides the skeleton algorithm for specialized algorithms in the subclasses.
         It divides the results of the numerator method by the results of the denominator method.
@@ -251,6 +252,7 @@ class Accuracy(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Accuracy. This is done by adding True Positives and True Negatives.
 
@@ -273,6 +275,7 @@ class Accuracy(Statistics):
                                             'relationships': {rel: true_positives['relationships'][rel] + true_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Accuracy. This is done by calculating the amount of all possible combinations.
 
@@ -311,6 +314,7 @@ class Precision(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Precision. This is done by calculating the amount of True Positives.
 
@@ -329,6 +333,7 @@ class Precision(Statistics):
         '''
         return self.true_positives(truth, test)
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Precision. This is done by adding True Positives and False Positives.
 
@@ -364,6 +369,7 @@ class Sensitivity(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Sensitivity. This is done by calculating the amount of True Positives.
 
@@ -382,6 +388,7 @@ class Sensitivity(Statistics):
         '''
         return self.true_positives(truth, test)
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Sensitivity. This is done by adding True Positives and False Negatives.
 
@@ -418,6 +425,7 @@ class Specificity(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Specificity. This is done by calculating the amount of True Negatives.
 
@@ -436,6 +444,7 @@ class Specificity(Statistics):
         '''
         return self.true_negatives(truth, test)
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Specificity. This is done by adding True Negatives and False Positives.
 
@@ -473,6 +482,7 @@ class FalsePositiveRate(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for the False Positive Rate. This is done by calculating the amount of False Positives.
 
@@ -491,6 +501,7 @@ class FalsePositiveRate(Statistics):
         '''
         return self.false_positives(truth, test)
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for the False Positive Rate. This is done by adding True Negatives and False Positives.
 
@@ -527,6 +538,7 @@ class FalseNegativeRate(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for the False Negative Rate. This is done by calculating the amount of False Negatives.
 
@@ -545,6 +557,7 @@ class FalseNegativeRate(Statistics):
         '''
         return self.false_negatives(truth, test)
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for the False Negative Rate. This is done by adding False Negatives and True Positives.
 

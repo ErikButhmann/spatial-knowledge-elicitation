@@ -1,6 +1,6 @@
 from abc import ABC
 from datetime import datetime
-from typing import Self
+from typing import Self, override
 
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -19,6 +19,7 @@ class AbstractSerialization(BaseModel, serializable, ABC):
 
     serial_datetime: datetime = Field(frozen=True, default_factory=datetime.now)
 
+    @override
     def save(self, filepath: str) -> None:
         '''
         Save the Pydantic Model as a json file.
@@ -31,6 +32,7 @@ class AbstractSerialization(BaseModel, serializable, ABC):
         with open(filepath,mode='w', encoding="utf-8") as f:
             f.write(self.model_dump_json())
 
+    @override
     @classmethod
     def load(cls, filepath: str) -> Self:
         '''Load a pydantic model from a (json) file.

@@ -1,4 +1,5 @@
 import os
+from typing import override
 
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -24,6 +25,7 @@ class LlmApi(LlmConnector):
         self._client_openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self._client_saia = OpenAI(api_key=os.getenv("SAIA_API_KEY"), base_url = "https://chat-ai.academiccloud.de/v1")
 
+    @override
     def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
         '''
         Prompt an LLM specified by 'model' using the prompt specified by 'prompt'. If the model is able to provide

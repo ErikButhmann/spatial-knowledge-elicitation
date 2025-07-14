@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from math import inf
+from typing import override
 
 import numpy as np
 import networkx as nx
@@ -89,6 +90,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
             agg_sim += sim * (len(tc1.get_all_triples_by_predicate().get(rel, set())) + len(tc2.get_all_triples_by_predicate().get(rel, set()))) / count_all_triples
         return agg_sim
 
+    @override
     def compare_models[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2]) -> EvalReport:
         '''Compares two models of relationships between entities. Uses a graph similarity metric for this. The concrete metric has to
         be implemented by the subclasses. The computation of the overall similarity value can be changed by overriding the aggregate() function.
@@ -142,6 +144,7 @@ class DeltaCon(GraphSimilarity):
         Applied Mathematics. https://doi.org/10.1137/1.9781611972832.18.
     '''
 
+    @override
     def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
         '''Calculates the similarity between the graphs g1 and g2 using DeltaCon. This implementation is strongly inspired by the implementation
         of DeltaCon in the netrd-package (https://github.com/netsiphd/netrd/blob/master/netrd/distance/deltacon.py) by Stefan McCabe.
@@ -207,6 +210,7 @@ class EdgeCountDifference(GraphSimilarity):
     Higher values of the compare_models() method indicate a lower similarity.
     '''
 
+    @override
     def aggregate[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2], similarities: dict[str, float]) -> float:
         '''Aggregates the similarities for different predicates / relationships into one number. This implementation overrides the default
         implementation in the superclass and simply adds all similarity values.
@@ -226,6 +230,7 @@ class EdgeCountDifference(GraphSimilarity):
             return inf
         return sum(similarities.values())
 
+    @override
     def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
         '''Calculates the similarity between the graphs g1 and g2 using the difference of the number of edges.
 
@@ -247,6 +252,7 @@ class Jaccard(GraphSimilarity):
     Higher values of the compare_models() method indicate a greater similarity.
     '''
 
+    @override
     def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
         '''Calculates the similarity between the graphs g1 and g2 using Jaccard Similarity which is the ratio between the cardinality
         of intersection and the cardinality of union of the graphs' edge-sets.
@@ -272,6 +278,7 @@ class Euclidean(GraphSimilarity):
     Higher values of the compare_models() method indicate a greater similarity.
     '''
 
+    @override
     def similarity(self, g1: nx.DiGraph, g2: nx.DiGraph) -> float:
         '''Calculates the similarity between the graphs g1 and g2 using the Euclidean distance between the adjacency matrices.
 

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Self
 
 from pydantic import Field
 from networkx import DiGraph
@@ -172,7 +172,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             f.write(self.model_dump_json())
 
     @classmethod
-    def load(cls, filepath: str) -> 'TripleList[T]':
+    def load(cls, filepath: str) -> Self:
         '''
         Loads existing triples from a json file, validates if the contents match the model's structure and returns a new TripleList instance.
         You need to specify the type-variable T since pydantic needs an implementation of AbstractTriple to validate the model.

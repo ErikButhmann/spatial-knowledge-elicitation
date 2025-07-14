@@ -106,7 +106,7 @@ def test_similarity(g1,g2,expected):
                                               (lf('triple_list1'), lf('triple_list5'), {'within': 1, 'disjoint': 1})])
 def test_compare_models_relationships(tc1, tc2, expected):
     my_deltacon = DeltaCon()
-    assert my_deltacon.compare_models(tc1, tc2)['relationships'] == pytest.approx(expected)
+    assert my_deltacon.compare_models(tc1, tc2).relationships == pytest.approx(expected)
 
 @pytest.mark.parametrize('tc1,tc2,expected', [(lf('triple_list1'), lf('triple_list2'), 0.4855776295),
                                               (lf('triple_list2'), lf('triple_list1'), 0.4855776295),
@@ -118,7 +118,7 @@ def test_compare_models_relationships(tc1, tc2, expected):
                                               (lf('triple_list1'), lf('triple_list5'), 1)])
 def test_compare_models_overall(tc1, tc2, expected):
     my_deltacon = DeltaCon()
-    assert my_deltacon.compare_models(tc1, tc2)['overall'] == pytest.approx(expected)
+    assert my_deltacon.compare_models(tc1, tc2).overall == pytest.approx(expected)
 
 def test_compare_models_no_mutation(triple_list1, triple_list2, triple_list3, triple_list5):
     '''running compare_models on different TripleContainers should not change the TripleContainers
@@ -144,7 +144,7 @@ def test_compare_models_same_results_relationships(triple_list1, triple_list2, t
     result_1 = my_deltacon.compare_models(triple_list1, triple_list2)
     my_deltacon.compare_models(triple_list1, triple_list3)
     result_2 = my_deltacon.compare_models(triple_list1, triple_list2)
-    assert result_1['relationships'] == pytest.approx(result_2['relationships'])
+    assert result_1.relationships == pytest.approx(result_2.relationships)
 
 def test_compare_models_same_results_overall(triple_list1, triple_list2, triple_list3):
     '''running compare_models on different TripleContainers should not influence the results
@@ -153,4 +153,10 @@ def test_compare_models_same_results_overall(triple_list1, triple_list2, triple_
     result_1 = my_deltacon.compare_models(triple_list1, triple_list2)
     my_deltacon.compare_models(triple_list1, triple_list3)
     result_2 = my_deltacon.compare_models(triple_list1, triple_list2)
-    assert result_1['overall'] == pytest.approx(result_2['overall'])
+    assert result_1.overall == pytest.approx(result_2.overall)
+
+def test_correct_name(triple_list1, triple_list2):
+    '''test if output has correct name
+    '''
+    my_deltacon = DeltaCon()
+    assert my_deltacon.compare_models(triple_list1, triple_list2).eval_name == 'DeltaCon'

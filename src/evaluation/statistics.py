@@ -3,6 +3,7 @@ from typing import TypedDict
 from collections.abc import Mapping
 from copy import deepcopy
 
+from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 from src.triple_structure.triple_list import TripleList
@@ -179,7 +180,7 @@ class Statistics(ModelEvaluation, ABC):
         '''
         ...
 
-    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> ModelEvaluation.EvalDict:
+    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> EvalReport:
         '''Compares two models of relationships between entities. This method provides the skeleton algorithm for specialized algorithms in the subclasses.
         It divides the results of the numerator method by the results of the denominator method.
 
@@ -190,11 +191,11 @@ class Statistics(ModelEvaluation, ABC):
             tc2 (TripleContainer[AbstractTriple]):  the model perceived as test. This model will be tested against the true model.
 
         Returns:
-            dict[str, float|dict[str, float]]:  resulting values of the comparison. The resulting dict has two entries: the 'overall'-key
-                                                provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                                another dict that has a comparison-value for each relationship (the keys in this dict) of the
-                                                true model. Often the overall-value will be the result of an aggregation of the single
-                                                relationship-values.
+            EvalReport: Pydantic Model with the resulting values of the comparison. The model has three attributes: 'overall' provides a value 
+                        for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
+                        (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
+                        Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
+                        only the relationships / predicates from tc1 (the true model).
         '''
         # check if test model does not have more relationships and/or entities than the ground truth
         predicate_overhead = tc2.get_model_predicates().difference(tc1.get_model_predicates())
@@ -228,12 +229,13 @@ class Statistics(ModelEvaluation, ABC):
         # maybe use numpy.multiply here instead of simple loops (could be better for performance)
         numerator_dict = self.numerator(tc1, tc2)
         denominator_dict = self.denominator(tc1, tc2)
-        # create a dict which' structure matches the EvalDict type defined in the ModelEvaluation interface
         # the relationships dict is created by iterating through the relationships of the true model and
         # getting the numerator and denominator values for them
-        out_dict: ModelEvaluation.EvalDict = {'overall': divide(numerator_dict['overall'], denominator_dict['overall']),
-                                            'relationships': {rel: divide(numerator_dict['relationships'][rel],denominator_dict['relationships'][rel]) for rel in tc1.get_model_predicates()}}
-        return out_dict
+        rel_dict = {rel: divide(numerator_dict['relationships'][rel],denominator_dict['relationships'][rel]) for rel in tc1.get_model_predicates()}
+        overall_value = divide(numerator_dict['overall'], denominator_dict['overall'])
+        # out_dict: ModelEvaluation.EvalReport = {'overall': divide(numerator_dict['overall'], denominator_dict['overall']),
+        #                                     'relationships': {rel: divide(numerator_dict['relationships'][rel],denominator_dict['relationships'][rel]) for rel in tc1.get_model_predicates()}}
+        return EvalReport(eval_name=self.__class__.__name__, overall=overall_value, relationships=rel_dict)
 
 
 class Accuracy(Statistics):

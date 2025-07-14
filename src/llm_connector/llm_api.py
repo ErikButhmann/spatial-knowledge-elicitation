@@ -24,7 +24,7 @@ class LlmApi(LlmConnector):
         self._client_openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self._client_saia = OpenAI(api_key=os.getenv("SAIA_API_KEY"), base_url = "https://chat-ai.academiccloud.de/v1")
 
-    def prompt_llm(self, model: str, prompt: Prompt) -> TripleContainer[AbstractTriple]:
+    def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
         '''
         Prompt an LLM specified by 'model' using the prompt specified by 'prompt'. If the model is able to provide
         structured output this will result in an object of a TripleContainer implementation.
@@ -54,13 +54,13 @@ class LlmApi(LlmConnector):
                             model=model,
                             messages=prompt.get_prompt_message(),
                             response_format=output_format(prompt),
-                            temperature=0.2
+                            temperature=0
                         )
         else:
             response = self._client_saia.beta.chat.completions.parse(
                             model=model,
                             messages=prompt.get_prompt_message(),
                             response_format=output_format(prompt),
-                            temperature=0.2
+                            temperature=0
                         )
         return response.choices[0].message.parsed # type: ignore

@@ -13,6 +13,7 @@ class BasePrompt(Prompt, ABC):
 
     def __init__(self, ground_truth: TripleContainer[AbstractTriple]) -> None:
         self.ground_truth = ground_truth
+        self._prompt_message: list[ChatCompletionMessageParam] = []
 
     def get_prompt_message(self) -> list[ChatCompletionMessageParam]:
         '''
@@ -21,16 +22,20 @@ class BasePrompt(Prompt, ABC):
         Returns:
             list[ChatCompletionMessageParam]: object with prompt-instructions for an llm
         '''
-        return [
-                    {
-                    "role": "system",
-                    "content": self.get_sys_content()
-                    },
-                    {
-                    "role": "user",
-                    "content": self.get_user_content()
-                    }
-                ]
+        if len(self._prompt_message) == 0:
+            self._prompt_message = [
+                                    {
+                                        "role": "system",
+                                        "content": self.get_sys_content()
+                                    },
+                                    {
+                                        "role": "user",
+                                        "content": self.get_user_content()
+                                    }
+                                ]
+            return self._prompt_message
+        else:
+            return self._prompt_message
 
     @abstractmethod
     def get_sys_content(self) -> str:

@@ -4,12 +4,15 @@ import pathlib as pl
 
 import geopandas as geopd
 
-from src.llm_connector.llm_api import LlmApi
-from src.prompts.interfaces import Prompt
+from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_container_generator import TripleListDfGenerator, TripleListDummyGenerator
-from src.serialization.result_serialization import ModelSource, TripleListSerialization
+from src.prompts.interfaces import Prompt
+from src.llm_connector.llm_api import LlmApi
+from src.evaluation.interfaces import ModelEvaluation
+from src.serialization.result_serialization import ModelSource, TripleListSerialization, EvalSerialization
 from src.utils.folder_system import create_folder_system
+from src.utils.eval_utils import calc_mean_and_stdev
 
 def elicitate_spatial_relationship_knowledge(
         entities: geopd.GeoDataFrame = None,
@@ -90,8 +93,10 @@ def elicitate_spatial_relationship_knowledge(
                 llm_response= api.prompt_llm(llm, concrete_prompt)
 
                 # we have to take care that the output format changes if we use the BoolPrompt
-                # type checkers will complain due to invariant types but BoolTriple is a subtype
-                # of AbstractTriple
+                # type checkers will complain since the concrete types are not the same as their
+                # Abstract type but since now I did not find a way for better type checking
+                # however, types are defined at runtime depending on the prompts used. This makes it
+                # hard to establish correct static type checking
                 if concrete_prompt.__class__.__name__ == 'BoolPrompt':
                     serializer = TripleListSerialization[BoolTriple](model_source=current_model_source,
                                                      model_triples=llm_response) # type: ignore
@@ -100,3 +105,53 @@ def elicitate_spatial_relationship_knowledge(
                                                      model_triples=llm_response) # type: ignore
                 # save response
                 serializer.save(str(current_folder / str('run' + str(i+1) + '.json')))
+
+
+def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
+                                                eval_techniques: list[Type[ModelEvaluation]]) -> None:
+    '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses against a ground truth.
+
+    Args:
+        result_folder (str):                            the absolute path to a folder which contains a folder structure created
+                                                        by create_folder_system() in a previous step. This folder-system is used
+                                                        to store the evaluation results too.
+        eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
+                                                        implement the ModelEvaluation interface.
+    '''
+    p = pl.Path(result_folder)
+    r = p / 'elicitation'
+
+    ground_truth = TripleListSerialization[Triple].load(str(p / 'ground_truth' / 'ground_truth.json'))
+
+    for prompt_folder in r.iterdir():
+        for llm_folder in prompt_folder.iterdir():
+            response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
+            for response in llm_folder.glob('**/*.json'):
+                if str(prompt_folder.parts[-1]) == 'BoolPrompt':
+                    # we need to use explicite types here so that pydantic knows which model to use
+                    # however static type checkers cannot infer the correct type since it depends on
+                    # the name of a folder which is only known at runtime
+                    response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response)))  # type: ignore
+                else:
+                    # we need to use explicite types here so that pydantic knows which model to use
+                    # however static type checkers cannot infer the correct type since it depends on
+                    # the name of a folder which is only known at runtime
+                    response_serial_list.append(TripleListSerialization[Triple].load(str(response))) # type: ignore
+            for eval_technique in eval_techniques:
+
+                # calculating mean and standard deviation for each evaluation technique
+                technique = eval_technique()
+                # this list holds all evaluation results for all llm responses for the current evaluation technique, prompt type and llm-model
+                eval_results = [technique.compare_models(ground_truth.model_triples, response_serial.model_triples) for response_serial in response_serial_list]
+                mean, deviation = calc_mean_and_stdev(eval_results)
+                result_serial = EvalSerialization(model_source1=ground_truth.model_source,
+                                                  model_source2=response_serial_list[0].model_source,
+                                                  std_dev=deviation,
+                                                  mean=mean,
+                                                  pop=len(response_serial_list))
+                
+                # saving evaluation results
+                prompt_name = str(prompt_folder.parts[-1])
+                llm_name = str(llm_folder.parts[-1])
+                result_serial.save(str(p / 'evaluation' / 'rq1' / prompt_name / llm_name / (technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')))
+

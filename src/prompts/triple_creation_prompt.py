@@ -1,3 +1,4 @@
+from typing import override
 from src.prompts.base_prompt import BasePrompt
 from src.prompts.prompt_templates import PROMPT_TEMPLATES
 
@@ -7,6 +8,7 @@ class TripleCreationPrompt(BasePrompt):
     a set of predicates and a set of entitites. This class is part of a TemplateMethod pattern.
     '''
 
+    @override
     def get_sys_content(self) -> str:
         '''
         Returns the system-part of the prompt which gives general instructions.
@@ -18,6 +20,7 @@ class TripleCreationPrompt(BasePrompt):
         '''
         return PROMPT_TEMPLATES['triple_creation']['sys']
 
+    @override
     def get_user_content(self) -> str:
         '''
         Returns the user-part of the prompt which prompts for specific things.

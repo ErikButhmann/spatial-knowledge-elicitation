@@ -1,4 +1,5 @@
-from pydantic import Field, ConfigDict
+from typing import override
+from pydantic import Field
 
 from src.triple_structure.interfaces import AbstractTriple
 
@@ -12,6 +13,7 @@ class Triple(AbstractTriple):
     predicate: str = Field(frozen=True)
     object: str = Field(frozen=True)
 
+    @override
     def get_basic_triple(self) -> 'Triple':
         '''
         Provides a basic triple representation. This is useful if one uses triple classes that add data like booleans or notes.
@@ -21,6 +23,7 @@ class Triple(AbstractTriple):
         '''
         return self
 
+    @override
     def part_of_model(self) -> bool:
         '''
         Returns if this triple is seen as a part of its model. A triple can be part of a TripleContainer without beeing part of the
@@ -31,6 +34,7 @@ class Triple(AbstractTriple):
         '''
         return True
 
+    @override
     def get_subject(self) -> str:
         '''
         Return the subject of the triple as a string.
@@ -40,6 +44,7 @@ class Triple(AbstractTriple):
         '''
         return self.subject
 
+    @override
     def get_predicate(self) -> str:
         '''
         Return the predicate of the triple as a string.
@@ -49,6 +54,7 @@ class Triple(AbstractTriple):
         '''
         return self.predicate
 
+    @override
     def get_object(self) -> str:
         '''
         Return the object of the triple as a string.
@@ -67,6 +73,7 @@ class BoolTriple(AbstractTriple):
     triple: Triple = Field(frozen=True)
     truthful: bool = Field(frozen=True)
 
+    @override
     def get_basic_triple(self) -> 'Triple':
         '''
         Provides a basic triple representation. This is useful if one uses triple classes that add data like booleans or notes.
@@ -76,6 +83,7 @@ class BoolTriple(AbstractTriple):
         '''
         return self.triple
 
+    @override
     def part_of_model(self) -> bool:
         '''
         Returns if this triple is seen as a part of its model. A triple can be part of a TripleContainer without beeing part of the
@@ -86,6 +94,7 @@ class BoolTriple(AbstractTriple):
         '''
         return self.truthful
 
+    @override
     def get_subject(self) -> str:
         '''
         Return the subject of the nested triple as a string.
@@ -95,6 +104,7 @@ class BoolTriple(AbstractTriple):
         '''
         return self.triple.get_subject()
 
+    @override
     def get_predicate(self) -> str:
         '''
         Return the predicate of the nested triple as a string.
@@ -104,6 +114,7 @@ class BoolTriple(AbstractTriple):
         '''
         return self.triple.get_predicate()
 
+    @override
     def get_object(self) -> str:
         '''
         Return the object of the nested triple as a string.

@@ -10,7 +10,7 @@ class ModelEvaluation(ABC):
 
 
     @abstractmethod
-    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> EvalReport:
+    def compare_models[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2]) -> EvalReport:
         '''Compares two models of relationships between entities.
 
         This method is part of a Strategy-pattern. Actual logic must be implemented by subclasses.

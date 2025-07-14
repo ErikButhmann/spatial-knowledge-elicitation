@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Self, override
 
 from pydantic import Field
 from networkx import DiGraph
@@ -23,6 +23,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
     _model_triples_by_predicate: dict[str, set[T]] = dict()
     _graph: dict[str, DiGraph] = dict()
 
+    @override
     def get_model_entities(self) -> set[str]:
         '''
         Get the names of the (spatial) entities from triples that are marked as belonging to the model.
@@ -39,6 +40,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             self._model_entities = entities_set
         return self._model_entities
 
+    @override
     def get_all_entities(self) -> set[str]:
         '''
         Get the names of the (spatial) entities from all triples.
@@ -52,6 +54,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             entities_set.add(triple.get_object())
         return entities_set
 
+    @override
     def get_model_predicates(self) -> set[str]:
         '''
         Get the names of the predicates from triples that are marked as belonging to the model.
@@ -63,6 +66,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             self._model_predicates = {triple.get_predicate() for triple in self.triples if triple.part_of_model()}
         return self._model_predicates
 
+    @override
     def get_all_predicates(self) -> set[str]:
         '''
         Get the names of the predicates from all triples.
@@ -72,6 +76,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
         '''
         return {triple.get_predicate() for triple in self.triples}
 
+    @override
     def get_model_triples(self) -> set[T]:
         '''
         Get the triples which belong to the model.
@@ -84,6 +89,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             #(pylance does not recognize set comprehension correctly and frozen triples are hashable)
         return self._model_triples
 
+    @override
     def get_all_triples(self) -> set[T]:
         '''
         Get all triples of the model.
@@ -94,6 +100,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
         return {triple for triple in self.triples} # type: ignore
         # (pylance does not recognize set comprehension correctly and frozen triples are hashable)
 
+    @override
     def get_model_triples_by_predicate(self) -> dict[str, set[T]]:
         '''
         Get the triples which belong to the model mapped to their predicate.
@@ -109,6 +116,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             self._model_triples_by_predicate = triples_by_predicate
         return self._model_triples_by_predicate
 
+    @override
     def get_all_triples_by_predicate(self) -> dict[str, set[T]]:
         '''
         Get all triples of the TripleContainer mapped to their predicate.
@@ -122,6 +130,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
         self._model_triples_by_predicate = triples_by_predicate
         return triples_by_predicate
 
+    @override
     def get_graph(self) -> dict[str, DiGraph]:
         '''
         Provides a graph representation of the model represented by this Container. Returns a dictionary which keys are the predicates in the model.
@@ -172,7 +181,7 @@ class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
             f.write(self.model_dump_json())
 
     @classmethod
-    def load(cls, filepath: str) -> 'TripleList[T]':
+    def load(cls, filepath: str) -> Self:
         '''
         Loads existing triples from a json file, validates if the contents match the model's structure and returns a new TripleList instance.
         You need to specify the type-variable T since pydantic needs an implementation of AbstractTriple to validate the model.

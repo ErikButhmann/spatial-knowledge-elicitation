@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Any
+from typing import Any, override
 
 from src.triple_structure.interfaces import TripleContainerGenerator, AbstractTriple
 from src.triple_structure.triple import Triple
@@ -28,6 +28,7 @@ class TripleListDfGenerator(TripleContainerGenerator[geopd.GeoDataFrame, Triple]
         self._geom_col = geom_col
         self._name_col = name_col
 
+    @override
     def create_triple_container(self, entities: geopd.GeoDataFrame, relationships: list[Callable]) -> TripleList[Triple]:
         '''
         Creates a TripleList with basic Triples using geodata in a geopandas GeoDataFrame.
@@ -87,6 +88,7 @@ class TripleListDummyGenerator(TripleContainerGenerator[Any, Triple]):
     dan be used for testing purposes or other
     '''
 
+    @override
     def create_triple_container(self, entities: Any, relationships: list[Callable]) -> TripleList[Triple]:
         '''
         Creates a dummy TripleList with basic Triples. Parameters are not used in this implementation. The returned
@@ -113,6 +115,7 @@ class TripleListStringGenerator(TripleContainerGenerator[list[str], Triple]):
     from a list of entity names as strings.
     '''
 
+    @override
     def create_triple_container(self, entities: list[str], relationships: list[Callable]) -> TripleList[Triple]:
         '''
         Creates a TripleList from the given list of entity names. The provided relationship-functions must return True
@@ -141,6 +144,7 @@ class TripleListSetGenerator(TripleContainerGenerator[set[AbstractTriple], Tripl
     from a set of Triple objects. This class is a simple wrapper of the TripleList constructor.
     '''
 
+    @override
     def create_triple_container(self, entities: set[AbstractTriple], relationships: list[Callable]) -> TripleList[Triple]:
         '''
         Creates a TripleList from the given set of Triple objects. No relationship functions are needed here since all

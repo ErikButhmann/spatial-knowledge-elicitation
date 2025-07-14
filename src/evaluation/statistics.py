@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import TypedDict
+from typing import TypedDict, override
 from collections.abc import Mapping
 from copy import deepcopy
 
@@ -22,7 +22,7 @@ class Statistics(ModelEvaluation, ABC):
         overall: int
         relationships: Mapping[str, int]
 
-    def true_positives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+    def true_positives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate number of True Positives using 'truth' as ground truth and 'test' as the prediction.
         Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
 
@@ -50,7 +50,7 @@ class Statistics(ModelEvaluation, ABC):
                     'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel].intersection(test.get_model_triples_by_predicate().get(rel, set()))) for rel in truth.get_model_predicates()}}
         return out_dict
 
-    def true_negatives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+    def true_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate number of True Negatives using 'truth' as ground truth and 'test' as the prediction.
         Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
 
@@ -87,7 +87,7 @@ class Statistics(ModelEvaluation, ABC):
         return {'overall': (count_entities_combi*count_predicates) - count_true_triples['overall'] - count_false_positive['overall'],
                 'relationships': {rel: count_entities_combi - count_true_triples['relationships'][rel] - count_false_positive['relationships'][rel] for rel in truth.get_model_predicates()}}
     
-    def false_positives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+    def false_positives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate number of False Positives using 'truth' as ground truth and 'test' as the prediction.
         Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
 
@@ -115,7 +115,7 @@ class Statistics(ModelEvaluation, ABC):
                     'relationships': {rel: len(test.get_model_triples_by_predicate().get(rel, set()).difference(truth.get_model_triples_by_predicate()[rel])) for rel in truth.get_model_predicates()}}
         return out_dict
     
-    def false_negatives(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+    def false_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate number of False Negatives using 'truth' as ground truth and 'test' as the prediction.
         Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
 
@@ -144,7 +144,7 @@ class Statistics(ModelEvaluation, ABC):
         return out_dict
     
     @abstractmethod
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for a statistical metric.
 
         This method is part of a Template Method. Subclasses must implement this method to flesh out the actual algorithm.
@@ -162,7 +162,7 @@ class Statistics(ModelEvaluation, ABC):
         ...
 
     @abstractmethod
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for a statistical metric.
 
         This method is part of a Template Method. Subclasses must implement this method to flesh out the actual algorithm.
@@ -180,7 +180,8 @@ class Statistics(ModelEvaluation, ABC):
         '''
         ...
 
-    def compare_models(self, tc1: TripleContainer[AbstractTriple], tc2: TripleContainer[AbstractTriple]) -> EvalReport:
+    @override
+    def compare_models[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2]) -> EvalReport:
         '''Compares two models of relationships between entities. This method provides the skeleton algorithm for specialized algorithms in the subclasses.
         It divides the results of the numerator method by the results of the denominator method.
 
@@ -251,7 +252,8 @@ class Accuracy(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Accuracy. This is done by adding True Positives and True Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -273,7 +275,8 @@ class Accuracy(Statistics):
                                             'relationships': {rel: true_positives['relationships'][rel] + true_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Accuracy. This is done by calculating the amount of all possible combinations.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -311,7 +314,8 @@ class Precision(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Precision. This is done by calculating the amount of True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -329,7 +333,8 @@ class Precision(Statistics):
         '''
         return self.true_positives(truth, test)
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Precision. This is done by adding True Positives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -364,7 +369,8 @@ class Sensitivity(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Sensitivity. This is done by calculating the amount of True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -382,7 +388,8 @@ class Sensitivity(Statistics):
         '''
         return self.true_positives(truth, test)
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Sensitivity. This is done by adding True Positives and False Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -418,7 +425,8 @@ class Specificity(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for Specificity. This is done by calculating the amount of True Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -436,7 +444,8 @@ class Specificity(Statistics):
         '''
         return self.true_negatives(truth, test)
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for Specificity. This is done by adding True Negatives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -473,7 +482,8 @@ class FalsePositiveRate(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for the False Positive Rate. This is done by calculating the amount of False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -491,7 +501,8 @@ class FalsePositiveRate(Statistics):
         '''
         return self.false_positives(truth, test)
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for the False Positive Rate. This is done by adding True Negatives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -527,7 +538,8 @@ class FalseNegativeRate(Statistics):
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the numerator for the False Negative Rate. This is done by calculating the amount of False Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -545,7 +557,8 @@ class FalseNegativeRate(Statistics):
         '''
         return self.false_negatives(truth, test)
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    @override
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         '''Calculate the denominator for the False Negative Rate. This is done by adding False Negatives and True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.

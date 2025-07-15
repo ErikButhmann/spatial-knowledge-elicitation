@@ -87,7 +87,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
         for rel, sim in similarities.items():
             # using get-method to provide empty set if the relationship does not exist in one of the TripleContainers
             # a not existing relationship means we have 0 triples for this relationship
-            agg_sim += sim * (len(tc1.get_all_triples_by_predicate().get(rel, set())) + len(tc2.get_all_triples_by_predicate().get(rel, set()))) / count_all_triples
+            agg_sim += sim * (len(tc1.get_model_triples_by_predicate().get(rel, set())) + len(tc2.get_model_triples_by_predicate().get(rel, set()))) / count_all_triples
         return agg_sim
 
     @override

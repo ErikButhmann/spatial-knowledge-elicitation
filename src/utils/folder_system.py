@@ -83,7 +83,7 @@ def load_serialization_list(load_folder: Path) -> list[TripleListSerialization[A
     # however static type checkers cannot infer the correct type since it depends on
     # the name of a folder which is only known at runtime. Therfore, we silence type-checking
     response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
-    for response in load_folder.glob('**/*.json'):
+    for response in load_folder.glob('*.json'):
         if 'BoolPrompt' in list(load_folder.parts):
             response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response)))  # type: ignore
         else:

@@ -12,7 +12,7 @@ from src.prompts.interfaces import Prompt
 from src.llm_connector.llm_api import LlmApi
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import ModelSource, TripleListSerialization, EvalSerialization
-from src.utils.folder_system import create_folder_system
+from src.utils.folder_system import create_folder_system, load_serialization_list
 from src.utils.eval_utils import mean_and_stdev
 
 def elicitate_spatial_relationship_knowledge(
@@ -126,18 +126,7 @@ def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
 
     for prompt_folder in r.iterdir():
         for llm_folder in prompt_folder.iterdir():
-            response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
-            for response in llm_folder.glob('**/*.json'):
-                if str(prompt_folder.parts[-1]) == 'BoolPrompt':
-                    # we need to use explicite types here so that pydantic knows which model to use
-                    # however static type checkers cannot infer the correct type since it depends on
-                    # the name of a folder which is only known at runtime
-                    response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response)))  # type: ignore
-                else:
-                    # we need to use explicite types here so that pydantic knows which model to use
-                    # however static type checkers cannot infer the correct type since it depends on
-                    # the name of a folder which is only known at runtime
-                    response_serial_list.append(TripleListSerialization[Triple].load(str(response))) # type: ignore
+            response_serial_list: list[TripleListSerialization[AbstractTriple]] = load_serialization_list(load_folder=llm_folder)
 
             for eval_technique in eval_techniques:
                 technique = eval_technique()
@@ -177,23 +166,13 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
     llm_names = [llm_folder.parts[-1] for llm_folder in list(r.iterdir())[0].iterdir() if llm_folder.is_dir()]
 
     for llm_name in llm_names:
-        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = {prompt_name:[] for prompt_name in prompt_names}
+        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = dict()
 
         # loading elicitation results for each prompt type for the current llm
         for prompt_name in prompt_names:
-            # getting folder for the current combination of prompt and llm and
+            # getting folder for the current combination of prompt and llm
             current_folder = r / prompt_name / llm_name
-            # we need to use explicite types here so that pydantic knows which model to use
-            # however static type checkers cannot infer the correct type since it depends on
-            # the name of a folder which is only known at runtime
-            response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
-            if prompt_name == 'BoolPrompt':
-                for response in current_folder.glob('**/*.json'):
-                    response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response))) # type: ignore
-            else:
-                for response in current_folder.glob('**/*.json'):
-                    response_serial_list.append(TripleListSerialization[Triple].load(str(response)))  # type: ignore
-            elic_results[prompt_name] = response_serial_list
+            elic_results[prompt_name] = load_serialization_list(load_folder=current_folder)
         
         # making comparisons between each two prompt-types
         for eval_technique in eval_techniques:
@@ -242,25 +221,15 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
     llm_names = [llm_folder.parts[-1] for llm_folder in list(r.iterdir())[0].iterdir() if llm_folder.is_dir()]
 
     for prompt_name in prompt_names:
-        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = {llm_name:[] for llm_name in llm_names}
+        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = dict()
 
         # loading elicitation results for each llm for the current prompt type
         for llm_name in llm_names:
-            # getting folder for the current combination of prompt and llm and
+            # getting folder for the current combination of prompt and llm
             current_folder = r / prompt_name / llm_name
-            # we need to use explicite types here so that pydantic knows which model to use
-            # however static type checkers cannot infer the correct type since it depends on
-            # the name of a folder which is only known at runtime
-            response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
-            if prompt_name == 'BoolPrompt':
-                for response in current_folder.glob('**/*.json'):
-                    response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response))) # type: ignore
-            else:
-                for response in current_folder.glob('**/*.json'):
-                    response_serial_list.append(TripleListSerialization[Triple].load(str(response)))  # type: ignore
-            elic_results[llm_name] = response_serial_list
-        
-        # making comparisons between each two prompt-types
+            elic_results[llm_name] = load_serialization_list(load_folder=current_folder)
+
+        # making comparisons between each two llms
         for eval_technique in eval_techniques:
             technique = eval_technique()
             comp_dict: dict[str, list[EvalReport]] = dict()

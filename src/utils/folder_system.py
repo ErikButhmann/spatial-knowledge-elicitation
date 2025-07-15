@@ -1,5 +1,9 @@
 from collections.abc import Iterable
-import pathlib as pl
+from pathlib import Path
+
+from src.serialization.result_serialization import TripleListSerialization
+from src.triple_structure.interfaces import AbstractTriple
+from src.triple_structure.triple import Triple, BoolTriple
 
 def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str]) -> None:
     '''Creates a folder system for storing elicitation and evaluation results. The folder system
@@ -31,7 +35,8 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
                 |-prompt1
                 |-prompt2
                 ...
-    This function is tightly coupled to the special research interests of this thesis.
+    This function is tightly coupled to the special research interests of this thesis because it uses
+    a strictly defined folder structure.
 
     Args:
         root (str):                 string representation of the root path. Can be an existing
@@ -45,7 +50,7 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
     '''
     if len(list(prompts)) == 0 or len(list(llms)) == 0:
         raise ValueError('No prompt types or llms specified for folder creation. Cannot create meaningful folder system.')
-    r = pl.Path(root)
+    r = Path(root)
     end_folders = []
     end_folders.extend([r / 'elicitation' / prompt / llm for llm in llms for prompt in prompts])
     end_folders.extend([r / 'evaluation' / 'rq1' / prompt / llm for llm in llms for prompt in prompts])
@@ -54,3 +59,33 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
     end_folders.append(r / 'ground_truth')
     for f in end_folders:
         f.mkdir(parents=True)
+
+
+def load_serialization_list(load_folder: Path) -> list[TripleListSerialization[AbstractTriple]]:
+    '''Loads all TripleListSerialization-Objects which are stored as jsons in the given folder and
+    returns them in a list.
+    This function is tightly coupled to the special research interests of this thesis because it uses
+    a strictly defined folder structure and assumes some prompting-techniques.
+
+    Args:
+        load_folder (pathlib.Path): the path to the folder which contains the TripleListSerialization-objects.
+                                    The names of the parts of this path will be used to decide whether
+                                    a TripleList with Triples or BoolTriples will be returned.
+
+    Returns:
+        (list[TripleListSerialization[AbstractTriple]]):    a list with TripleList Serialization-objects.
+                                                            Each of these objects contains information about
+                                                            a model of entities and relationships: date and
+                                                            time of creation, source-information, the list of
+                                                            triples itself.
+    '''
+    # we need to use explicite types here so that pydantic knows which model to use
+    # however static type checkers cannot infer the correct type since it depends on
+    # the name of a folder which is only known at runtime. Therfore, we silence type-checking
+    response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
+    for response in load_folder.glob('**/*.json'):
+        if 'BoolPrompt' in list(load_folder.parts):
+            response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response)))  # type: ignore
+        else:
+            response_serial_list.append(TripleListSerialization[Triple].load(str(response))) # type: ignore
+    return response_serial_list

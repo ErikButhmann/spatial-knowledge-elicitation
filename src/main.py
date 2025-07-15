@@ -12,7 +12,7 @@ from src.prompts.interfaces import Prompt
 from src.llm_connector.llm_api import LlmApi
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import ModelSource, TripleListSerialization, EvalSerialization
-from src.utils.folder_system import create_folder_system, load_serialization_list
+from src.utils.folder_system import create_folder_system, load_serialization_list, get_llm_and_prompt_names
 from src.utils.eval_utils import mean_and_stdev, cross_compare
 
 def elicitate_spatial_relationship_knowledge(
@@ -160,10 +160,7 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
     p = pl.Path(result_folder)
     r = p / 'elicitation'
 
-    # getting names of used llms and prompts
-    # llm-folders are two levels below the elicitation folder
-    prompt_names = [prompt_folder.parts[-1] for prompt_folder in r.iterdir() if prompt_folder.is_dir()]
-    llm_names = [llm_folder.parts[-1] for llm_folder in list(r.iterdir())[0].iterdir() if llm_folder.is_dir()]
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folder=r)
 
     for llm_name in llm_names:
         elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = dict()
@@ -206,10 +203,7 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
     p = pl.Path(result_folder)
     r = p / 'elicitation'
 
-    # getting names of used llms and prompts
-    # llm-folders are two levels below the elicitation folder
-    prompt_names = [prompt_folder.parts[-1] for prompt_folder in r.iterdir() if prompt_folder.is_dir()]
-    llm_names = [llm_folder.parts[-1] for llm_folder in list(r.iterdir())[0].iterdir() if llm_folder.is_dir()]
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folder=r)
 
     for prompt_name in prompt_names:
         elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = dict()

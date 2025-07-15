@@ -89,3 +89,19 @@ def load_serialization_list(load_folder: Path) -> list[TripleListSerialization[A
         else:
             response_serial_list.append(TripleListSerialization[Triple].load(str(response))) # type: ignore
     return response_serial_list
+
+
+def get_llm_and_prompt_names(root_folder: Path) -> tuple[list[str], list[str]]:
+    '''Provides the names of the used prompts and llms in the folder system represented by the given root-folder.
+    This function assumes that the first level below the root-folder provides the prompt-names and the second level
+    below provides the llms' names. Therefore it is tightly coupled to the special research interest of this thesis.
+
+    Args:
+        root_folder (Path): a directory containing subfolders named after prompts which contain subfolders named after llms
+
+    Returns:
+        (tuple[list[str], list[str]]):  a list of all used prompt-names and a list of all used llm-names in this order
+    '''
+    prompt_names = [prompt_folder.parts[-1] for prompt_folder in root_folder.iterdir() if prompt_folder.is_dir()]
+    llm_names = [llm_folder.parts[-1] for llm_folder in list(root_folder.iterdir())[0].iterdir() if llm_folder.is_dir()]
+    return (prompt_names, llm_names)

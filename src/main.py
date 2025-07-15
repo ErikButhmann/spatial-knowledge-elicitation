@@ -13,7 +13,7 @@ from src.llm_connector.llm_api import LlmApi
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import ModelSource, TripleListSerialization, EvalSerialization
 from src.utils.folder_system import create_folder_system, load_serialization_list
-from src.utils.eval_utils import mean_and_stdev
+from src.utils.eval_utils import mean_and_stdev, cross_compare
 
 def elicitate_spatial_relationship_knowledge(
         entities: geopd.GeoDataFrame = None,
@@ -177,16 +177,7 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
         # making comparisons between each two prompt-types
         for eval_technique in eval_techniques:
             technique = eval_technique()
-            comp_dict: dict[str, list[EvalReport]] = dict()
-            for prompt_name1, triple_serial_list1 in elic_results.items():
-                for prompt_name2, triple_serial_list2 in elic_results.items():
-                    if (prompt_name1 == prompt_name2) or (prompt_name2 + '_' + prompt_name1 in comp_dict.keys()):
-                        # graph comparisons are symmetrical, i.e. comparing the same prompts again in
-                        # different order does not make sense. Therefore, skipping to next iteration if
-                        # prompts have been compared already
-                        continue
-                    # compare every run result from the first prompt with every run result from the second prompt
-                    comp_dict[prompt_name1+ '_' +prompt_name2] = [technique.compare_models(triples1.model_triples, triples2.model_triples) for triples1 in triple_serial_list1 for triples2 in triple_serial_list2]
+            comp_dict = cross_compare(elicitation_results = elic_results, comp_technique = technique)
 
             # calculating mean and standard deviation for each comparison and saving it
             for comp_name, comp_list in comp_dict.items():
@@ -232,17 +223,7 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
         # making comparisons between each two llms
         for eval_technique in eval_techniques:
             technique = eval_technique()
-            comp_dict: dict[str, list[EvalReport]] = dict()
-            for llm_name1, triple_serial_list1 in elic_results.items():
-                for llm_name2, triple_serial_list2 in elic_results.items():
-                    if (llm_name1 == llm_name2) or (llm_name2 + '_' + llm_name1 in comp_dict.keys()):
-                        # graph comparisons are symmetrical, i.e. comparing the same prompts again in
-                        # different order does not make sense. Therefore, skipping to next iteration if
-                        # prompts have been compared already. In addition, comparing one result with itself
-                        # will yield fully equalness and no information gain
-                        continue
-                    # compare every run result from the first prompt with every run result from the second prompt
-                    comp_dict[llm_name1+ '_' +llm_name2] = [technique.compare_models(triples1.model_triples, triples2.model_triples) for triples1 in triple_serial_list1 for triples2 in triple_serial_list2]
+            comp_dict = cross_compare(elicitation_results = elic_results, comp_technique = technique)
 
             # calculating mean and standard deviation for each comparison and saving
             for comp_name, comp_list in comp_dict.items():

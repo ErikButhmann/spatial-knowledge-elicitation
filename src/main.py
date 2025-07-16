@@ -89,6 +89,7 @@ def elicitate_spatial_relationship_knowledge(
                 # status report
                 call_number +=1
                 print('Making api-call ' + str(call_number) + ' of ' + str(total_calls))
+                print('This is a ' + concrete_prompt.__class__.__name__ + ' to ' + llm)
 
                 # api call
                 llm_response= api.prompt_llm(llm, concrete_prompt)

@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from pathlib import Path
-from statistics import mean, pstdev
+from statistics import mean, stdev
 
 from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
@@ -47,12 +47,12 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
     mean_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_mean, relationships=relationship_mean)
 
     # calculating standard deviation using lists and mean values created above
-    # not sure if we should use pstdev() or stdev()
+    # using stdev since our values represent a sample of the knowledge of the llm
     if len(overall_list) > 0:
-        overall_stdev = pstdev(overall_list,overall_mean)
+        overall_stdev = stdev(overall_list,overall_mean)
     else:
         overall_stdev = None
-    relationship_stdev = {rel:pstdev(value_list, relationship_mean[rel]) if len(value_list) > 0 else None for rel, value_list in relationship_dict.items()}
+    relationship_stdev = {rel:stdev(value_list, relationship_mean[rel]) if len(value_list) > 0 else None for rel, value_list in relationship_dict.items()}
     stdev_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_stdev, relationships=relationship_stdev)
 
     return (mean_values,stdev_values)

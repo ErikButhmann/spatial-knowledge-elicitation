@@ -11,10 +11,10 @@ class ConcreteStatistics(Statistics):
     of the abstract methods in this Subclass either, but this class can be instantiated and therefore we can use it foor testing Statistics.
     '''
 
-    def numerator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         raise NotImplementedError
 
-    def denominator(self, truth: TripleContainer[AbstractTriple], test: TripleContainer[AbstractTriple]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         raise NotImplementedError
 
 # fixtures

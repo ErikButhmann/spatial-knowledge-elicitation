@@ -1,6 +1,11 @@
-from statistics import mean, pstdev
+from collections.abc import Sequence
+from pathlib import Path
+from statistics import mean, stdev
 
 from src.evaluation.eval_report import EvalReport
+from src.evaluation.interfaces import ModelEvaluation
+from src.serialization.result_serialization import EvalSerialization, ModelSource, TripleListSerialization
+from src.triple_structure.interfaces import AbstractTriple
 
 def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport]:
     '''Calculates the mean and population standard deviation for a list of EvalReports. The calculations
@@ -12,7 +17,7 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
         eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
                                             evaluation technique. In addition the relationships in all EvalReports
                                             should be the same.
-    Returns
+    Returns:
         tuple[EvalReport, EvalReport]:  two EvalReports. The first one contains the mean values, the second one
                                         contains the population standard deviation values.
     '''
@@ -42,12 +47,88 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
     mean_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_mean, relationships=relationship_mean)
 
     # calculating standard deviation using lists and mean values created above
-    # not sure if we should use pstdev() or stdev()
+    # using stdev since our values represent a sample of the knowledge of the llm
     if len(overall_list) > 0:
-        overall_stdev = pstdev(overall_list,overall_mean)
+        overall_stdev = stdev(overall_list,overall_mean)
     else:
         overall_stdev = None
-    relationship_stdev = {rel:pstdev(value_list, relationship_mean[rel]) if len(value_list) > 0 else None for rel, value_list in relationship_dict.items()}
+    relationship_stdev = {rel:stdev(value_list, relationship_mean[rel]) if len(value_list) > 0 else None for rel, value_list in relationship_dict.items()}
     stdev_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_stdev, relationships=relationship_stdev)
 
     return (mean_values,stdev_values)
+
+
+def mean_and_stdev(
+        eval_reports: list[EvalReport],
+        source_name1: str,
+        prompt_type1: str,
+        source_name2: str,
+        prompt_type2: str,
+        save_dir: Path,
+        save_file_name: str
+) -> None:
+    '''Calculates the mean and standard deviation over the values in the provided EvalReports. Saves the results
+    as an EvalSerialization in the provided directory under the provided file-name.
+
+    Args:
+        eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
+                                            evaluation technique. In addition the relationships in all EvalReports
+                                            should be the same. These evaluation results will be used to calculate
+                                            mean and standard deviation.
+        source_name1 (str):                 name of the source of the first part from the original data. This could be
+                                            'ground_truth' or the name of an llm for example.
+        prompt_type1 (str):                 name of the prompt used to elicitate the first part of the original data.
+                                            This could be the empty string if the data did not originate from an llm
+                                            (e.g. because it is ground truth data).
+        source_name2 (str):                 name of the source of the second part from the original data. This could be
+                                            'ground_truth' or the name of an llm for example.
+        prompt_type2 (str):                 name of the prompt used to elicitate the second part of the original data.
+                                            This could be the empty string if the data did not originate from an llm
+                                            (e.g. because it is ground truth data).
+        save_dir (Path):                    the directory to save the resulting mean and standard deviation values to
+        save_file_name (str):               name of the file to save the mean and standard deviation values to. This
+                                            should be a json-file. If the provided string does not end with '.json' it
+                                            will be added. If the provided string contains a different ending it will be
+                                            replaced with '.json'.
+    '''
+    mean, deviation = calc_mean_and_stdev(eval_reports)
+    source1 = ModelSource(source_name=source_name1, prompt_type=prompt_type1)
+    source2 = ModelSource(source_name=source_name2, prompt_type=prompt_type2)
+    seria = EvalSerialization(model_source1=source1,
+                              model_source2=source2,
+                              std_dev=deviation,
+                              mean=mean,
+                              pop=len(eval_reports))
+    # removing any file-ending and replacing it with .json
+    save_file_name = save_file_name.rsplit('.', maxsplit=1)[0] + '.json'
+    saving_path = save_dir / save_file_name
+    seria.save(str(saving_path))
+
+
+def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[AbstractTriple]]], comp_technique: ModelEvaluation) -> dict[str, list[EvalReport]]:
+    '''Compares the TripleLists of each entry of the given dict to each TripleList of each other entry of the given dict crosswise.
+    I.e. for each possible combination of input-keys the resulting dict will possess a key which points to a list with the EvalReports
+    between all possible combinations of TripleLists from the input-keys. Example:
+        Input: {'key1': [triples1, triples2], 'key2': [triples3, triples4], 'key3': [triples5, triples6]}
+        Result: {'key1_key2': [eval(triples1, triples3), eval(triples1, triples4), eval(triples2, triples3), eval(triples2, triples4)],
+                 'key1_key2': [eval(triples1, triples5), eval(triples1, triples6), eval(triples2, triples5), eval(triples2, triples6)],
+                 'key2_key3': [eval(triples3, triples5), eval(triples3, triples6), eval(triples4, triples5), eval(triples4, triples6)]}
+
+    Args:
+        elicitation_results (dict[str, Sequence[TripleListSerialization[AbstractTriple]]]): 
+
+    Returns:
+        (dict[str, list[EvalReport]]):  dictionary which keys are the combination of each two keys in the input dict and which values
+                                        are lists with the comparison results between each two TripleLists of the compared keys.
+    '''
+    comp_dict: dict[str, list[EvalReport]] = dict()
+    for name1, triple_serial_list1 in elicitation_results.items():
+        for name2, triple_serial_list2 in elicitation_results.items():
+            if (name1 == name2) or (name2 + '_' + name1 in comp_dict.keys()):
+                # comparisons made with ModelEvaluation are symmetrical, i.e. comparing the same entries again in
+                # different order does not make sense. Therefore, skipping to next iteration if entries have been compared already
+                continue
+            # compare every run result from the first entry with every run result from the second entry
+            # results in a dictionary with lists of EvalReports
+            comp_dict[name1+ '_' +name2] = [comp_technique.compare_models(triples1.model_triples, triples2.model_triples) for triples1 in triple_serial_list1 for triples2 in triple_serial_list2]
+    return comp_dict

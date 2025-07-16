@@ -4,7 +4,7 @@ from pytest_lazy_fixtures import lf
 from networkx.classes import DiGraph
 
 from src.evaluation.graph_similarity import GraphSimilarity
-from src.triple_structure.triple import Triple
+from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
 
 class ConcreteGraphSimilarity(GraphSimilarity):
@@ -56,6 +56,19 @@ def triple_list4() -> TripleList[Triple]:
     triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
     triple3 = Triple(subject='Elbe', predicate='crosses', object='Dresden')
     return TripleList[Triple](triples=[triple1, triple2, triple3])
+
+@pytest.fixture
+def triple_list5() -> TripleList[BoolTriple]:
+    '''testing behaviour if there are false Triples. The resulting true triple list is equal to triple_list2
+    and should have the same results since we only compare true
+    '''
+    triple1 = BoolTriple(triple=Triple(subject='Germany', predicate='within', object='Dresden'), truthful=True)
+    triple2 = BoolTriple(triple=Triple(subject='Berlin', predicate='within', object='Germany'), truthful=True)
+    triple3 = BoolTriple(triple=Triple(subject='Dresden', predicate='disjoint', object='Berlin'), truthful=True)
+    triple4 = BoolTriple(triple=Triple(subject='Dresden', predicate='within', object='Germany'), truthful=True)
+    triple5 = BoolTriple(triple=Triple(subject='Germany', predicate='within', object='Berlin'), truthful=False)
+    triple6 = BoolTriple(triple=Triple(subject='Berlin', predicate='disjoint', object='Germany'), truthful=False)
+    return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6])
 
 @pytest.fixture
 def dist_dict_1() -> dict[str, float]:
@@ -132,7 +145,13 @@ def graph_edgeless() -> DiGraph:
                                           (lf('true_triple_list'), lf('triple_list4'), lf('dist_dict_3'), 11/24),
                                           (lf('true_triple_list'), lf('triple_list4'), lf('dist_dict_4'), 1/3),
                                           (lf('true_triple_list'), lf('triple_list4'), lf('dist_dict_5'), 0),
-                                          (lf('true_triple_list'), lf('triple_list4'), lf('dist_dict_6'), 1/12)])
+                                          (lf('true_triple_list'), lf('triple_list4'), lf('dist_dict_6'), 1/12),
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_1'), 3/7),
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_2'), 9/14),
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_3'), 3/7),
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_4'), 5/14),
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_5'), 0),
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_6'), 0)])
 def test_aggregate(tc1, tc2, dist, expected):
     my_graph_similarities = ConcreteGraphSimilarity()
     assert my_graph_similarities.aggregate(tc1, tc2, dist) == pytest.approx(expected)

@@ -105,7 +105,7 @@ def mean_and_stdev(
     seria.save(str(saving_path))
 
 
-def cross_compare(elicitation_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]], comp_technique: ModelEvaluation) -> dict[str, list[EvalReport]]:
+def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[AbstractTriple]]], comp_technique: ModelEvaluation) -> dict[str, list[EvalReport]]:
     '''Compares the TripleLists of each entry of the given dict to each TripleList of each other entry of the given dict crosswise.
     I.e. for each possible combination of input-keys the resulting dict will possess a key which points to a list with the EvalReports
     between all possible combinations of TripleLists from the input-keys. Example:

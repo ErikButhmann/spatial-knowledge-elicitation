@@ -126,23 +126,25 @@ def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
     ground_truth = TripleListSerialization[Triple].load(str(p / 'ground_truth' / 'ground_truth.json'))
 
     for prompt_folder in r.iterdir():
-        for llm_folder in prompt_folder.iterdir():
-            response_serial_list: list[TripleListSerialization[AbstractTriple]] = load_serialization_list(load_folder=llm_folder)
+        if prompt_folder.is_dir():
+            for llm_folder in prompt_folder.iterdir():
+                if llm_folder.is_dir():
+                    response_serial_list: list[TripleListSerialization[AbstractTriple]] = load_serialization_list(load_folder=llm_folder)
 
-            for eval_technique in eval_techniques:
-                technique = eval_technique()
-                # this list holds all evaluation results for all llm responses for the current evaluation technique, prompt type and llm-model
-                eval_results = [technique.compare_models(ground_truth.model_triples, response_serial.model_triples) for response_serial in response_serial_list]
-                # getting names of llm and prompt, calculating mean and standard deviation and saving it
-                prompt_name = str(prompt_folder.parts[-1])
-                llm_name = str(llm_folder.parts[-1])
-                mean_and_stdev(eval_reports = eval_results,
-                               source_name1 = ground_truth.model_source.source_name,
-                               prompt_type1 = ground_truth.model_source.prompt_type,
-                               source_name2 = response_serial_list[0].model_source.source_name,
-                               prompt_type2 = response_serial_list[0].model_source.prompt_type,
-                               save_dir = p / 'evaluation' / 'rq1' / prompt_name / llm_name,
-                               save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
+                    for eval_technique in eval_techniques:
+                        technique = eval_technique()
+                        # this list holds all evaluation results for all llm responses for the current evaluation technique, prompt type and llm-model
+                        eval_results = [technique.compare_models(ground_truth.model_triples, response_serial.model_triples) for response_serial in response_serial_list]
+                        # getting names of llm and prompt, calculating mean and standard deviation and saving it
+                        prompt_name = str(prompt_folder.parts[-1])
+                        llm_name = str(llm_folder.parts[-1])
+                        mean_and_stdev(eval_reports = eval_results,
+                                       source_name1 = ground_truth.model_source.source_name,
+                                       prompt_type1 = ground_truth.model_source.prompt_type,
+                                       source_name2 = response_serial_list[0].model_source.source_name,
+                                       prompt_type2 = response_serial_list[0].model_source.prompt_type,
+                                       save_dir = p / 'evaluation' / 'rq1' / prompt_name / llm_name,
+                                       save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
 
 
 def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
@@ -157,20 +159,20 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
         eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
                                                         implement the ModelEvaluation interface.
     '''
-
     p = pl.Path(result_folder)
     r = p / 'elicitation'
-
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder=r)
 
-    for llm_name in llm_names:
-        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = dict()
+    if len(prompt_names) == 0:
+        raise ValueError('There are no prompt folders in the elicitation subfolder of the given root folder')
+    if len(llm_names) == 0:
+        raise ValueError('There are no llm folders in the elicitation subfolder of the given root folder')
+    if len(prompt_names) < 2:
+        raise ValueError('There are not enough prompt-folders in the given root folder to make a comparison. Expected at least 2, got ' + str(len(prompt_names)))
 
+    for llm_name in llm_names:
         # loading elicitation results for each prompt type for the current llm
-        for prompt_name in prompt_names:
-            # getting folder for the current combination of prompt and llm
-            current_folder = r / prompt_name / llm_name
-            elic_results[prompt_name] = load_serialization_list(load_folder=current_folder)
+        elic_results = {prompt_name: load_serialization_list(r / prompt_name / llm_name) for prompt_name in prompt_names}
         
         # making comparisons between each two prompt-types
         for eval_technique in eval_techniques:
@@ -200,20 +202,20 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
         eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
                                                         implement the ModelEvaluation interface.
     '''
-
     p = pl.Path(result_folder)
     r = p / 'elicitation'
-
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder=r)
 
-    for prompt_name in prompt_names:
-        elic_results: dict[str, Sequence[TripleListSerialization[AbstractTriple]]] = dict()
+    if len(prompt_names) == 0:
+        raise ValueError('There are no prompt folders in the elicitation subfolder of the given root folder')
+    if len(llm_names) == 0:
+        raise ValueError('There are no llm folders in the elicitation subfolder of the given root folder')
+    if len(llm_names) < 2:
+        raise ValueError('There are not enough llm-folders in the given root folder to make a comparison. Expected at least 2, got ' + str(len(llm_names)))
 
+    for prompt_name in prompt_names:
         # loading elicitation results for each llm for the current prompt type
-        for llm_name in llm_names:
-            # getting folder for the current combination of prompt and llm
-            current_folder = r / prompt_name / llm_name
-            elic_results[llm_name] = load_serialization_list(load_folder=current_folder)
+        elic_results = {llm_name: load_serialization_list(load_folder=r / prompt_name / llm_name) for llm_name in llm_names}
 
         # making comparisons between each two llms
         for eval_technique in eval_techniques:

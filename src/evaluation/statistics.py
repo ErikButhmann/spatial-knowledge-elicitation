@@ -46,8 +46,17 @@ class Statistics(ModelEvaluation, ABC):
         # the relationships dict is created by iterating through the relationships of the true model and
         # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the intersection
         # using _model_ methods to prevent the influence of false-flagged triples in evaluation
-        out_dict: Statistics.CountDict = {'overall': len(truth.get_model_triples().intersection(test.get_model_triples())),
-                    'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel].intersection(test.get_model_triples_by_predicate().get(rel, set()))) for rel in truth.get_model_predicates()}}
+        # we have to use get_basic_triple so that triple sets can be compared correctly
+        true_triple_set = {triple.get_basic_triple() for triple in truth.get_model_triples()} #type: ignore
+        test_triple_set = {triple.get_basic_triple() for triple in test.get_model_triples()} #type: ignore
+
+        relationship_values = {}
+        for rel in truth.get_model_predicates():
+            true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate()[rel]} #type: ignore
+            test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
+            relationship_values[rel] = len(true_set.intersection(test_set))
+
+        out_dict: Statistics.CountDict = {'overall': len(true_triple_set.intersection(test_triple_set)), 'relationships': relationship_values}
         return out_dict
 
     def true_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
@@ -111,8 +120,17 @@ class Statistics(ModelEvaluation, ABC):
         # the relationships dict is created by iterating through the relationships of the true model and
         # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the difference (test - truth)
         # using _model_ methods to prevent the influence of false-flagged triples in evaluation
-        out_dict: Statistics.CountDict = {'overall': len(test.get_model_triples().difference(truth.get_model_triples())),
-                    'relationships': {rel: len(test.get_model_triples_by_predicate().get(rel, set()).difference(truth.get_model_triples_by_predicate()[rel])) for rel in truth.get_model_predicates()}}
+        # we have to use get_basic_triple so that triple sets can be compared correctly
+        true_triple_set = {triple.get_basic_triple() for triple in truth.get_model_triples()} #type: ignore
+        test_triple_set = {triple.get_basic_triple() for triple in test.get_model_triples()} #type: ignore
+
+        relationship_values = {}
+        for rel in truth.get_model_predicates():
+            true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate()[rel]} #type: ignore
+            test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
+            relationship_values[rel] = len(test_set.difference(true_set))
+
+        out_dict: Statistics.CountDict = {'overall': len(test_triple_set.difference(true_triple_set)), 'relationships': relationship_values}
         return out_dict
     
     def false_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
@@ -139,8 +157,17 @@ class Statistics(ModelEvaluation, ABC):
         # the relationships dict is created by iterating through the relationships of the true model and
         # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the difference (truth - test)
         # using _model_ methods to prevent the influence of false-flagged triples in evaluation
-        out_dict: Statistics.CountDict = {'overall': len(truth.get_model_triples().difference(test.get_model_triples())),
-                    'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel].difference(test.get_model_triples_by_predicate().get(rel, set()))) for rel in truth.get_model_predicates()}}
+                # we have to use get_basic_triple so that triple sets can be compared correctly
+        true_triple_set = {triple.get_basic_triple() for triple in truth.get_model_triples()} #type: ignore
+        test_triple_set = {triple.get_basic_triple() for triple in test.get_model_triples()} #type: ignore
+
+        relationship_values = {}
+        for rel in truth.get_model_predicates():
+            true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate()[rel]} #type: ignore
+            test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
+            relationship_values[rel] = len(true_set.difference(test_set))
+
+        out_dict: Statistics.CountDict = {'overall': len(true_triple_set.difference(test_triple_set)), 'relationships': relationship_values}
         return out_dict
     
     @abstractmethod

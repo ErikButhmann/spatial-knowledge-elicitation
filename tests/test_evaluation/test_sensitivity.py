@@ -4,7 +4,7 @@ from pytest_lazy_fixtures import lf
 from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.evaluation.statistics import Statistics, Sensitivity
-from src.triple_structure.triple import Triple
+from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
 
 # fixtures
@@ -139,13 +139,70 @@ def expected_triple_list8() -> dict[str,Statistics.CountDict|EvalReport]:
     sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'sensitivity':sensitivity}
 
+@pytest.fixture
+def input_triple_list9() -> TripleList[BoolTriple]:
+    '''testing behaviour if there are false Triples. The resulting true triple list is equal to input_triple_list3
+    and should have the same results since we only compare true triples
+    '''
+    triple1 = BoolTriple(triple=Triple(subject='Germany', predicate='within', object='Dresden'), truthful=True)
+    triple2 = BoolTriple(triple=Triple(subject='Berlin', predicate='within', object='Germany'), truthful=True)
+    triple3 = BoolTriple(triple=Triple(subject='Dresden', predicate='disjoint', object='Berlin'), truthful=True)
+    triple4 = BoolTriple(triple=Triple(subject='Dresden', predicate='within', object='Germany'), truthful=True)
+    triple5 = BoolTriple(triple=Triple(subject='Germany', predicate='within', object='Berlin'), truthful=False)
+    triple6 = BoolTriple(triple=Triple(subject='Berlin', predicate='disjoint', object='Germany'), truthful=False)
+    return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6])
+
+@pytest.fixture
+def expected_triple_list9() -> dict[str,Statistics.CountDict|EvalReport]:
+    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
+
+@pytest.fixture
+def input_triple_list10() -> TripleList[BoolTriple]:
+    '''testing behaviour if there are false Triples. The resulting true triple list is equal to input_triple_list4
+    and should have the same results since we only compare true triples
+    '''
+    triple2 = BoolTriple(triple=Triple(subject='Berlin', predicate='within', object='Germany'), truthful=True)
+    triple5 = BoolTriple(triple=Triple(subject='Germany', predicate='within', object='Berlin'), truthful=False)
+    triple6 = BoolTriple(triple=Triple(subject='Dresden', predicate='disjoint', object='Germany'), truthful=False)
+    return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
+
+@pytest.fixture
+def expected_triple_list10() -> dict[str,Statistics.CountDict|EvalReport]:
+    numerator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
+    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
+    return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
+
+@pytest.fixture
+def input_triple_list11() -> TripleList[BoolTriple]:
+    '''testing behaviour if there are false Triples. The resulting true triple list is equal to input_triple_list5
+    and should have the same results since we only compare true triples
+    '''
+    triple2 = BoolTriple(triple=Triple(subject='Germany', predicate='within', object='Berlin'), truthful=True)
+    triple5 = BoolTriple(triple=Triple(subject='Dresden', predicate='within', object='Berlin'), truthful=False)
+    triple6 = BoolTriple(triple=Triple(subject='Dresden', predicate='disjoint', object='Germany'), truthful=False)
+    return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
+
+@pytest.fixture
+def expected_triple_list11() -> dict[str,Statistics.CountDict|EvalReport]:
+    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=0, relationships={'within':0 , 'disjoint':0})
+    return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
+
 # tests
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
                                            (lf('input_triple_list3'), lf('expected_triple_list3')),
                                            (lf('input_triple_list4'), lf('expected_triple_list4')),
                                            (lf('input_triple_list5'), lf('expected_triple_list5')),
-                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+                                           (lf('input_triple_list6'), lf('expected_triple_list6')),
+                                           (lf('input_triple_list9'), lf('expected_triple_list9')),
+                                           (lf('input_triple_list10'), lf('expected_triple_list10')),
+                                           (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_numerator(true_triple_list, test, expected):
     my_sens = Sensitivity()
     assert my_sens.numerator(true_triple_list, test)== expected['numerator']
@@ -155,7 +212,10 @@ def test_numerator(true_triple_list, test, expected):
                                            (lf('input_triple_list3'), lf('expected_triple_list3')),
                                            (lf('input_triple_list4'), lf('expected_triple_list4')),
                                            (lf('input_triple_list5'), lf('expected_triple_list5')),
-                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
+                                           (lf('input_triple_list6'), lf('expected_triple_list6')),
+                                           (lf('input_triple_list9'), lf('expected_triple_list9')),
+                                           (lf('input_triple_list10'), lf('expected_triple_list10')),
+                                           (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_denominator(true_triple_list, test, expected):
     my_sens = Sensitivity()
     assert my_sens.denominator(true_triple_list, test)== expected['denominator']
@@ -167,7 +227,10 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list5'), lf('expected_triple_list5')),
                                            (lf('input_triple_list6'), lf('expected_triple_list6')),
                                            (lf('input_triple_list7'), lf('expected_triple_list7')),
-                                           (lf('input_triple_list8'), lf('expected_triple_list8'))])
+                                           (lf('input_triple_list8'), lf('expected_triple_list8')),
+                                           (lf('input_triple_list9'), lf('expected_triple_list9')),
+                                           (lf('input_triple_list10'), lf('expected_triple_list10')),
+                                           (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_compare_models_overall(true_triple_list, test, expected):
     my_sens = Sensitivity()
     assert my_sens.compare_models(true_triple_list, test).overall == pytest.approx(expected['sensitivity'].overall)
@@ -179,7 +242,10 @@ def test_compare_models_overall(true_triple_list, test, expected):
                                            (lf('input_triple_list5'), lf('expected_triple_list5')),
                                            (lf('input_triple_list6'), lf('expected_triple_list6')),
                                            (lf('input_triple_list7'), lf('expected_triple_list7')),
-                                           (lf('input_triple_list8'), lf('expected_triple_list8'))])
+                                           (lf('input_triple_list8'), lf('expected_triple_list8')),
+                                           (lf('input_triple_list9'), lf('expected_triple_list9')),
+                                           (lf('input_triple_list10'), lf('expected_triple_list10')),
+                                           (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_compare_models_relationships(true_triple_list, test, expected):
     my_sens = Sensitivity()
     assert my_sens.compare_models(true_triple_list, test).relationships == pytest.approx(expected['sensitivity'].relationships)

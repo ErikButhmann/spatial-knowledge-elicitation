@@ -29,12 +29,16 @@ def mean() -> EvalReport:
     return EvalReport(eval_name='test_evaluation', overall=0.4, relationships={'within':0.3, 'disjoint': 0.5})
 
 @pytest.fixture
-def seria_eval(datetime1, model_source1, model_source2, deviation, mean) -> EvalSerialization:
-    return EvalSerialization(serial_datetime=datetime1, model_source1=model_source1, model_source2=model_source2, std_dev=deviation, mean=mean, pop=10)
+def count_None() -> EvalReport:
+    return EvalReport(eval_name='test_evaluation', overall=0, relationships={'within':2, 'disjoint': 0})
+
+@pytest.fixture
+def seria_eval(datetime1, model_source1, model_source2, deviation, mean, count_None) -> EvalSerialization:
+    return EvalSerialization(serial_datetime=datetime1, model_source1=model_source1, model_source2=model_source2, std_dev=deviation, mean=mean, pop=10, count_None=count_None)
 
 @pytest.fixture
 def file_content_eval() -> str:
-     return '{"serial_datetime":"2025-07-12T12:15:00","model_source1":{"source_name":"test_llm1","prompt_type":"test_prompt"},"model_source2":{"source_name":"test_llm2","prompt_type":"test_prompt"},"std_dev":{"eval_name":"test_evaluation","overall":0.15,"relationships":{"within":0.1,"disjoint":0.2}},"mean":{"eval_name":"test_evaluation","overall":0.4,"relationships":{"within":0.3,"disjoint":0.5}},"pop":10,"eval_name":"test_evaluation"}'
+     return '{"serial_datetime":"2025-07-12T12:15:00","model_source1":{"source_name":"test_llm1","prompt_type":"test_prompt"},"model_source2":{"source_name":"test_llm2","prompt_type":"test_prompt"},"std_dev":{"eval_name":"test_evaluation","overall":0.15,"relationships":{"within":0.1,"disjoint":0.2}},"mean":{"eval_name":"test_evaluation","overall":0.4,"relationships":{"within":0.3,"disjoint":0.5}},"pop":10,"count_None":{"eval_name":"test_evaluation","overall":0.0,"relationships":{"within":2.0,"disjoint":0.0}},"eval_name":"test_evaluation"}'
 
 
 # tests

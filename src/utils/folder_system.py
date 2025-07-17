@@ -103,5 +103,8 @@ def get_llm_and_prompt_names(root_folder: Path) -> tuple[list[str], list[str]]:
         (tuple[list[str], list[str]]):  a list of all used prompt-names and a list of all used llm-names in this order
     '''
     prompt_names = [prompt_folder.parts[-1] for prompt_folder in root_folder.iterdir() if prompt_folder.is_dir()]
-    llm_names = [llm_folder.parts[-1] for llm_folder in list(root_folder.iterdir())[0].iterdir() if llm_folder.is_dir()]
+    if len(prompt_names) > 0:
+        llm_names = [llm_folder.parts[-1] for llm_folder in list(root_folder.iterdir())[0].iterdir() if llm_folder.is_dir()]
+    else:
+        llm_names = []
     return (prompt_names, llm_names)

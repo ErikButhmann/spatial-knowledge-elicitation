@@ -15,8 +15,9 @@ from matplotlib.ticker import NullLocator
 import numpy as np
 
 from src.evaluation.interfaces import ModelEvaluation
-from src.serialization.result_serialization import EvalSerialization
+from src.serialization.result_serialization import EvalSerialization, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
+from src.triple_structure.triple import Triple
 from src.utils.folder_system import get_llm_and_prompt_names
 
 
@@ -111,7 +112,8 @@ def get_marker_map(vals: list[str]) -> dict[str, str]:
 
 def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: Type[ModelEvaluation],
                      color_map: dict[str, str] = {},
-                     marker_map: dict[str, str] = {}) -> None:
+                     marker_map: dict[str, str] = {},
+                     plot_relationships: bool = False) -> None:
     '''Creates a scatter-plot to visualize results of first research question.
 
     Args:
@@ -130,15 +132,18 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
                                         dict (which is the default) a marker mapping will be created
                                         automatically
     '''
+    # load relationship names, prompt names and llm names
+    ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
+    rela_names = ground_truth_seria.model_triples.get_model_predicates()
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code
     class DrawDict(TypedDict):
-        x: list[float | None]
-        y: list[float | None]
+        x: list[dict[str, float | None]]
+        y: list[dict[str, float | None]]
         llm: list[str]
         prompt: list[str]
 
-    prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
     data_dict: DrawDict = {'x': [], 'y': [], 'llm': [], 'prompt': []}
 
     # getting color and marker mappings
@@ -158,22 +163,57 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
             eval_result_y = EvalSerialization.load(str(file_path_y))
 
             # storing retrieved data in data dict which will be used for plotting
-            data_dict['x'].append(eval_result_x.mean.overall)
-            data_dict['y'].append(eval_result_y.mean.overall)
+            # using relationships mapping and adding overall-value to it for easier use
+            x_dict = dict(eval_result_x.mean.relationships)
+            x_dict['overall'] = eval_result_x.mean.overall
+            y_dict = dict(eval_result_y.mean.relationships)
+            y_dict['overall'] = eval_result_y.mean.overall
+            data_dict['x'].append(x_dict)
+            data_dict['y'].append(y_dict)
             data_dict['llm'].append(llm_name)
             data_dict['prompt'].append(prompt_name)
 
-    fig, ax = plt.subplots()
-    for i in range(len(data_dict['x'])):
-        if data_dict['x'][i] is None or data_dict['y'][i] is None:
-            ax.text(1,0,'No data for ' + data_dict['llm'][i] + ' using ' + data_dict['prompt'][i])
-        else:
-            ax.scatter(data_dict['x'][i], data_dict['y'][i], c=color_map[data_dict['llm'][i]] , marker=marker_map[data_dict['prompt'][i]]) # type: ignore
-    ax.set_xlabel(x_axis.__name__)
-    ax.set_ylabel(y_axis.__name__)
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
 
+    ## creating actual plot
+
+    # adjusting row and col count
+    subplot_titles = ['overall']
+    if plot_relationships:
+        subplot_titles.extend(rela_names)
+    rows = 4
+    cols = 0
+    while rows > 3:
+        cols +=1
+        rows = int(ceil(len(subplot_titles)/cols))
+
+    # creating figure with subplots
+    fig, axs = plt.subplots(rows, cols, layout='constrained')
+
+    # if there is only one subplot, axs will be an Axes object otherwise an ndarray
+    if type(axs) == np.ndarray:
+        ax = axs.flatten()
+    else:
+        ax = np.array([axs])
+
+    # outer loop iterates over axes i.e. subplots i.e. relationships
+    for j, title in enumerate(subplot_titles):
+        # a each position i we have a combination of llm and prompt and the corresponding dicts of
+        # relationship and overall values for x and y
+        for i in range(len(data_dict['x'])):
+            if data_dict['x'][i][title] is None or data_dict['y'][i][title] is None:
+                # ax[j].text(0.5,0,'No data for ' + data_dict['llm'][i] + ' using ' + data_dict['prompt'][i])
+                continue
+            else:
+                # adding the x and y values for the current relationship (title) and the current combination
+                # of llm and prompt type (i)
+                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]] , marker=marker_map[data_dict['prompt'][i]]) # type: ignore
+        ax[j].set_xlabel(x_axis.__name__)
+        ax[j].set_ylabel(y_axis.__name__)
+        ax[j].set_xlim(0, 1.1)
+        ax[j].set_ylim(0, 1.1)
+        ax[j].set_title(title)
+
+    # legend creation
     legend_colors: list[Artist] = []
     for key, val in color_map.items():
         legend_colors.append(mpatches.Patch(color=val, label=key))

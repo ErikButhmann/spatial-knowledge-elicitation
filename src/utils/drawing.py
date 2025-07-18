@@ -3,8 +3,15 @@ from typing import Type, TypedDict
 from math import ceil
 
 from networkx import draw_networkx, spring_layout, circular_layout
+
 import matplotlib.pyplot as plt
+from matplotlib.artist import Artist
+import matplotlib.patches as mpatches
+import matplotlib.lines as mlines
+import matplotlib.colors as mcolors
+from matplotlib import colormaps
 from matplotlib.ticker import NullLocator
+
 import numpy as np
 
 from src.evaluation.interfaces import ModelEvaluation
@@ -71,29 +78,82 @@ def draw_spatial_relationship_model(model: TripleContainer[AbstractTriple], rela
     plt.show()
 
 
-def draw_rq1_scatter(result_folder: str, x_axis: Type[ModelEvaluation], y_axis: Type[ModelEvaluation],
-                     color_map: dict[str, str] = {'gemma-3-27b-it': 'red', 'mistral-large-instruct': 'blue'},
-                     marker_map: dict[str, str] = {'BoolPrompt': 'x', 'TripleCreationPrompt': 'o', 'ClozePrompt': '*'}) -> None:
+def get_color_map(vals: list[str]) -> dict[str, str]:
+    '''Helper function to create a simple dictionary mapping input values to colors.
+
+    Args:
+        vals (list[str]):   values to map colors against
+
+    Returns:
+        dict[str, str]: a dictionary with with the values of the input vals als keys and
+                        color-strings usable by matplotlib as values
     '''
+    colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:purple', 'tab:olive']
+    if len(vals) > len(colors):
+        raise ValueError('Not enough colors defined to create color map')
+    return {val: colors[i] for i, val in enumerate(vals)}
+
+def get_marker_map(vals: list[str]) -> dict[str, str]:
+    '''Helper function to create a simple dictionary mapping input values to markers.
+
+    Args:
+        vals (list[str]):   values to map markers against
+
+    Returns:
+        dict[str, str]: a dictionary with with the values of the input vals als keys and
+                        marker-strings usable by matplotlib as values
+    '''
+    markers = ['o', '^', 's', 'X', '*']
+    if len(vals) > len(markers):
+        raise ValueError('Not enough markers defined to create marker map')
+    return {val: markers[i] for i, val in enumerate(vals)}
+
+
+def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: Type[ModelEvaluation],
+                     color_map: dict[str, str] = {},
+                     marker_map: dict[str, str] = {}) -> None:
+    '''Creates a scatter-plot to visualize results of first research question.
+
+    Args:
+        root_folder (Path):             path to the root folder where elicitation results
+                                        and evaluation results are stored
+        x_axis (Type[ModelEvaluation]): the evaluation method which results should be plotted
+                                        on the x-axis
+        y_axis (Type[ModelEvaluation]): the evaluation method which results should be plotted
+                                        on the y-axis
+        color_map (dict[str, str]):     a dictionary that maps llm-names to color-strings that
+                                        can be interpreted by matplotlib. If this is an empty
+                                        dict (which is the default) a color mapping will be created
+                                        automatically
+        marker_map (dict[str, str]):    a dictionary that maps prompt-names to marker-strings that
+                                        can be interpreted by matplotlib. If this is an empty
+                                        dict (which is the default) a marker mapping will be created
+                                        automatically
     '''
 
-    # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following methods.
+    # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code
     class DrawDict(TypedDict):
         x: list[float | None]
         y: list[float | None]
         llm: list[str]
         prompt: list[str]
 
-    prompt_names, llm_names = get_llm_and_prompt_names(Path(result_folder) / 'elicitation')
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
     data_dict: DrawDict = {'x': [], 'y': [], 'llm': [], 'prompt': []}
+
+    # getting color and marker mappings
+    if len(color_map) != len(llm_names):
+        color_map = get_color_map(llm_names)
+    if len(marker_map) != len(prompt_names):
+        marker_map = get_marker_map(prompt_names)
 
     # retrieving data and storing it in data dict
     for prompt_name in prompt_names:
         for llm_name in llm_names:
 
             # getting data from stored eval results
-            file_path_x = Path(result_folder) / 'evaluation' / 'rq1' / prompt_name / llm_name / (x_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
-            file_path_y = Path(result_folder) / 'evaluation' / 'rq1' / prompt_name / llm_name / (y_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
+            file_path_x = root_folder / 'evaluation' / 'rq1' / prompt_name / llm_name / (x_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
+            file_path_y = root_folder / 'evaluation' / 'rq1' / prompt_name / llm_name / (y_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
             eval_result_x = EvalSerialization.load(str(file_path_x))
             eval_result_y = EvalSerialization.load(str(file_path_y))
 
@@ -105,9 +165,22 @@ def draw_rq1_scatter(result_folder: str, x_axis: Type[ModelEvaluation], y_axis: 
 
     fig, ax = plt.subplots()
     for i in range(len(data_dict['x'])):
-        ax.scatter(data_dict['x'][i], data_dict['y'][i], c=color_map[data_dict['llm'][i]] , marker=marker_map[data_dict['prompt'][i]])
+        if data_dict['x'][i] is None or data_dict['y'][i] is None:
+            ax.text(1,0,'No data for ' + data_dict['llm'][i] + ' using ' + data_dict['prompt'][i])
+        else:
+            ax.scatter(data_dict['x'][i], data_dict['y'][i], c=color_map[data_dict['llm'][i]] , marker=marker_map[data_dict['prompt'][i]]) # type: ignore
     ax.set_xlabel(x_axis.__name__)
     ax.set_ylabel(y_axis.__name__)
-    ax.set_xlim(-0.1, 1)
-    ax.set_ylim(-0.1, 1)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+
+    legend_colors: list[Artist] = []
+    for key, val in color_map.items():
+        legend_colors.append(mpatches.Patch(color=val, label=key))
+    legend_markers: list[Artist] = []
+    for key, val in marker_map.items():
+        legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
+    fig.legend(handles=legend_colors, loc='outside lower left', title='LLMs')
+    fig.legend(handles=legend_markers, loc='outside lower center', title='Prompt Types')
+
     plt.show()

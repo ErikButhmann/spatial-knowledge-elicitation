@@ -7,19 +7,22 @@ from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import EvalSerialization, ModelSource, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple
 
-def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport]:
+def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport, EvalReport]:
     '''Calculates the mean and population standard deviation for a list of EvalReports. The calculations
     are performed for the overall-values and each relationship value separately. For some evaluation techniques
     some values could be None. These are ignored. If there are only None values for the overall values or the
-    relationship values the corresponding mean and standard deviation values will be None.
+    relationship values the corresponding mean and standard deviation values will be None. If there is only one
+    not None value this is the mean and the standard deviation will be 0. This function also returns a count of
+    the found None values.
 
     Args:
         eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
                                             evaluation technique. In addition the relationships in all EvalReports
                                             should be the same.
     Returns:
-        tuple[EvalReport, EvalReport]:  two EvalReports. The first one contains the mean values, the second one
-                                        contains the population standard deviation values.
+        tuple[EvalReport, EvalReport, EvalReport]:  three EvalReports. The first one contains the mean values, the second one
+                                                    contains the population standard deviation values and the thirs one contains
+                                                    the count of Nones found for overall and each relationship.
     '''
     if len(eval_reports) < 1:
         raise ValueError('No EvalReports to calculate mean and standard deviation for')
@@ -31,31 +34,52 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
     # creating lists for overall values and relationships values
     overall_list = []
     relationship_dict: dict[str, list[float]] = {rel:[] for rel in eval_reports[0].relationships.keys()}
+    overall_none_count = 0
+    relationship_none_count: dict[str, int] = {rel:0 for rel in eval_reports[0].relationships.keys()}
     for eval_report in eval_reports:
         if eval_report.overall is not None:
             overall_list.append(eval_report.overall)
+        else:
+            overall_none_count += 1
         for rel, value in eval_report.relationships.items():
             if value is not None:
                 relationship_dict[rel].append(value)
+            else:
+                relationship_none_count[rel] += 1
 
-    # calculating mean using lists created above
-    if len(overall_list) > 0:
+    count_none = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_none_count, relationships=relationship_none_count)
+
+    # we take the actual value as the mean value and a standard deviation of 0 if it is the only one input value
+    # if there is no value which differs from None we will use None as the mean and standard deviation value
+    # overall value
+    if len(overall_list) > 1:
         overall_mean = mean(overall_list)
+        overall_stdev = stdev(overall_list,overall_mean)
+    elif len(overall_list) == 1:
+        overall_mean = overall_list[0]
+        overall_stdev = 0
     else:
         overall_mean = None
-    relationship_mean = {rel:mean(value_list) if len(value_list) > 0 else None for rel, value_list in relationship_dict.items()}
-    mean_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_mean, relationships=relationship_mean)
-
-    # calculating standard deviation using lists and mean values created above
-    # using stdev since our values represent a sample of the knowledge of the llm
-    if len(overall_list) > 0:
-        overall_stdev = stdev(overall_list,overall_mean)
-    else:
         overall_stdev = None
-    relationship_stdev = {rel:stdev(value_list, relationship_mean[rel]) if len(value_list) > 0 else None for rel, value_list in relationship_dict.items()}
+
+    # single relationship values
+    relationship_mean: dict[str, float | None] = {}
+    relationship_stdev: dict[str, float | None] = {}
+    for rel, value_list in relationship_dict.items():
+        if len(value_list) > 1:
+            relationship_mean[rel] = mean(value_list)
+            relationship_stdev[rel] = stdev(value_list, relationship_mean[rel])
+        elif len(value_list) ==1:
+            relationship_mean[rel] = value_list[0]
+            relationship_stdev[rel] = 0
+        else:
+            relationship_mean[rel] = None
+            relationship_stdev[rel] = None
+
+    mean_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_mean, relationships=relationship_mean)
     stdev_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_stdev, relationships=relationship_stdev)
 
-    return (mean_values,stdev_values)
+    return (mean_values, stdev_values, count_none)
 
 
 def mean_and_stdev(
@@ -91,14 +115,15 @@ def mean_and_stdev(
                                             will be added. If the provided string contains a different ending it will be
                                             replaced with '.json'.
     '''
-    mean, deviation = calc_mean_and_stdev(eval_reports)
+    mean, deviation, count_none = calc_mean_and_stdev(eval_reports)
     source1 = ModelSource(source_name=source_name1, prompt_type=prompt_type1)
     source2 = ModelSource(source_name=source_name2, prompt_type=prompt_type2)
     seria = EvalSerialization(model_source1=source1,
                               model_source2=source2,
                               std_dev=deviation,
                               mean=mean,
-                              pop=len(eval_reports))
+                              pop=len(eval_reports),
+                              count_None=count_none)
     # removing any file-ending and replacing it with .json
     save_file_name = save_file_name.rsplit('.', maxsplit=1)[0] + '.json'
     saving_path = save_dir / save_file_name
@@ -121,6 +146,12 @@ def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[Ab
         (dict[str, list[EvalReport]]):  dictionary which keys are the combination of each two keys in the input dict and which values
                                         are lists with the comparison results between each two TripleLists of the compared keys.
     '''
+    if len(elicitation_results.keys()) < 2:
+        raise ValueError('Not enough elicitation results to perform cross compare. Need at least two keys in input dictionary but saw only' + str(len(elicitation_results.keys())))
+    for key, value_list in elicitation_results.items():
+        if len(value_list) == 0:
+            raise ValueError('Cannot perform cross compare. List with elicitation results for key ' + str(key) + ' does not have entries.')
+
     comp_dict: dict[str, list[EvalReport]] = dict()
     for name1, triple_serial_list1 in elicitation_results.items():
         for name2, triple_serial_list2 in elicitation_results.items():

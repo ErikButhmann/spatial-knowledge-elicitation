@@ -128,6 +128,12 @@ class EvalSerialization(AbstractSerialization):
                                         mean for these runs.
         pop (int):                      number of evaluation runs used for the calculation of
                                         the mean and the standard deviation
+        count_None (EvalReport):        count of Nones which occured during calculation of mean and 
+                                        standard deviation. Nones cannot be used in the calculation
+                                        and will be ommitted. Because of this, we a value of 0 for the
+                                        standard deviation could indicate that all values are equal
+                                        or that all values but one are None. To distinguish these cases
+                                        one can consult this Field.
         eval_name (str):                name of the evaluation method used. The same as the
                                         name used in the 'std_dev' and 'mean' Field. If ommited
                                         the name of the evaluation method in the 'mean' Field
@@ -141,4 +147,5 @@ class EvalSerialization(AbstractSerialization):
     std_dev: EvalReport = Field(frozen=True)
     mean: EvalReport = Field(frozen=True)
     pop: int = Field(frozen=True)
+    count_None: EvalReport = Field(frozen=True)
     eval_name: str = Field(frozen=True, default_factory=lambda data: data['mean'].eval_name)

@@ -147,10 +147,13 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
                                         can be interpreted by matplotlib. If this is an empty
                                         dict (which is the default) a marker mapping will be created
                                         automatically
+        plot_relationships (bool):      whether to plot relationships in addition to the overall value.
+                                        If True the resulting plot will consist of several scatter plots.
     '''
     # load relationship names, prompt names and llm names
-    ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
-    rela_names = sorted(ground_truth_seria.model_triples.get_model_predicates())
+    if plot_relationships:
+        ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
+        rela_names = sorted(ground_truth_seria.model_triples.get_model_predicates())
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code

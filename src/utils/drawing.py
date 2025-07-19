@@ -110,6 +110,22 @@ def get_marker_map(vals: list[str]) -> dict[str, str]:
     return {val: markers[i] for i, val in enumerate(vals)}
 
 
+def get_formatted_title(title: str) -> str:
+    '''Formats the given String to work as the title of a subplot. If the title is a relationship
+    the resulting title-string will indicate this.
+
+    Args:
+        title (str): the title to format
+
+    Return
+        (str): the formatted title, ready to use for a matplotlib set_title method
+    '''
+    if title == 'overall':
+        return title.capitalize()
+    else:
+        return 'Relationship "' + title.capitalize() + '"'
+
+
 def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: Type[ModelEvaluation],
                      color_map: dict[str, str] = {},
                      marker_map: dict[str, str] = {},
@@ -134,7 +150,7 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     '''
     # load relationship names, prompt names and llm names
     ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
-    rela_names = ground_truth_seria.model_triples.get_model_predicates()
+    rela_names = sorted(ground_truth_seria.model_triples.get_model_predicates())
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code
@@ -187,7 +203,7 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
         rows = int(ceil(len(subplot_titles)/cols))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained')
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=True)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -206,21 +222,23 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
             else:
                 # adding the x and y values for the current relationship (title) and the current combination
                 # of llm and prompt type (i)
-                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70) # type: ignore
+                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False) # type: ignore
         
         # general axes styling
         # ax[j].set_xlabel(x_axis.__name__)
         # ax[j].set_ylabel(y_axis.__name__)
-        ax[j].set_xlim(-0.05, 1.05)
-        ax[j].set_ylim(-0.05, 1.05)
+        ax[j].set_xlim(0, 1)
+        ax[j].set_ylim(0, 1)
         ax[j].set_xticks([i/10 for i in range(0, 11, 2)])
         ax[j].set_xticks([i/10 for i in range(1, 11, 2)], minor=True)
         ax[j].set_yticks([i/10 for i in range(0, 11, 2)])
         ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
         ax[j].grid(visible=True,which='major', linestyle='-')
         ax[j].grid(visible=True,which='minor', linestyle=':')
+        ax[j].spines[['top', 'right']].set_visible(False)
         ax[j].set_axisbelow(True)
-        ax[j].set_title(title.capitalize())
+        # if the current axes is for a relationship we print 'Relationship "rela_name"'
+        ax[j].set_title(get_formatted_title(title))
 
     # legend creation
     legend_colors: list[Artist] = []
@@ -229,12 +247,12 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     legend_markers: list[Artist] = []
     for key, val in marker_map.items():
         legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
-    fig.legend(handles=legend_colors, loc='outside upper left', title='LLMs')
-    fig.legend(handles=legend_markers, loc='outside upper right', title='Prompt Types')
+    fig.legend(handles=legend_markers, loc='outside upper left', title='Prompt Types', fancybox=False, frameon=False)
+    fig.legend(handles=legend_colors, loc='upper left', bbox_to_anchor=(0.15, 1), title='LLMs', fancybox=False, frameon=False)
 
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
-    fig.suptitle(x_axis.__name__ + ' and ' + y_axis.__name__)
-    fig.supxlabel(x_axis.__name__)
-    fig.supylabel(y_axis.__name__)
+    fig.suptitle('RQ1: Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
+    fig.supxlabel(x_axis.__name__, fontsize='medium')
+    fig.supylabel(y_axis.__name__, fontsize='medium')
 
     plt.show()

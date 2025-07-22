@@ -225,28 +225,36 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
             else:
                 # adding the x and y values for the current relationship (title) and the current combination
                 # of llm and prompt type (i)
-                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False) # type: ignore
+                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False, alpha=0.75) # type: ignore
         
         # general axes styling
         # ax[j].set_xlabel(x_axis.__name__)
         # ax[j].set_ylabel(y_axis.__name__)
+
+        # axis
         ax[j].set_xlim(0, 1)
         ax[j].set_ylim(0, 1)
         ax[j].set_xticks([i/10 for i in range(0, 11, 2)])
         ax[j].set_xticks([i/10 for i in range(1, 11, 2)], minor=True)
         ax[j].set_yticks([i/10 for i in range(0, 11, 2)])
         ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
+        ax[j].set_axisbelow(True)
+
+        # diagonal line if we draw TPR against FPR or TNR against FNR
+        if (x_axis.__name__ == 'FalsePositiveRate' and y_axis.__name__ == 'Sensitivity') or x_axis.__name__ == 'FalseNegativeRate' and y_axis.__name__ == 'Specificity':
+            ax[j].axline((0,0), (1,1), linestyle=':', linewidth=0.5, color='black')
+        # grid
         ax[j].grid(visible=True,which='major', linestyle='-')
         ax[j].grid(visible=True,which='minor', linestyle=':')
         ax[j].spines[['top', 'right']].set_visible(False)
-        ax[j].set_axisbelow(True)
+
         # if the current axes is for a relationship we print 'Relationship "rela_name"'
         ax[j].set_title(get_formatted_title(title))
 
     # legend creation
     legend_colors: list[Artist] = []
     for key, val in color_map.items():
-        legend_colors.append(mpatches.Patch(color=val, label=key))
+        legend_colors.append(mpatches.Patch(color=val, label=key, alpha=0.75))
     legend_markers: list[Artist] = []
     for key, val in marker_map.items():
         legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))

@@ -1,5 +1,6 @@
 from collections.abc import Callable
-from typing import Sequence, Type
+import time
+from typing import Type
 import pathlib as pl
 
 import geopandas as geopd
@@ -92,7 +93,9 @@ def elicitate_spatial_relationship_knowledge(
                 print('This is a ' + concrete_prompt.__class__.__name__ + ' to ' + llm)
 
                 # api call
+                start_time = time.time()
                 llm_response= api.prompt_llm(llm, concrete_prompt)
+                print('Api-call took ' + str(round(time.time() - start_time)) + ' seconds\n')
 
                 # we have to take care that the output format changes if we use the BoolPrompt
                 # type checkers will complain since the concrete types are not the same as their

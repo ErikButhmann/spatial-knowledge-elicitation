@@ -3,7 +3,7 @@ from pytest_lazy_fixtures import lf
 
 from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
-from src.evaluation.statistics import Statistics, Sensitivity
+from src.evaluation.statistics import Statistics, Recall
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
 
@@ -28,7 +28,7 @@ def input_triple_list1() -> TripleList[Triple]:
 def expected_triple_list1() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -44,7 +44,7 @@ def input_triple_list2() -> TripleList[Triple]:
 def expected_triple_list2() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':2, 'relationships': {'within':1 , 'disjoint':1}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=2/3, relationships={'within':1/2 , 'disjoint':1})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=2/3, relationships={'within':1/2 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -61,7 +61,7 @@ def input_triple_list3() -> TripleList[Triple]:
 def expected_triple_list3() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -75,7 +75,7 @@ def input_triple_list4() -> TripleList[Triple]:
 def expected_triple_list4() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -89,7 +89,7 @@ def input_triple_list5() -> TripleList[Triple]:
 def expected_triple_list5() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=0, relationships={'within':0 , 'disjoint':0})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -106,7 +106,7 @@ def input_triple_list6() -> TripleList[Triple]:
 def expected_triple_list6() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=0, relationships={'within':0 , 'disjoint':0})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -121,7 +121,7 @@ def input_triple_list7() -> TripleList[Triple]:
 
 @pytest.fixture
 def expected_triple_list7() -> dict[str,Statistics.CountDict|EvalReport]:
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -136,7 +136,7 @@ def input_triple_list8() -> TripleList[Triple]:
 
 @pytest.fixture
 def expected_triple_list8() -> dict[str,Statistics.CountDict|EvalReport]:
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -156,7 +156,7 @@ def input_triple_list9() -> TripleList[BoolTriple]:
 def expected_triple_list9() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1, relationships={'within':1 , 'disjoint':1})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -173,7 +173,7 @@ def input_triple_list10() -> TripleList[BoolTriple]:
 def expected_triple_list10() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 @pytest.fixture
@@ -190,7 +190,7 @@ def input_triple_list11() -> TripleList[BoolTriple]:
 def expected_triple_list11() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
     denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    sensitivity: EvalReport = EvalReport(eval_name='Sensitivity', overall=0, relationships={'within':0 , 'disjoint':0})
+    sensitivity: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'sensitivity':sensitivity}
 
 # tests
@@ -204,8 +204,8 @@ def expected_triple_list11() -> dict[str,Statistics.CountDict|EvalReport]:
                                            (lf('input_triple_list10'), lf('expected_triple_list10')),
                                            (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_numerator(true_triple_list, test, expected):
-    my_sens = Sensitivity()
-    assert my_sens.numerator(true_triple_list, test)== expected['numerator']
+    my_recall = Recall()
+    assert my_recall.numerator(true_triple_list, test)== expected['numerator']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -217,8 +217,8 @@ def test_numerator(true_triple_list, test, expected):
                                            (lf('input_triple_list10'), lf('expected_triple_list10')),
                                            (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_denominator(true_triple_list, test, expected):
-    my_sens = Sensitivity()
-    assert my_sens.denominator(true_triple_list, test)== expected['denominator']
+    my_recall = Recall()
+    assert my_recall.denominator(true_triple_list, test)== expected['denominator']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -232,8 +232,8 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list10'), lf('expected_triple_list10')),
                                            (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_compare_models_overall(true_triple_list, test, expected):
-    my_sens = Sensitivity()
-    assert my_sens.compare_models(true_triple_list, test).overall == pytest.approx(expected['sensitivity'].overall)
+    my_recall = Recall()
+    assert my_recall.compare_models(true_triple_list, test).overall == pytest.approx(expected['sensitivity'].overall)
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -247,43 +247,43 @@ def test_compare_models_overall(true_triple_list, test, expected):
                                            (lf('input_triple_list10'), lf('expected_triple_list10')),
                                            (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_compare_models_relationships(true_triple_list, test, expected):
-    my_sens = Sensitivity()
-    assert my_sens.compare_models(true_triple_list, test).relationships == pytest.approx(expected['sensitivity'].relationships)
+    my_recall = Recall()
+    assert my_recall.compare_models(true_triple_list, test).relationships == pytest.approx(expected['sensitivity'].relationships)
 
 @pytest.mark.parametrize('test', [(lf('input_triple_list7')), (lf('input_triple_list8'))])
 def test__exception(true_triple_list, test):
-    my_sens = Sensitivity()
+    my_recall = Recall()
     with pytest.raises(ValueError):
-        my_sens.true_positives(true_triple_list, test)
+        my_recall.true_positives(true_triple_list, test)
 
 def test_compare_models_no_mutation(true_triple_list, input_triple_list4, input_triple_list3, input_triple_list1):
     '''running compare_models on different TripleContainers should not change the TripleContainers
     '''
-    my_sens = Sensitivity()
-    my_sens.compare_models(true_triple_list, input_triple_list4)
-    my_sens.compare_models(true_triple_list, input_triple_list3)
+    my_recall = Recall()
+    my_recall.compare_models(true_triple_list, input_triple_list4)
+    my_recall.compare_models(true_triple_list, input_triple_list3)
     assert true_triple_list.get_model_triples() == input_triple_list1.get_model_triples()
 
 def test_compare_models_same_results_relationships(true_triple_list, input_triple_list4, input_triple_list3):
     '''running compare_models on different TripleContainers should not influence the results
     '''
-    my_sens = Sensitivity()
-    result_1 = my_sens.compare_models(true_triple_list, input_triple_list4)
-    my_sens.compare_models(true_triple_list, input_triple_list3)
-    result_2 = my_sens.compare_models(true_triple_list, input_triple_list4)
+    my_recall = Recall()
+    result_1 = my_recall.compare_models(true_triple_list, input_triple_list4)
+    my_recall.compare_models(true_triple_list, input_triple_list3)
+    result_2 = my_recall.compare_models(true_triple_list, input_triple_list4)
     assert result_1.relationships == pytest.approx(result_2.relationships)
 
 def test_compare_models_same_results_overall(true_triple_list, input_triple_list4, input_triple_list3):
     '''running compare_models on different TripleContainers should not influence the results
     '''
-    my_sens = Sensitivity()
-    result_1 = my_sens.compare_models(true_triple_list, input_triple_list4)
-    my_sens.compare_models(true_triple_list, input_triple_list3)
-    result_2 = my_sens.compare_models(true_triple_list, input_triple_list4)
+    my_recall = Recall()
+    result_1 = my_recall.compare_models(true_triple_list, input_triple_list4)
+    my_recall.compare_models(true_triple_list, input_triple_list3)
+    result_2 = my_recall.compare_models(true_triple_list, input_triple_list4)
     assert result_1.overall == pytest.approx(result_2.overall)
 
 def test_correct_name(true_triple_list, input_triple_list1, expected_triple_list1):
     '''test if output has correct name
     '''
-    my_sens = Sensitivity()
-    assert my_sens.compare_models(true_triple_list, input_triple_list1).eval_name == expected_triple_list1['sensitivity'].eval_name
+    my_recall = Recall()
+    assert my_recall.compare_models(true_triple_list, input_triple_list1).eval_name == expected_triple_list1['sensitivity'].eval_name

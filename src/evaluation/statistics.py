@@ -384,13 +384,13 @@ class Precision(Statistics):
         return out_dict
 
 
-class Sensitivity(Statistics):
-    '''Subclass of Statistics that implements the calculation of Sensitivity (True Positive Rate - TPR, hit rate, recall). Implements the
-    numerator and denominator method for this purpose. Sensitivity-values can be calculated by using the compare_models method.
+class Recall(Statistics):
+    '''Subclass of Statistics that implements the calculation of Recall (True Positive Rate - TPR, hit rate, sensitivity). Implements the
+    numerator and denominator method for this purpose. Recall-values can be calculated by using the compare_models method.
 
-    Sensitivity is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
+    Recall is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
     an LLM in our case) and the total amount of positive samples (i.e. the total number of Triples in the ground truth model). It provides a good
-    complement to accuracy since it can be described as the accuracy for positive samples. Sensitivity is NOT sensitive to imbalanced data.
+    complement to accuracy since it can be described as the accuracy for positive samples. Recall is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -398,7 +398,7 @@ class Sensitivity(Statistics):
 
     @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the numerator for Sensitivity. This is done by calculating the amount of True Positives.
+        '''Calculate the numerator for Recall. This is done by calculating the amount of True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 
@@ -417,7 +417,7 @@ class Sensitivity(Statistics):
 
     @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the denominator for Sensitivity. This is done by adding True Positives and False Negatives.
+        '''Calculate the denominator for Recall. This is done by adding True Positives and False Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 

@@ -439,14 +439,14 @@ class Recall(Statistics):
         return out_dict
 
 
-class Specificity(Statistics):
-    '''Subclass of Statistics that implements the calculation of Specificity (True Negative Rate - TNR, inverse recall). Implements the
-    numerator and denominator method for this purpose. Specificity-values can be calculated by using the compare_models method.
+class TrueNegativeRate(Statistics):
+    '''Subclass of Statistics that implements the calculation of the True Negative Rate (specificity, inverse recall). Implements the
+    numerator and denominator method for this purpose. True Negative Rate-values can be calculated by using the compare_models method.
 
-    Specificity is defined as the ratio between the correct classified negative samples (Triples that do not belong to ground truth and
+    The True Negative Rate is defined as the ratio between the correct classified negative samples (Triples that do not belong to ground truth and
     are not returned by an LLM in our case) and the total amount of negative samples (i.e. the total number of possible combinations of
     entities and relationships that are not in the ground truth model). It provides a good complement to accuracy since it can be described
-    as the accuracy for negative samples. Specificity is NOT sensitive to imbalanced data.
+    as the accuracy for negative samples. The True Negative Rate is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -454,7 +454,7 @@ class Specificity(Statistics):
 
     @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the numerator for Specificity. This is done by calculating the amount of True Negatives.
+        '''Calculate the numerator for the True Negative Rate. This is done by calculating the amount of True Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 
@@ -473,7 +473,7 @@ class Specificity(Statistics):
 
     @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the denominator for Specificity. This is done by adding True Negatives and False Positives.
+        '''Calculate the denominator for the True Negative Rate. This is done by adding True Negatives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 

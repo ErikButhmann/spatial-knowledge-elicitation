@@ -384,13 +384,13 @@ class Precision(Statistics):
         return out_dict
 
 
-class Sensitivity(Statistics):
-    '''Subclass of Statistics that implements the calculation of Sensitivity (True Positive Rate - TPR, hit rate, recall). Implements the
-    numerator and denominator method for this purpose. Sensitivity-values can be calculated by using the compare_models method.
+class Recall(Statistics):
+    '''Subclass of Statistics that implements the calculation of Recall (True Positive Rate - TPR, hit rate, sensitivity). Implements the
+    numerator and denominator method for this purpose. Recall-values can be calculated by using the compare_models method.
 
-    Sensitivity is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
+    Recall is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
     an LLM in our case) and the total amount of positive samples (i.e. the total number of Triples in the ground truth model). It provides a good
-    complement to accuracy since it can be described as the accuracy for positive samples. Sensitivity is NOT sensitive to imbalanced data.
+    complement to accuracy since it can be described as the accuracy for positive samples. Recall is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -398,7 +398,7 @@ class Sensitivity(Statistics):
 
     @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the numerator for Sensitivity. This is done by calculating the amount of True Positives.
+        '''Calculate the numerator for Recall. This is done by calculating the amount of True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 
@@ -417,7 +417,7 @@ class Sensitivity(Statistics):
 
     @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the denominator for Sensitivity. This is done by adding True Positives and False Negatives.
+        '''Calculate the denominator for Recall. This is done by adding True Positives and False Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 
@@ -439,14 +439,14 @@ class Sensitivity(Statistics):
         return out_dict
 
 
-class Specificity(Statistics):
-    '''Subclass of Statistics that implements the calculation of Specificity (True Negative Rate - TNR, inverse recall). Implements the
-    numerator and denominator method for this purpose. Specificity-values can be calculated by using the compare_models method.
+class TrueNegativeRate(Statistics):
+    '''Subclass of Statistics that implements the calculation of the True Negative Rate (specificity, inverse recall). Implements the
+    numerator and denominator method for this purpose. True Negative Rate-values can be calculated by using the compare_models method.
 
-    Specificity is defined as the ratio between the correct classified negative samples (Triples that do not belong to ground truth and
+    The True Negative Rate is defined as the ratio between the correct classified negative samples (Triples that do not belong to ground truth and
     are not returned by an LLM in our case) and the total amount of negative samples (i.e. the total number of possible combinations of
     entities and relationships that are not in the ground truth model). It provides a good complement to accuracy since it can be described
-    as the accuracy for negative samples. Specificity is NOT sensitive to imbalanced data.
+    as the accuracy for negative samples. The True Negative Rate is NOT sensitive to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -454,7 +454,7 @@ class Specificity(Statistics):
 
     @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the numerator for Specificity. This is done by calculating the amount of True Negatives.
+        '''Calculate the numerator for the True Negative Rate. This is done by calculating the amount of True Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 
@@ -473,7 +473,7 @@ class Specificity(Statistics):
 
     @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
-        '''Calculate the denominator for Specificity. This is done by adding True Negatives and False Positives.
+        '''Calculate the denominator for the True Negative Rate. This is done by adding True Negatives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
 
@@ -501,9 +501,9 @@ class FalsePositiveRate(Statistics):
 
     The False Positive Rate is defined as the ratio between the incorrectly classified negative samples (Triples that do not belong to
     ground truth but are returned by an LLM in our case) and the total amount of negative samples (i.e. the total number of possible
-    combinations of entities and relationships that are not in the ground truth model). It provides a good complement to specificity since
-    it can be described as the proportion of negatives that were incorrectly classified. The False Positive Rate is NOT sensitive to
-    imbalanced data.
+    combinations of entities and relationships that are not in the ground truth model). It provides a good complement to the True Negative
+    Rate since it can be described as the proportion of negatives that were incorrectly classified. The False Positive Rate is NOT sensitive
+    to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -558,7 +558,7 @@ class FalseNegativeRate(Statistics):
 
     The False Negative Rate is defined as the ratio between the incorrectly classified positive samples (Triples that do belong to
     ground truth but are not returned by an LLM in our case) and the total amount of positive samples (i.e. the total number of Triples
-    in the ground truth model). It provides a good complement to sensitivity since it can be described as the proportion of positives
+    in the ground truth model). It provides a good complement to recall since it can be described as the proportion of positives
     that were incorrectly classified. The False Negative Rate is NOT sensitive to imbalanced data.
 
     Reference:

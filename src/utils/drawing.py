@@ -241,7 +241,7 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
         ax[j].set_axisbelow(True)
 
         # diagonal line if we draw TPR against FPR or TNR against FNR
-        if (x_axis.__name__ == 'FalsePositiveRate' and y_axis.__name__ == 'Sensitivity') or x_axis.__name__ == 'FalseNegativeRate' and y_axis.__name__ == 'Specificity':
+        if (x_axis.__name__ == 'FalsePositiveRate' and y_axis.__name__ == 'Recall') or x_axis.__name__ == 'FalseNegativeRate' and y_axis.__name__ == 'TrueNegativeRate':
             ax[j].axline((0,0), (1,1), linestyle=':', linewidth=0.5, color='black')
         # grid
         ax[j].grid(visible=True,which='major', linestyle='-')

@@ -501,9 +501,9 @@ class FalsePositiveRate(Statistics):
 
     The False Positive Rate is defined as the ratio between the incorrectly classified negative samples (Triples that do not belong to
     ground truth but are returned by an LLM in our case) and the total amount of negative samples (i.e. the total number of possible
-    combinations of entities and relationships that are not in the ground truth model). It provides a good complement to specificity since
-    it can be described as the proportion of negatives that were incorrectly classified. The False Positive Rate is NOT sensitive to
-    imbalanced data.
+    combinations of entities and relationships that are not in the ground truth model). It provides a good complement to the True Negative
+    Rate since it can be described as the proportion of negatives that were incorrectly classified. The False Positive Rate is NOT sensitive
+    to imbalanced data.
 
     Reference:
         Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
@@ -558,7 +558,7 @@ class FalseNegativeRate(Statistics):
 
     The False Negative Rate is defined as the ratio between the incorrectly classified positive samples (Triples that do belong to
     ground truth but are not returned by an LLM in our case) and the total amount of positive samples (i.e. the total number of Triples
-    in the ground truth model). It provides a good complement to sensitivity since it can be described as the proportion of positives
+    in the ground truth model). It provides a good complement to recall since it can be described as the proportion of positives
     that were incorrectly classified. The False Negative Rate is NOT sensitive to imbalanced data.
 
     Reference:

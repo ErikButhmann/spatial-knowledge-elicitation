@@ -28,8 +28,8 @@ def input_triple_list1() -> TripleList[Triple]:
 def expected_triple_list1() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list2() -> TripleList[Triple]:
@@ -44,8 +44,8 @@ def input_triple_list2() -> TripleList[Triple]:
 def expected_triple_list2() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list3() -> TripleList[Triple]:
@@ -61,8 +61,8 @@ def input_triple_list3() -> TripleList[Triple]:
 def expected_triple_list3() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list4() -> TripleList[Triple]:
@@ -75,8 +75,8 @@ def input_triple_list4() -> TripleList[Triple]:
 def expected_triple_list4() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list5() -> TripleList[Triple]:
@@ -89,8 +89,8 @@ def input_triple_list5() -> TripleList[Triple]:
 def expected_triple_list5() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list6() -> TripleList[Triple]:
@@ -106,8 +106,8 @@ def input_triple_list6() -> TripleList[Triple]:
 def expected_triple_list6() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':11, 'relationships': {'within':5 , 'disjoint':6}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=11/15, relationships={'within':5/7 , 'disjoint':6/8})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=11/15, relationships={'within':5/7 , 'disjoint':6/8})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list7() -> TripleList[Triple]:
@@ -121,8 +121,8 @@ def input_triple_list7() -> TripleList[Triple]:
 
 @pytest.fixture
 def expected_triple_list7() -> dict[str,Statistics.CountDict|EvalReport]:
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
-    return {'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
+    return {'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list8() -> TripleList[Triple]:
@@ -136,8 +136,8 @@ def input_triple_list8() -> TripleList[Triple]:
 
 @pytest.fixture
 def expected_triple_list8() -> dict[str,Statistics.CountDict|EvalReport]:
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
-    return {'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
+    return {'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list9() -> TripleList[BoolTriple]:
@@ -156,8 +156,8 @@ def input_triple_list9() -> TripleList[BoolTriple]:
 def expected_triple_list9() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list10() -> TripleList[BoolTriple]:
@@ -173,8 +173,8 @@ def input_triple_list10() -> TripleList[BoolTriple]:
 def expected_triple_list10() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=1, relationships={'within':1 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 @pytest.fixture
 def input_triple_list11() -> TripleList[BoolTriple]:
@@ -190,8 +190,8 @@ def input_triple_list11() -> TripleList[BoolTriple]:
 def expected_triple_list11() -> dict[str,Statistics.CountDict|EvalReport]:
     numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
     denominator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    specificity: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
-    return {'numerator': numerator, 'denominator':denominator, 'specificity':specificity}
+    tnr: EvalReport = EvalReport(eval_name='TrueNegativeRate', overall=14/15, relationships={'within':6/7 , 'disjoint':1})
+    return {'numerator': numerator, 'denominator':denominator, 'tnr':tnr}
 
 # tests
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
@@ -233,7 +233,7 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_compare_models_overall(true_triple_list, test, expected):
     my_tnr = TrueNegativeRate()
-    assert my_tnr.compare_models(true_triple_list, test).overall == pytest.approx(expected['specificity'].overall)
+    assert my_tnr.compare_models(true_triple_list, test).overall == pytest.approx(expected['tnr'].overall)
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -248,7 +248,7 @@ def test_compare_models_overall(true_triple_list, test, expected):
                                            (lf('input_triple_list11'), lf('expected_triple_list11'))])
 def test_compare_models_relationships(true_triple_list, test, expected):
     my_tnr = TrueNegativeRate()
-    assert my_tnr.compare_models(true_triple_list, test).relationships == pytest.approx(expected['specificity'].relationships)
+    assert my_tnr.compare_models(true_triple_list, test).relationships == pytest.approx(expected['tnr'].relationships)
 
 @pytest.mark.parametrize('test', [(lf('input_triple_list7')), (lf('input_triple_list8'))])
 def test__exception(true_triple_list, test):
@@ -286,4 +286,4 @@ def test_correct_name(true_triple_list, input_triple_list1, expected_triple_list
     '''test if output has correct name
     '''
     my_tnr = TrueNegativeRate()
-    assert my_tnr.compare_models(true_triple_list, input_triple_list1).eval_name == expected_triple_list1['specificity'].eval_name
+    assert my_tnr.compare_models(true_triple_list, input_triple_list1).eval_name == expected_triple_list1['tnr'].eval_name

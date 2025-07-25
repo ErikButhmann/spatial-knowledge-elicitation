@@ -10,6 +10,7 @@ from src.prompts.bool_prompt import BoolPrompt
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 from src.triple_structure.triple_list import TripleList
 from src.triple_structure.triple import Triple, BoolTriple
+from src.triple_structure.triple_container_generator import TripleListSetGenerator
 
 class LlmApi(LlmConnector):
     '''
@@ -65,4 +66,13 @@ class LlmApi(LlmConnector):
                             response_format=output_format(prompt),
                             temperature=0
                         )
-        return response.choices[0].message.parsed # type: ignore
+        if len(response.choices) == 1:
+            return response.choices[0].message.parsed # type: ignore
+        else:
+            print('Returned Chat Completions array does not contain exactly one item!')
+            triple_set = set()
+            for i in range(len(response.choices)):
+                triple_set.update(response.choices[i].message.parsed.get_model_triples()) # type: ignore
+            generator = TripleListSetGenerator()
+            out_triple_list: TripleList[Triple] = generator.create_triple_container(triple_set, relationships=[])
+            return out_triple_list # type: ignore

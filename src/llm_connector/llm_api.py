@@ -8,7 +8,7 @@ from src.llm_connector.interfaces import LlmConnector
 from src.prompts.interfaces import Prompt
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple_list import TripleList
-from src.triple_structure.triple import Triple, BoolTriple
+from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListSetGenerator
 
 class LlmApi(LlmConnector):
@@ -57,7 +57,7 @@ class LlmApi(LlmConnector):
             return response.choices[0].message.parsed # type: ignore
         else:
             print('Returned Chat Completions array does not contain exactly one item!')
-            triple_set = set()
+            triple_set: set[AbstractTriple] = set()
             for i in range(len(response.choices)):
                 triple_set.update(response.choices[i].message.parsed.get_model_triples()) # type: ignore
             generator = TripleListSetGenerator()

@@ -5,9 +5,8 @@ import pathlib as pl
 
 import geopandas as geopd
 
-from src.evaluation.eval_report import EvalReport
 from src.triple_structure.interfaces import AbstractTriple
-from src.triple_structure.triple import BoolTriple, Triple
+from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListDfGenerator, TripleListDummyGenerator
 from src.prompts.interfaces import Prompt
 from src.llm_connector.llm_api import LlmApi
@@ -97,16 +96,9 @@ def elicitate_spatial_relationship_knowledge(
                 llm_response= api.prompt_llm(llm, concrete_prompt)
                 print('Api-call took ' + str(round(time.time() - start_time)) + ' seconds\n')
 
-                # we have to take care that the output format changes if we use the BoolPrompt
                 # type checkers will complain since the concrete types are not the same as their
                 # Abstract type but since now I did not find a way for better type checking
-                # however, types are defined at runtime depending on the prompts used. This makes it
-                # hard to establish correct static type checking
-                if concrete_prompt.__class__.__name__ == 'BoolPrompt':
-                    serializer = TripleListSerialization[BoolTriple](model_source=current_model_source,
-                                                     model_triples=llm_response) # type: ignore
-                else:
-                    serializer = TripleListSerialization[Triple](model_source=current_model_source,
+                serializer = TripleListSerialization[Triple](model_source=current_model_source,
                                                      model_triples=llm_response) # type: ignore
                 # save response
                 serializer.save(str(current_folder / str('run' + str(i+1) + '.json')))

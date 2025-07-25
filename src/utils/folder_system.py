@@ -3,7 +3,7 @@ from pathlib import Path
 
 from src.serialization.result_serialization import TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple
-from src.triple_structure.triple import Triple, BoolTriple
+from src.triple_structure.triple import Triple
 
 def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str]) -> None:
     '''Creates a folder system for storing elicitation and evaluation results. The folder system
@@ -69,8 +69,6 @@ def load_serialization_list(load_folder: Path) -> list[TripleListSerialization[A
 
     Args:
         load_folder (pathlib.Path): the path to the folder which contains the TripleListSerialization-objects.
-                                    The names of the parts of this path will be used to decide whether
-                                    a TripleList with Triples or BoolTriples will be returned.
 
     Returns:
         (list[TripleListSerialization[AbstractTriple]]):    a list with TripleList Serialization-objects.
@@ -84,10 +82,7 @@ def load_serialization_list(load_folder: Path) -> list[TripleListSerialization[A
     # the name of a folder which is only known at runtime. Therfore, we silence type-checking
     response_serial_list: list[TripleListSerialization[AbstractTriple]] = []
     for response in load_folder.glob('*.json'):
-        if 'BoolPrompt' in list(load_folder.parts):
-            response_serial_list.append(TripleListSerialization[BoolTriple].load(str(response)))  # type: ignore
-        else:
-            response_serial_list.append(TripleListSerialization[Triple].load(str(response))) # type: ignore
+        response_serial_list.append(TripleListSerialization[Triple].load(str(response))) # type: ignore
     return response_serial_list
 
 

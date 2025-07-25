@@ -162,9 +162,15 @@ def serialization_list2(triples1, model_source1) -> list[TripleListSerialization
 
 # tests
 
+@pytest.mark.xfail
 @pytest.mark.parametrize('input', [(lf('bool_serialization_list1')),
                                    (lf('bool_serialization_list2'))])
 def test_load_bool_seria(tmp_path, input):
+    '''tests whether BoolTriple lists are loaded in folders named after BoolPrompt
+    this is a legacy since BoolPrompt generate normal triples now.
+    The load_serialization_list function does not distinguish between BoolTriple or
+    Triple anymore. Therefore we expect this test to fail (xfail).
+    '''
     save_dir = tmp_path / 'BoolPrompt'
     save_dir.mkdir()
     for i in range(len(input)):
@@ -182,9 +188,15 @@ def test_load_seria(tmp_path, input):
         input[i].save(save_str)
     assert load_serialization_list(save_dir) == input
 
+@pytest.mark.xfail
 @pytest.mark.parametrize('input', [(lf('serialization_list1')),
                                    (lf('serialization_list2'))])
 def test_load_wrong_triple_type1(tmp_path, input):
+    '''tests whether an exception is thrown if we try to load TripleLists
+    with normal Triples from a BoolPrompt-Folder.
+    this is a legacy test since the BoolPrompt does not return BoolTriples
+    anymore. Therefore we expect this test to fail (xfail).
+    '''
     save_dir = tmp_path / 'BoolPrompt'
     save_dir.mkdir()
     for i in range(len(input)):

@@ -24,6 +24,8 @@ class LlmApi(LlmConnector):
         load_dotenv()
         self._client_openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self._client_saia = OpenAI(api_key=os.getenv("SAIA_API_KEY"), base_url = "https://chat-ai.academiccloud.de/v1")
+        self._client_google = OpenAI(api_key=os.getenv("GEMINI_API_KEY"), base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
+        self._client_anthrophic = OpenAI(api_key=os.getenv("ANTHROPHIC_API_KEY"), base_url="https://api.anthropic.com/v1/")
 
     @override
     def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
@@ -40,14 +42,52 @@ class LlmApi(LlmConnector):
             TripleList[Triple]: the response of the LLM. For this implementation it is a TripleList with Triples.
         '''
         if model.startswith('gpt'):
+            # openai gpt api
             response = self._client_openai.beta.chat.completions.parse(
                             model=model,
                             messages=prompt.get_prompt_message(),
                             response_format=TripleList[Triple],
                             temperature=0
                         )
+        elif model.startswith('gemini'):
+            # google gemini api
+            if model.endswith('no-thinking'):
+                response = self._client_google.beta.chat.completions.parse(
+                            model=model[:-12], # need truncation of string since no-thinking is an internal name, unknown to the api
+                            messages=prompt.get_prompt_message(),
+                            response_format=TripleList[Triple],
+                            temperature=0,
+                            extra_body={
+                                        'extra_body': {
+                                            "google": {
+                                                "thinking_config": {
+                                                    "thinking_budget": 0,
+                                                    "include_thoughts": False
+                                                }
+                                            }
+                                        }
+                            }
+                        )
+            else:
+                response = self._client_google.beta.chat.completions.parse(
+                            model=model,
+                            messages=prompt.get_prompt_message(),
+                            response_format=TripleList[Triple],
+                            reasoning_effort="low",
+                            temperature=0
+                        )
         else:
-            response = self._client_saia.beta.chat.completions.parse(
+            # saia api
+            if model.startswith('qwen'):
+                # use other temperature setting for qwen as recommended by https://docs.hpc.gwdg.de/services/chat-ai/models/index.html
+                response = self._client_saia.beta.chat.completions.parse(
+                            model=model,
+                            messages=prompt.get_prompt_message(),
+                            response_format=TripleList[Triple],
+                            temperature=0.6
+                        )
+            else:
+                response = self._client_saia.beta.chat.completions.parse(
                             model=model,
                             messages=prompt.get_prompt_message(),
                             response_format=TripleList[Triple],

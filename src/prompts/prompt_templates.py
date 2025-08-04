@@ -8,7 +8,7 @@ PROMPT_TEMPLATES = {
         'user': ''
     },
     'bool': {
-        'sys': 'You will receive triples of the format (subject, predicate, object). Subject and object are real-world spatial entities. Predicates are spatial topological relationships of the Dimensionally Extended 9-Intersection Model (DE-9IM). Indicate if you think it is true or false for each triple. Provide your answer as JSON.',
+        'sys': 'You will receive triples of the format (subject, predicate, object). Subject and object are real-world spatial entities. Predicates are spatial topological relationships of the Dimensionally Extended 9-Intersection Model (DE-9IM). Return only those triples which you believe to be true. Provide your answer as JSON.',
         'user': ''
     }
 }

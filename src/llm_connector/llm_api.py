@@ -6,10 +6,9 @@ from dotenv import load_dotenv
 
 from src.llm_connector.interfaces import LlmConnector
 from src.prompts.interfaces import Prompt
-from src.prompts.bool_prompt import BoolPrompt
-from src.triple_structure.interfaces import AbstractTriple, TripleContainer
+from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple_list import TripleList
-from src.triple_structure.triple import Triple, BoolTriple
+from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListSetGenerator
 
 class LlmApi(LlmConnector):
@@ -30,7 +29,7 @@ class LlmApi(LlmConnector):
     def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
         '''
         Prompt an LLM specified by 'model' using the prompt specified by 'prompt'. If the model is able to provide
-        structured output this will result in an object of a TripleContainer implementation.
+        structured output this will result in TripleList.
 
         Args:
             model(str):     name of the LLM to use. Must be a valid model name for the openai or saia api. If the name
@@ -38,39 +37,27 @@ class LlmApi(LlmConnector):
             prompt(Prompt): prompt which will be used in the request
 
         Returns:
-            TripleContainer[AbstractTriple]:    the response of the LLM. Depending on the prompt type the specific implementation
-                                                of TripleContainer can vary. For example for the BoolPrompt this method will return
-                                                an object of type TripleList[BoolTriple]
+            TripleList[Triple]: the response of the LLM. For this implementation it is a TripleList with Triples.
         '''
-        # helper function to avoid clustered if-conditions with many api-calls
-        def output_format(prompt: Prompt) -> type[TripleList[BoolTriple]] | type[TripleList[Triple]]:
-            '''
-            Checks whether prompt is a BoolPrompt or not and returns the correct output structure.
-            '''
-            if type(prompt) == BoolPrompt:
-                return TripleList[BoolTriple]
-            else:
-                return TripleList[Triple]
-
         if model.startswith('gpt'):
             response = self._client_openai.beta.chat.completions.parse(
                             model=model,
                             messages=prompt.get_prompt_message(),
-                            response_format=output_format(prompt),
+                            response_format=TripleList[Triple],
                             temperature=0
                         )
         else:
             response = self._client_saia.beta.chat.completions.parse(
                             model=model,
                             messages=prompt.get_prompt_message(),
-                            response_format=output_format(prompt),
+                            response_format=TripleList[Triple],
                             temperature=0
                         )
         if len(response.choices) == 1:
             return response.choices[0].message.parsed # type: ignore
         else:
             print('Returned Chat Completions array does not contain exactly one item!')
-            triple_set = set()
+            triple_set: set[AbstractTriple] = set()
             for i in range(len(response.choices)):
                 triple_set.update(response.choices[i].message.parsed.get_model_triples()) # type: ignore
             generator = TripleListSetGenerator()

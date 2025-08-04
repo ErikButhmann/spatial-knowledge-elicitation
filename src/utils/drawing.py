@@ -89,7 +89,7 @@ def get_color_map(vals: list[str]) -> dict[str, str]:
         dict[str, str]: a dictionary with with the values of the input vals als keys and
                         color-strings usable by matplotlib as values
     '''
-    colors = ['tab:blue', 'tab:orange', 'tab:green', 'tab:purple', 'tab:olive']
+    colors = ['tab:red', 'tab:orange', 'tab:green', 'tab:olive', 'tab:blue', 'tab:purple']
     if len(vals) > len(colors):
         raise ValueError('Not enough colors defined to create color map')
     return {val: colors[i] for i, val in enumerate(vals)}

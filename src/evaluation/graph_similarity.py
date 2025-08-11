@@ -121,12 +121,11 @@ class GraphSimilarity(ModelEvaluation, ABC):
         rel_dict: dict[str, float] = {}
         for rel in all_predicates:
             # iterating over relationships and comparing associated graphs using similarity() -> needs to be implemented in subclasses
-            # if a relationship is not present in one of the two graphs, use an empty graph for this relationship
+            # if a relationship is not present in one of the two triple containers, use an empty graph for this relationship
             # if the relationship is not present we can interprete this as an graph with the entities as nodes but no edges
             rel_dict[rel] = self.similarity(tc1.get_graph().get(rel, create_edgeless_digraph(tc1.get_model_entities())), tc2.get_graph().get(rel, create_edgeless_digraph(tc2.get_model_entities())))
         overall_value = self.aggregate(tc1, tc2, rel_dict)
         return EvalReport(eval_name=self.__class__.__name__, overall=overall_value, relationships=rel_dict)
-        # {'overall': overall_value, 'relationships': rel_dict}
 
 
 class DeltaCon(GraphSimilarity):

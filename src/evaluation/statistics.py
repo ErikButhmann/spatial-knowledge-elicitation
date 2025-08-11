@@ -131,8 +131,8 @@ class Statistics(ModelEvaluation, ABC):
         Returns:
             dict[str, int|dict[str, int]]:  resulting count of False Positives. The resulting dict has two entries: the 'overall'-key
                                             provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                            another dict that has a value for each relationship (the keys in this dict) of the
-                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
         # create a dict which' structure matches the CountDict type defined above
@@ -240,27 +240,6 @@ class Statistics(ModelEvaluation, ABC):
                         Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
                         only the relationships / predicates from tc1 (the true model).
         '''
-        # check if test model does not have more relationships and/or entities than the ground truth
-        predicate_overhead = tc2.get_model_predicates().difference(tc1.get_model_predicates())
-        entities_overhead = tc2.get_model_entities().difference(tc1.get_model_entities())
-
-        if len(predicate_overhead) > 0 or len(entities_overhead) > 0:
-            # make deep copy of test to prevent altering original test-model
-            test_model_triples = deepcopy(tc2.get_model_triples_by_predicate())
-            for pred in predicate_overhead:
-                # remove all predicates which are not in truth
-                del test_model_triples[pred]
-            correct_triple_list = []
-            for triple_set in test_model_triples.values():
-                for triple in triple_set:
-                    # remove all triples which have entities that are not in truth
-                    # i.e. only add triples to new list which entities are not in the overhead
-                    if not (triple.get_subject() in entities_overhead or triple.get_object() in entities_overhead):
-                        # constructing completely new Triple ensures flexibility with future code changes in Triple or TripleList
-                        correct_triple_list.append(Triple(subject=triple.get_subject(), predicate=triple.get_predicate(), object=triple.get_object()))
-            # overwrite test triple list with shortened version
-            tc2 = TripleList[Triple](triples= correct_triple_list) #type:ignore
-
         def divide(num:int, denom:int) -> float|None:
             '''Helper function which divides two values and returns None if division through zero occurs.
             '''
@@ -272,12 +251,11 @@ class Statistics(ModelEvaluation, ABC):
         # maybe use numpy.multiply here instead of simple loops (could be better for performance)
         numerator_dict = self.numerator(tc1, tc2)
         denominator_dict = self.denominator(tc1, tc2)
-        # the relationships dict is created by iterating through the relationships of the true model and
-        # getting the numerator and denominator values for them
-        rel_dict = {rel: divide(numerator_dict['relationships'][rel],denominator_dict['relationships'][rel]) for rel in tc1.get_model_predicates()}
+
+        # using union of predicates for iteration to ensure even additional relations which are not part of ground truth will occur
+        # we have to use get function to define default values if tc1 or tc2 do not know the predicate
+        rel_dict = {rel: divide(numerator_dict['relationships'].get(rel, 0), denominator_dict['relationships'].get(rel, 0)) for rel in self._get_predicate_union(tc1, tc2)}
         overall_value = divide(numerator_dict['overall'], denominator_dict['overall'])
-        # out_dict: ModelEvaluation.EvalReport = {'overall': divide(numerator_dict['overall'], denominator_dict['overall']),
-        #                                     'relationships': {rel: divide(numerator_dict['relationships'][rel],denominator_dict['relationships'][rel]) for rel in tc1.get_model_predicates()}}
         return EvalReport(eval_name=self.__class__.__name__, overall=overall_value, relationships=rel_dict)
 
 
@@ -330,23 +308,16 @@ class Accuracy(Statistics):
         Returns:
             dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
                                             provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                            another dict that has a value for each relationship (the keys in this dict) of the
-                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
         true_positives = self.true_positives(truth, test)
         true_negatives = self.true_negatives(truth, test)
         false_positives = self.false_positives(truth, test)
         false_negatives = self.false_negatives(truth, test)
-        # calculating amount of all possible combinations
-        # count_entities = len(truth.get_model_entities())
-        # count_entities_combi = count_entities**2 # combination possibilities for one predicate
-        # count_predicates = len(truth.get_model_predicates())
-        # out_dict: Statistics.CountDict = {'overall': count_predicates*count_entities_combi,
-        #                                     'relationships': {rel: count_entities_combi for rel in truth.get_model_predicates()}}
-        # return out_dict
         out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + true_negatives['overall'] + false_positives['overall'] + false_negatives['overall'],
-                                            'relationships': {rel: true_positives['relationships'][rel] + true_negatives['relationships'][rel] + false_positives['relationships'][rel] + false_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
+                                            'relationships': {rel: true_positives['relationships'].get(rel,0) + true_negatives['relationships'].get(rel,0) + false_positives['relationships'].get(rel,0) + false_negatives['relationships'].get(rel,0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
 
@@ -395,14 +366,14 @@ class Precision(Statistics):
         Returns:
             dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
                                             provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                            another dict that has a value for each relationship (the keys in this dict) of the
-                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
         true_positives = self.true_positives(truth, test)
         false_positives = self.false_positives(truth, test)
         out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + false_positives['overall'],
-                                            'relationships': {rel: true_positives['relationships'][rel] + false_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
+                                            'relationships': {rel: true_positives['relationships'].get(rel,0) + false_positives['relationships'].get(rel,0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
 
@@ -506,14 +477,14 @@ class TrueNegativeRate(Statistics):
         Returns:
             dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
                                             provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                            another dict that has a value for each relationship (the keys in this dict) of the
-                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
         true_negatives = self.true_negatives(truth, test)
         false_positives = self.false_positives(truth, test)
         out_dict: Statistics.CountDict = {'overall': true_negatives['overall'] + false_positives['overall'],
-                                            'relationships': {rel: true_negatives['relationships'][rel] + false_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
+                                            'relationships': {rel: true_negatives['relationships'].get(rel, 0) + false_positives['relationships'].get(rel, 0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
 
@@ -544,8 +515,8 @@ class FalsePositiveRate(Statistics):
         Returns:
             dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
                                             provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                            another dict that has a value for each relationship (the keys in this dict) of the
-                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
         return self.false_positives(truth, test)
@@ -563,14 +534,14 @@ class FalsePositiveRate(Statistics):
         Returns:
             dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
                                             provides a value for the comparison of both models in total. The 'relationships'-key provides
-                                            another dict that has a value for each relationship (the keys in this dict) of the
-                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
         false_positives = self.false_positives(truth, test)
         true_negatives = self.true_negatives(truth, test)
         out_dict: Statistics.CountDict = {'overall': false_positives['overall'] + true_negatives['overall'],
-                                            'relationships': {rel: false_positives['relationships'][rel] + true_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
+                                            'relationships': {rel: false_positives['relationships'].get(rel, 0) + true_negatives['relationships'].get(rel, 0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
 

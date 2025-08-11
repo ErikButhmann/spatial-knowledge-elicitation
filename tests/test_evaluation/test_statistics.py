@@ -35,12 +35,13 @@ def input_triple_list1() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list1() -> dict[str,Statistics.CountDict]:
+def expected_triple_list1() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
     true_negative: Statistics.CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list2() -> TripleList[Triple]:
@@ -52,12 +53,13 @@ def input_triple_list2() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list2() -> dict[str,Statistics.CountDict]:
+def expected_triple_list2() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 2, 'relationships': {'within':1 , 'disjoint':1}}
     true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list3() -> TripleList[Triple]:
@@ -70,12 +72,13 @@ def input_triple_list3() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list3() -> dict[str,Statistics.CountDict]:
+def expected_triple_list3() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
     true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list4() -> TripleList[Triple]:
@@ -85,12 +88,13 @@ def input_triple_list4() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list4() -> dict[str,Statistics.CountDict]:
+def expected_triple_list4() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     true_negative: Statistics.CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 2, 'relationships': {'within':1 , 'disjoint':1}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list5() -> TripleList[Triple]:
@@ -100,12 +104,13 @@ def input_triple_list5() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list5() -> dict[str,Statistics.CountDict]:
+def expected_triple_list5() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
     true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list6() -> TripleList[Triple]:
@@ -118,12 +123,13 @@ def input_triple_list6() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list6() -> dict[str,Statistics.CountDict]:
+def expected_triple_list6() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
     true_negative: Statistics.CountDict = {'overall': 11, 'relationships': {'within':5 , 'disjoint':6}}
     false_positive: Statistics.CountDict = {'overall': 4, 'relationships': {'within':2 , 'disjoint':2}}
     false_negative: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list7() -> TripleList[BoolTriple]:
@@ -139,12 +145,13 @@ def input_triple_list7() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list7() -> dict[str,Statistics.CountDict]:
+def expected_triple_list7() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
     true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list8() -> TripleList[BoolTriple]:
@@ -157,12 +164,13 @@ def input_triple_list8() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list8() -> dict[str,Statistics.CountDict]:
+def expected_triple_list8() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     true_negative: Statistics.CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 2, 'relationships': {'within':1 , 'disjoint':1}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
 def input_triple_list9() -> TripleList[BoolTriple]:
@@ -175,12 +183,13 @@ def input_triple_list9() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list9() -> dict[str,Statistics.CountDict]:
+def expected_triple_list9() -> dict[str,Statistics.CountDict | set[str]]:
     true_positive: Statistics.CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
     true_negative: Statistics.CountDict = {'overall': 14, 'relationships': {'within':6 , 'disjoint':8}}
     false_positive: Statistics.CountDict = {'overall': 1, 'relationships': {'within':1 , 'disjoint':0}}
     false_negative: Statistics.CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
-    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 
 @pytest.fixture
@@ -252,6 +261,18 @@ def test_false_negatives(true_triple_list, test, expected):
     my_statistics = ConcreteStatistics()
     assert my_statistics.false_negatives(true_triple_list, test)== expected['false_negative']
 
+@pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
+                                           (lf('input_triple_list2'), lf('expected_triple_list2')),
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6')),
+                                           (lf('input_triple_list7'), lf('expected_triple_list7')),
+                                           (lf('input_triple_list8'), lf('expected_triple_list8')),
+                                           (lf('input_triple_list9'), lf('expected_triple_list9'))])
+def test_get_predicate_union(true_triple_list, test, expected):
+    my_statistics = ConcreteStatistics()
+    assert my_statistics._get_predicate_union(true_triple_list, test) == expected['predicate_union']
 
 @pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
 def test_true_positives_exception(true_triple_list, test):

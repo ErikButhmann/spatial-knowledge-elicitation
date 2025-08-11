@@ -22,6 +22,19 @@ class Statistics(ModelEvaluation, ABC):
         overall: int
         relationships: Mapping[str, int]
 
+    def _get_predicate_union[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> set[str]:
+        '''Create the union of all predicates in truth and in test.
+        This is a convenience function that can be called to reduce amount of code to write in other methods.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            set[str]:   the combined predicates
+        '''
+        return truth.get_model_predicates().union(test.get_model_predicates())
+
     def true_positives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate number of True Positives using 'truth' as ground truth and 'test' as the prediction.
         Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.

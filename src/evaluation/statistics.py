@@ -50,11 +50,6 @@ class Statistics(ModelEvaluation, ABC):
                                             true model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
-        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
-            raise ValueError('Cannot compute true positives. Test-model defines more entities than the true model.')
-        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
-            raise ValueError('Cannot compute true positives. Test-model defines more predicates than the true model.')
-
         # create a dict which' structure matches the CountDict type defined above
         # the relationships dict is created by iterating through the relationships of the true model and
         # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the intersection
@@ -75,6 +70,11 @@ class Statistics(ModelEvaluation, ABC):
     def true_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate number of True Negatives using 'truth' as ground truth and 'test' as the prediction.
         Calculation is made for the whole TripleContainers (models) and for each predicate (relationship) separately.
+        Note that we assume that the amount of possible predictions has an upper bound. We use all possible combinations
+        of truth's entities and predicates as a basis. Theorethically test could have entities and predicates that
+        do not occur in the truth. Therefore, TN would be infinity since we had to count all possible combinations of all
+        possible symbols. Since this is impossible, we use this approach as an approximation.
+        Because of this, the TN value for predicates that do not occur in the ground truth is 0.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -87,25 +87,36 @@ class Statistics(ModelEvaluation, ABC):
                                             true model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
-        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
-            raise ValueError('Cannot compute true negatives. Test-model defines more entities than the true model.')
-        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
-            raise ValueError('Cannot compute true negatives. Test-model defines more predicates than the true model.')
-
         # calculating amount of all possible combinations
         count_entities = len(truth.get_model_entities())
         count_entities_combi = count_entities**2 # combination possibilities for one predicate
         count_predicates = len(truth.get_model_predicates())
 
         # calculating count of trues which are all triples stated by the true model
+        # this is equal to adding true positives and false negatives
         count_true_triples: Statistics.CountDict = {'overall': len(truth.get_model_triples()),
                                'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel]) for rel in truth.get_model_predicates()}}
 
-        # get false positives with method in this class
-        count_false_positive = self.false_positives(truth, test)
+        # get false positive triples and remove those triples which entities or predicates are not in truth
+        # our definition for TN accounts for the combinations of all entities and predicates, if test has predicates or
+        # entities that are not in truth these will counted as FP. But this will alter TN in a negative way if we simply
+        # substract the amount of FP from all possible combinations
+        relationship_values = {}
+        # using truth model predicates since we want to avoid additional predicates from test
+        for rel in truth.get_model_predicates():
+            # we return empty sets if the relationship does not exist in truth or test
+            true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate().get(rel, set())} #type: ignore
+            test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
+            diff_set = test_set.difference(true_set)
+            # use only those triples which subject and object are part of the truth's entities
+            relationship_values[rel] = len({triple for triple in diff_set if (triple.get_subject() in truth.get_model_entities() and triple.get_object() in truth.get_model_entities())}) # type:ignore
+        # these false positive values are not the actual false positive values but a slightly altered version where we do not take into
+        # account triples with entities or relationships that are not in truth
+        count_false_positive: Statistics.CountDict = {'overall': sum(relationship_values.values()), 'relationships': relationship_values}
 
         # calculating true negatives which follows this formular: TN = All_Combis - True_Triples - False_Positives
         # this is done for the overall model and for each predicate
+        # note, that we only use truth's model predicates. We do this, because TN are not defined for predicates that are not in truth
         return {'overall': (count_entities_combi*count_predicates) - count_true_triples['overall'] - count_false_positive['overall'],
                 'relationships': {rel: count_entities_combi - count_true_triples['relationships'][rel] - count_false_positive['relationships'][rel] for rel in truth.get_model_predicates()}}
     
@@ -124,13 +135,8 @@ class Statistics(ModelEvaluation, ABC):
                                             true model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
-        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
-            raise ValueError('Cannot compute false positives. Test-model defines more entities than the true model.')
-        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
-            raise ValueError('Cannot compute false positives. Test-model defines more predicates than the true model.')
-
         # create a dict which' structure matches the CountDict type defined above
-        # the relationships dict is created by iterating through the relationships of the true model and
+        # the relationships dict is created by iterating through the relationship union of truth and test
         # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the difference (test - truth)
         # using _model_ methods to prevent the influence of false-flagged triples in evaluation
         # we have to use get_basic_triple so that triple sets can be compared correctly
@@ -138,8 +144,9 @@ class Statistics(ModelEvaluation, ABC):
         test_triple_set = {triple.get_basic_triple() for triple in test.get_model_triples()} #type: ignore
 
         relationship_values = {}
-        for rel in truth.get_model_predicates():
-            true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate()[rel]} #type: ignore
+        for rel in self._get_predicate_union(truth, test):
+            # we return empty sets if the relationship does not exist in truth or test
+            true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             relationship_values[rel] = len(test_set.difference(true_set))
 
@@ -161,16 +168,11 @@ class Statistics(ModelEvaluation, ABC):
                                             true model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
-        if len(test.get_model_entities().difference(truth.get_model_entities())) > 0:
-            raise ValueError('Cannot compute false negatives. Test-model defines more entities than the true model.')
-        if len(test.get_model_predicates().difference(truth.get_model_predicates())) > 0:
-            raise ValueError('Cannot compute false negatives. Test-model defines more predicates than the true model.')
-
         # create a dict which' structure matches the CountDict type defined above
         # the relationships dict is created by iterating through the relationships of the true model and
         # comparing the sets of triples of the true and the test model for each predicate by calculating the length of the difference (truth - test)
         # using _model_ methods to prevent the influence of false-flagged triples in evaluation
-                # we have to use get_basic_triple so that triple sets can be compared correctly
+        # we have to use get_basic_triple so that triple sets can be compared correctly
         true_triple_set = {triple.get_basic_triple() for triple in truth.get_model_triples()} #type: ignore
         test_triple_set = {triple.get_basic_triple() for triple in test.get_model_triples()} #type: ignore
 
@@ -182,7 +184,7 @@ class Statistics(ModelEvaluation, ABC):
 
         out_dict: Statistics.CountDict = {'overall': len(true_triple_set.difference(test_triple_set)), 'relationships': relationship_values}
         return out_dict
-    
+
     @abstractmethod
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for a statistical metric.
@@ -332,12 +334,19 @@ class Accuracy(Statistics):
                                             true model. Often the overall-value will be the result of an aggregation of the single
                                             relationship-values.
         '''
+        true_positives = self.true_positives(truth, test)
+        true_negatives = self.true_negatives(truth, test)
+        false_positives = self.false_positives(truth, test)
+        false_negatives = self.false_negatives(truth, test)
         # calculating amount of all possible combinations
-        count_entities = len(truth.get_model_entities())
-        count_entities_combi = count_entities**2 # combination possibilities for one predicate
-        count_predicates = len(truth.get_model_predicates())
-        out_dict: Statistics.CountDict = {'overall': count_predicates*count_entities_combi,
-                                            'relationships': {rel: count_entities_combi for rel in truth.get_model_predicates()}}
+        # count_entities = len(truth.get_model_entities())
+        # count_entities_combi = count_entities**2 # combination possibilities for one predicate
+        # count_predicates = len(truth.get_model_predicates())
+        # out_dict: Statistics.CountDict = {'overall': count_predicates*count_entities_combi,
+        #                                     'relationships': {rel: count_entities_combi for rel in truth.get_model_predicates()}}
+        # return out_dict
+        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + true_negatives['overall'] + false_positives['overall'] + false_negatives['overall'],
+                                            'relationships': {rel: true_positives['relationships'][rel] + true_negatives['relationships'][rel] + false_positives['relationships'][rel] + false_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
 
 

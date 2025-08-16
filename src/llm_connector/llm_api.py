@@ -77,8 +77,8 @@ class LlmApi(LlmConnector):
                             temperature=0
                         )
         elif model.startswith('claude'):
-            # anthrophic using langchain
-            claude_llm = ChatAnthropic(model_name=model, temperature=0, api_key=os.getenv("ANTHROPHIC_API_KEY"), max_tokens=40000) #type: ignore
+            # anthropic using langchain
+            claude_llm = ChatAnthropic(model_name=model, temperature=0, api_key=os.getenv("ANTHROPIC_API_KEY"), max_tokens=40000) #type: ignore
             structured_claude = claude_llm.with_structured_output(schema=TripleList[Triple])
             response = structured_claude.invoke(prompt.get_prompt_message()) #type: ignore
             return response #type: ignore

@@ -74,8 +74,7 @@ class TripleListDfGenerator(TripleContainerGenerator[geopd.GeoDataFrame, Triple]
             relationship_df = entities.apply(relationship_at_row, axis=1, args=(relationship,))
 
             # creating a TripleList from the boolean df
-            triple_series = relationship_df.apply(triple_list_at_column, axis=0, args=(relationship,)) # type: ignore
-            # out_triple_list.extend(triple_series.iloc[0])
+            triple_series = relationship_df.apply(triple_list_at_column, axis=0, args=(relationship,), result_type='reduce') # type: ignore
             for triple_list in triple_series.array:
                 out_triple_list.extend(triple_list)
 

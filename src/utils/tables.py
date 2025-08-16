@@ -51,14 +51,19 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
     def get_best_value_index(eval: str, value_list: list[float]) -> list[int]:
         '''helper function that provides a list with the indexes of the best values.
         Note that for some evaluation methods the smallest value is the best value while for
-        other methods the largest value is the best.
+        other methods the largest value is the best if statistical measure is 'mean'.
+        If the statistical measure is 'std_dev' the smallest value is always the best.
         '''
-        if eval.startswith('False'):
+        if statistical_measure == 'mean':
+            if eval.startswith('False'):
+                min_val = round(min(value_list), 3)
+                return [index for index, val in enumerate(value_list) if round(val,3) == min_val]
+            else:
+                max_val = round(max(value_list), 3)
+                return [index for index, val in enumerate(value_list) if round(val,3) == max_val]
+        else:
             min_val = round(min(value_list), 3)
             return [index for index, val in enumerate(value_list) if round(val,3) == min_val]
-        else:
-            max_val = round(max(value_list), 3)
-            return [index for index, val in enumerate(value_list) if round(val,3) == max_val]
     best_value_index: dict[str, list[int]] = {eval:get_best_value_index(eval, value_list) for eval, value_list in data_dict.items()}
 
     ### create string with table
@@ -80,7 +85,7 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
         row_entry = ''
         if row % len(llm_names) == 0:
             # inserting multirow to avoid repeats of prompty types
-            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{4em}}{{{1}}} '.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
+            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{4em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
         else:
             row_entry += '\n'
 

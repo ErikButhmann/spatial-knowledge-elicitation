@@ -10,6 +10,7 @@ from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple_list import TripleList
 from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListSetGenerator
+from langchain_anthropic.chat_models import ChatAnthropic
 
 class LlmApi(LlmConnector):
     '''
@@ -25,7 +26,6 @@ class LlmApi(LlmConnector):
         self._client_openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self._client_saia = OpenAI(api_key=os.getenv("SAIA_API_KEY"), base_url = "https://chat-ai.academiccloud.de/v1")
         self._client_google = OpenAI(api_key=os.getenv("GEMINI_API_KEY"), base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
-        self._client_anthrophic = OpenAI(api_key=os.getenv("ANTHROPHIC_API_KEY"), base_url="https://api.anthropic.com/v1/")
 
     @override
     def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
@@ -76,6 +76,12 @@ class LlmApi(LlmConnector):
                             reasoning_effort="low",
                             temperature=0
                         )
+        elif model.startswith('claude'):
+            # anthrophic using langchain
+            claude_llm = ChatAnthropic(model_name=model, temperature=0, api_key=os.getenv("ANTHROPHIC_API_KEY"), max_tokens=40000) #type: ignore
+            structured_claude = claude_llm.with_structured_output(schema=TripleList[Triple])
+            response = structured_claude.invoke(prompt.get_prompt_message()) #type: ignore
+            return response #type: ignore
         else:
             # saia api
             if model.startswith('qwen'):

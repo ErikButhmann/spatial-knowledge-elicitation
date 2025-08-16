@@ -303,7 +303,17 @@ def folder_structure5(tmp_path, expected_folder_structure5) -> Path:
                                               (lf('folder_structure3'), lf('expected_folder_structure1')),
                                               (lf('folder_structure4'), lf('expected_folder_structure4')),
                                               (lf('folder_structure5'), lf('expected_folder_structure5'))])
-def test_get_llm_and_prompt_names(folder, expected):
+def test_get_llm_and_prompt_names_correct_names(folder, expected):
     prompt_names, llm_names = get_llm_and_prompt_names(folder)
     assert set(prompt_names) == expected[0]
     assert set(llm_names) == expected[1]
+
+@pytest.mark.parametrize('folder,expected', [(lf('folder_structure1'), lf('expected_folder_structure1')),
+                                             (lf('folder_structure2'), lf('expected_folder_structure2')),
+                                              (lf('folder_structure3'), lf('expected_folder_structure1')),
+                                              (lf('folder_structure4'), lf('expected_folder_structure4')),
+                                              (lf('folder_structure5'), lf('expected_folder_structure5'))])
+def test_get_llm_and_prompt_names_correct_order(folder, expected):
+    prompt_names, llm_names = get_llm_and_prompt_names(folder)
+    assert prompt_names == sorted(expected[0])
+    assert llm_names == sorted(expected[1])

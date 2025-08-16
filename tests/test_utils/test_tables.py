@@ -1,0 +1,172 @@
+import pytest
+from pytest_lazy_fixtures import lf
+
+from pathlib import Path
+
+from src.evaluation.eval_report import EvalReport
+from src.evaluation.statistics import Accuracy, Precision
+from src.serialization.result_serialization import EvalSerialization, ModelSource
+from src.utils.tables import create_rq1_table
+from src.utils.folder_system import create_folder_system
+
+# fixtures
+@pytest.fixture
+def prompt_llm_names() -> tuple[list[str], list[str]]:
+    # prompts have strange names because create_rq1_table omits trailing characters to avoid
+    # long prompt names (original prompts have names like BoolPrompt or ClozePrompt)
+    return (['prompt1Prompt', 'prompt2Prompt'], ['llm1', 'llm2'])
+
+@pytest.fixture
+def dummy_model_source() -> ModelSource:
+    '''dummy model source without meaningful entries (not needed for these tests)
+    '''
+    return ModelSource(source_name='', prompt_type='')
+
+@pytest.fixture
+def eval_results(dummy_model_source) -> list[EvalSerialization]:
+    '''structure of EvalSerializations to save and load
+    '''
+    #out_dict = {prompt_name: {llm_name: [EvalSerialization()] for llm_name in prompt_llm_names[1]} for prompt_name in prompt_llm_names[0]}
+    eval1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.0123, relationships={'within': 0.4356, 'disjoint': 0.11111}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.7758, relationships={'within': 0.8888, 'disjoint': 0.5334}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Precision', overall=0.0023, relationships={'within': 0.6356, 'disjoint': 0.13311}), 
+                              mean=EvalReport(eval_name='Precision', overall=0.5958, relationships={'within': 0.2114, 'disjoint': 0.3121}),
+                              pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.2854, relationships={'within': 0.2315, 'disjoint': 0.1458}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.968, relationships={'within': 0.6478, 'disjoint': 0.5214}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Precision', overall=0.148, relationships={'within': 0.1234, 'disjoint': 0.0897}), 
+                              mean=EvalReport(eval_name='Precision', overall=0.5784, relationships={'within': 0.2345, 'disjoint': 0.9878}),
+                              pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval5 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.3458, relationships={'within': 0.5427, 'disjoint': 0.0213}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.2354, relationships={'within': 0.7854, 'disjoint': 0.25}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval6 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Precision', overall=0.458, relationships={'within': 0.5687, 'disjoint': 0.9687}), 
+                              mean=EvalReport(eval_name='Precision', overall=0.9874, relationships={'within': 0.8974, 'disjoint': 0.9684}),
+                              pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval7 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.12384, relationships={'within': 0.7854, 'disjoint': 0.1254}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.7686, relationships={'within': 0.4327, 'disjoint': 0.86964}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval8 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Precision', overall=0.2238, relationships={'within': 0.0124, 'disjoint': 0.1529}), 
+                              mean=EvalReport(eval_name='Precision', overall=0.9877, relationships={'within': 0.4568, 'disjoint': 0.8769}),
+                              pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    return [eval1, eval2, eval3, eval4, eval5, eval6, eval7, eval8]
+
+@pytest.fixture
+def expected_table_accuracy_mean_overall() -> list[str]:
+    return [
+        '\\begin{tabular}{lll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & Accuracy \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.776 \\\\\n',
+        ' & llm2 & \\textbf{0.968} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.235 \\\\\n',
+        ' & llm2 & 0.769 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def expected_table_accuracy_precision_mean_overall() -> list[str]:
+    return [
+        '\\begin{tabular}{llll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.776 & 0.596 \\\\\n',
+        ' & llm2 & \\textbf{0.968} & 0.578 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.235 & 0.987 \\\\\n',
+        ' & llm2 & 0.769 & \\textbf{0.988} \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def expected_table_accuracy_precision_stdev_overall() -> list[str]:
+    return [
+        '\\begin{tabular}{llll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & llm1 & \\textbf{0.012} & \\textbf{0.002} \\\\\n',
+        ' & llm2 & 0.285 & 0.148 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.346 & 0.458 \\\\\n',
+        ' & llm2 & 0.124 & 0.224 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def expected_table_accuracy_mean_within() -> list[str]:
+    return [
+        '\\begin{tabular}{lll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & Accuracy \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & llm1 & \\textbf{0.889} \\\\\n',
+        ' & llm2 & 0.648 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.785 \\\\\n',
+        ' & llm2 & 0.433 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def expected_table_accuracy_precision_mean_disjoint() -> list[str]:
+    return [
+        '\\begin{tabular}{llll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.533 & 0.312 \\\\\n',
+        ' & llm2 & 0.521 & \\textbf{0.988} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.25 & 0.968 \\\\\n',
+        ' & llm2 & \\textbf{0.87} & 0.877 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def eval_results_folder(tmp_path, prompt_llm_names, eval_results) -> Path:
+    '''saves needed eval results in needed path and returns it
+    '''
+    # creating folder structure
+    create_folder_system(tmp_path, prompt_llm_names[0], prompt_llm_names[1])
+    # saving eval serializations
+    i=0
+    for prompt_name in prompt_llm_names[0]:
+        for llm_name in prompt_llm_names[1]:
+            for _ in range(2):
+                eval_results[i].save(str(tmp_path / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval_results[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
+                i +=1
+    return tmp_path
+
+
+# tests
+@pytest.mark.parametrize('eval_tech,stat_meas,rela,expected', [([Accuracy], 'mean', 'overall', lf('expected_table_accuracy_mean_overall')),
+                                                               ([Accuracy, Precision], 'mean', 'overall', lf('expected_table_accuracy_precision_mean_overall')),
+                                                               ([Accuracy, Precision], 'std_dev', 'overall', lf('expected_table_accuracy_precision_stdev_overall')),
+                                                               ([Accuracy], 'mean', 'within', lf('expected_table_accuracy_mean_within')),
+                                                               ([Accuracy, Precision], 'mean', 'disjoint', lf('expected_table_accuracy_precision_mean_disjoint'))])
+def test_create_rq1_table(eval_results_folder, eval_tech, stat_meas, rela, expected):
+    create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = eval_tech, statistical_measure=stat_meas, relationship=rela)
+    with open(eval_results_folder / 'tmp_out.tex', mode='r') as f:
+        file_lines = f.readlines()
+    assert expected == file_lines
+
+def test_output_folder_exception(eval_results_folder):
+    with pytest.raises(ValueError):
+        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out', eval_techniques = [Accuracy], statistical_measure='mean', relationship='overall')
+
+def test_statistical_measure_exception(eval_results_folder):
+    with pytest.raises(AttributeError):
+        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = [Accuracy], statistical_measure='something_wrong', relationship='overall')
+
+def test_relationship_exception(eval_results_folder):
+    with pytest.raises(KeyError):
+        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = [Accuracy], statistical_measure='mean', relationship='something_wrong')

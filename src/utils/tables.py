@@ -44,7 +44,7 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
                     eval_val = getattr(getattr(eval_result, statistical_measure), relationship)
                 else:
                     # if the table is requested for a specific relation we first have to access the relationships mapping
-                    eval_val = getattr(getattr(eval_result, statistical_measure).relationships, relationship)
+                    eval_val = getattr(eval_result, statistical_measure).relationships[relationship]
                 data_dict[eval].append(round(eval_val, 3))
     
     # get indexes with best values

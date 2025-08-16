@@ -8,8 +8,6 @@ import matplotlib.pyplot as plt
 from matplotlib.artist import Artist
 import matplotlib.patches as mpatches
 import matplotlib.lines as mlines
-import matplotlib.colors as mcolors
-from matplotlib import colormaps
 from matplotlib.ticker import NullLocator
 
 import numpy as np
@@ -220,7 +218,6 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
         # relationship and overall values for x and y
         for i in range(len(data_dict['x'])):
             if data_dict['x'][i][title] is None or data_dict['y'][i][title] is None:
-                # ax[j].text(0.5,0,'No data for ' + data_dict['llm'][i] + ' using ' + data_dict['prompt'][i])
                 continue
             else:
                 # adding the x and y values for the current relationship (title) and the current combination

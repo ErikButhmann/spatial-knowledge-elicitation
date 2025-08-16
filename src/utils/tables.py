@@ -9,20 +9,21 @@ from src.utils.folder_system import get_llm_and_prompt_names
 
 
 def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: list[Type[ModelEvaluation]], statistical_measure: str = 'mean', relationship: str = 'overall') -> None:
-    '''Creates the contents for a latex table that gives and overview of the results for rq1
+    '''Creates a latex table that gives and overview of the results of rq1. Output file (a tex-file) can be
+    specified to include it in a tex-project automatically
 
     Args:
-        root_folder (Path):             path to the root folder where elicitation results
-                                        and evaluation results are stored
-        output_location (Path):         the output file to store the table. Must end with .tex
-        eval_techniques (list[Type[ModelEvaluation]]):  list of evaluation techniques to represent
-                                                        in the table. There must be results for them
-                                                        in the specified root folder.
-        statistical_measure (str):  the statistical measure which should be displayed. Either
-                                    'mean' or 'std_dev'.
-        relationship (str):         denotes the relation to build the table for. If not specified
-                                    'overall' is used as a default resulting in a table with the
-                                    overall values.
+        root_folder (Path):                             path to the root folder where elicitation results
+                                                        and evaluation results are stored
+        output_location (Path):                         the output file to store the table. Must end with .tex
+        eval_techniques (list[Type[ModelEvaluation]]):  list of evaluation techniques which will be columns
+                                                        in the table. There must be results for them in the
+                                                        specified root folder.
+        statistical_measure (str):                      the statistical measure which should be displayed.
+                                                        Either 'mean' or 'std_dev'. 'mean' is default.
+        relationship (str):                             denotes the relation to build the table for. If not specified
+                                                        'overall' is used as a default resulting in a table with the
+                                                        overall values.
     '''
     if not str(output_location.parts[-1]).endswith('.tex'):
         raise ValueError('Output file for table must be a .tex file.')

@@ -87,7 +87,7 @@ def get_color_map(vals: list[str]) -> dict[str, str]:
         dict[str, str]: a dictionary with with the values of the input vals als keys and
                         color-strings usable by matplotlib as values
     '''
-    colors = ['tab:red', 'tab:orange', 'tab:green', 'tab:olive', 'tab:blue', 'tab:purple', 'tab:gray']
+    colors = ['tab:red', 'tab:orange', 'tab:green', 'tab:olive', 'tab:blue', 'tab:purple', 'tab:gray', 'tab:brown', 'tab:pink']
     if len(vals) > len(colors):
         raise ValueError('Not enough colors defined to create color map')
     return {val: colors[i] for i, val in enumerate(vals)}
@@ -256,7 +256,7 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     for key, val in marker_map.items():
         legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
     fig.legend(handles=legend_markers, loc='outside upper left', title='Prompt Types', fancybox=False, frameon=False)
-    fig.legend(handles=legend_colors, loc='upper left', bbox_to_anchor=(0.15, 1), title='LLMs', fancybox=False, frameon=False)
+    fig.legend(handles=legend_colors, loc='outside upper right', title='LLMs', fancybox=False, frameon=False, ncols=2)
 
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
     fig.suptitle('RQ1: Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')

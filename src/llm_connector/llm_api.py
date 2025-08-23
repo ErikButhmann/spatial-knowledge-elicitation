@@ -2,6 +2,9 @@ import os
 from typing import override
 
 from openai import OpenAI
+from google import genai
+from google.genai import types
+from langchain_anthropic.chat_models import ChatAnthropic
 from dotenv import load_dotenv
 
 from src.llm_connector.interfaces import LlmConnector
@@ -10,7 +13,6 @@ from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple_list import TripleList
 from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListSetGenerator
-from langchain_anthropic.chat_models import ChatAnthropic
 
 class LlmApi(LlmConnector):
     '''
@@ -25,7 +27,7 @@ class LlmApi(LlmConnector):
         load_dotenv()
         self._client_openai = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         self._client_saia = OpenAI(api_key=os.getenv("SAIA_API_KEY"), base_url = "https://chat-ai.academiccloud.de/v1")
-        self._client_google = OpenAI(api_key=os.getenv("GEMINI_API_KEY"), base_url="https://generativelanguage.googleapis.com/v1beta/openai/")
+        self._client_google = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
     @override
     def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
@@ -67,40 +69,48 @@ class LlmApi(LlmConnector):
                                     response_format=TripleList[Triple],
                                     temperature=0
                                 )
+
         elif model.startswith('gemini'):
             # google gemini api
             if model.endswith('nt'):
                 # 'nt' stands for 'no-thinking'
-                response = self._client_google.beta.chat.completions.parse(
-                            model=model[:-3], # need truncation of string since no-thinking is an internal name, unknown to the api
-                            messages=prompt.get_prompt_message(),
-                            response_format=TripleList[Triple],
-                            temperature=0,
-                            extra_body={
-                                        'extra_body': {
-                                            "google": {
-                                                "thinking_config": {
-                                                    "thinking_budget": 0,
-                                                    "include_thoughts": False
-                                                }
-                                            }
-                                        }
-                            }
-                        )
+                temp_response = self._client_google.models.generate_content(
+                                model=model[:-3], # need truncation of string since no-thinking is an internal name, unknown to the api
+                                contents=str(prompt.get_prompt_message()[1]["content"]),  # type: ignore
+                                config=types.GenerateContentConfig(
+                                    system_instruction = str(prompt.get_prompt_message()[0]["content"]),  # type: ignore
+                                    response_mime_type = "application/json",
+                                    response_schema = TripleList[Triple],
+                                    temperature=0,
+                                    thinking_config=types.ThinkingConfig(thinking_budget=0) # disabling thinking
+                                )
+                            )
+                # returning google results here to prevent execution of openai specific code at the end of this class
+                # google's sdk supresses pydantics validation errors, therefore the return value could possibly be empty
+                return temp_response.parsed
             else:
-                response = self._client_google.beta.chat.completions.parse(
-                            model=model,
-                            messages=prompt.get_prompt_message(),
-                            response_format=TripleList[Triple],
-                            reasoning_effort="low",
-                            temperature=0
-                        )
+                temp_response = self._client_google.models.generate_content(
+                                model=model, # need truncation of string since no-thinking is an internal name, unknown to the api
+                                contents= prompt.get_prompt_message()[1]["content"], # type: ignore
+                                config=types.GenerateContentConfig(
+                                    system_instruction = prompt.get_prompt_message()[0]["content"], # type: ignore
+                                    response_mime_type = "application/json",
+                                    response_schema = TripleList[Triple],
+                                    temperature=0,
+                                    thinking_config=types.ThinkingConfig(thinking_budget=1024) # 1024 corresponds to openai's 'low' setting
+                                )
+                            )
+                # returning google results here to prevent execution of openai specific code at the end of this class
+                # google's sdk supresses pydantics validation errors, therefore the return value could possibly be empty
+                return temp_response.parsed
+
         elif model.startswith('claude'):
             # anthropic using langchain
             claude_llm = ChatAnthropic(model_name=model, temperature=0, api_key=os.getenv("ANTHROPIC_API_KEY"), max_tokens=40000) #type: ignore
             structured_claude = claude_llm.with_structured_output(schema=TripleList[Triple])
             response = structured_claude.invoke(prompt.get_prompt_message()) #type: ignore
             return response #type: ignore
+
         else:
             # saia api
             if model.startswith('qwen'):
@@ -118,6 +128,8 @@ class LlmApi(LlmConnector):
                             response_format=TripleList[Triple],
                             temperature=0
                         )
+
+        # checking if openai style responses are longer than expected
         if len(response.choices) == 1:
             return response.choices[0].message.parsed # type: ignore
         else:

@@ -7,11 +7,11 @@ import geopandas as geopd
 
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple import Triple
-from src.triple_structure.triple_container_generator import TripleListDfGenerator, TripleListDummyGenerator
+from src.triple_structure.triple_container_generator import TripleListDfGenerator
 from src.prompts.interfaces import Prompt
 from src.llm_connector.llm_api import LlmApi
 from src.evaluation.interfaces import ModelEvaluation
-from src.serialization.result_serialization import ModelSource, TripleListSerialization, EvalSerialization
+from src.serialization.result_serialization import ModelSource, TripleListSerialization
 from src.triple_structure.triple_list import TripleList
 from src.utils.folder_system import create_folder_system, load_serialization_list, get_llm_and_prompt_names
 from src.utils.eval_utils import mean_and_stdev, cross_compare

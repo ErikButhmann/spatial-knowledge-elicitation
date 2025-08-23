@@ -33,7 +33,7 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
 
 
     ## load the data from the eval results
-    data_dict: dict[str, list[float]] = {eval:[] for eval in eval_technique_names}
+    data_dict: dict[str, list[float|None]] = {eval:[] for eval in eval_technique_names}
     for prompt_name in prompt_names:
         for llm_name in llm_names:
             for eval in eval_technique_names:
@@ -43,10 +43,13 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
                 else:
                     # if the table is requested for a specific relation we first have to access the relationships mapping
                     eval_val = getattr(eval_result, statistical_measure).relationships[relationship]
-                data_dict[eval].append(round(eval_val, 3))
+                if eval_val is None:
+                    data_dict[eval].append(eval_val)
+                else:
+                    data_dict[eval].append(round(eval_val, 3))
     
     # get indexes with best values
-    def get_best_value_index(eval: str, value_list: list[float]) -> list[int]:
+    def get_best_value_index(eval: str, value_list: list[float|None]) -> list[int]:
         '''helper function that provides a list with the indexes of the best values.
         Note that for some evaluation methods the smallest value is the best value while for
         other methods the largest value is the best if statistical measure is 'mean'.
@@ -54,14 +57,17 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
         '''
         if statistical_measure == 'mean':
             if eval.startswith('False'):
-                min_val = round(min(value_list), 3)
-                return [index for index, val in enumerate(value_list) if round(val,3) == min_val]
+                value_list_rep = [999 if val is None else val for val in value_list]
+                min_val = min(value_list_rep)
+                return [index for index, val in enumerate(value_list_rep) if val == min_val]
             else:
-                max_val = round(max(value_list), 3)
-                return [index for index, val in enumerate(value_list) if round(val,3) == max_val]
+                value_list_rep = [-999 if val is None else val for val in value_list]
+                max_val = max(value_list_rep)
+                return [index for index, val in enumerate(value_list_rep) if val == max_val]
         else:
-            min_val = round(min(value_list), 3)
-            return [index for index, val in enumerate(value_list) if round(val,3) == min_val]
+            value_list_rep = [999 if val is None else val for val in value_list]
+            min_val = min(value_list_rep)
+            return [index for index, val in enumerate(value_list_rep) if val == min_val]
     best_value_index: dict[str, list[int]] = {eval:get_best_value_index(eval, value_list) for eval, value_list in data_dict.items()}
 
     ### create string with table

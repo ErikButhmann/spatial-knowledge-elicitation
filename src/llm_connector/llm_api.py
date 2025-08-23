@@ -43,17 +43,36 @@ class LlmApi(LlmConnector):
         '''
         if model.startswith('gpt'):
             # openai gpt api
-            response = self._client_openai.beta.chat.completions.parse(
-                            model=model,
-                            messages=prompt.get_prompt_message(),
-                            response_format=TripleList[Triple],
-                            temperature=0
-                        )
+            if model.startswith('gpt-5'):
+                if model.endswith('nt'):
+                    # 'nt' stands for 'no-thinking'
+                    # no thinking is not possible with gpt5 but we can put it at a minimum
+                    response = self._client_openai.beta.chat.completions.parse(
+                                    model=model[:-3], # need truncation of string since no-thinking is an internal name, unknown to the api
+                                    messages=prompt.get_prompt_message(),
+                                    response_format=TripleList[Triple],
+                                    reasoning_effort='minimal'
+                                )
+                else:
+                    response = self._client_openai.beta.chat.completions.parse(
+                                    model=model,
+                                    messages=prompt.get_prompt_message(),
+                                    response_format=TripleList[Triple],
+                                    reasoning_effort='low'
+                                )
+            else:
+                response = self._client_openai.beta.chat.completions.parse(
+                                    model=model,
+                                    messages=prompt.get_prompt_message(),
+                                    response_format=TripleList[Triple],
+                                    temperature=0
+                                )
         elif model.startswith('gemini'):
             # google gemini api
-            if model.endswith('no-thinking'):
+            if model.endswith('nt'):
+                # 'nt' stands for 'no-thinking'
                 response = self._client_google.beta.chat.completions.parse(
-                            model=model[:-12], # need truncation of string since no-thinking is an internal name, unknown to the api
+                            model=model[:-3], # need truncation of string since no-thinking is an internal name, unknown to the api
                             messages=prompt.get_prompt_message(),
                             response_format=TripleList[Triple],
                             temperature=0,

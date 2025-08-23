@@ -12,12 +12,15 @@ from src.prompts.interfaces import Prompt
 from src.llm_connector.llm_api import LlmApi
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import ModelSource, TripleListSerialization, EvalSerialization
+from src.triple_structure.triple_list import TripleList
 from src.utils.folder_system import create_folder_system, load_serialization_list, get_llm_and_prompt_names
 from src.utils.eval_utils import mean_and_stdev, cross_compare
 
+
 def elicitate_spatial_relationship_knowledge(
-        entities: geopd.GeoDataFrame = None,
-        name_col: str = '',
+        ground_truth: TripleList[Triple] | None = None,
+        entities: geopd.GeoDataFrame | None = None,
+        name_col: str = 'GEN_EN',
         geom_col: str = 'geometry',
         relationships: list[Callable] = [],
         llms: list[str] = [],
@@ -28,18 +31,24 @@ def elicitate_spatial_relationship_knowledge(
     '''Top-level function which allows prompting different llms with various prompt-types a specified number of times.
 
     Args:
+        ground_truth (TripleList[Triple]):  a TripleList containing the triples that are seen as ground truth. If ground_truth
+                                            is provided, the params entities, name_col, geom_col, and relationships should not
+                                            be provided since ground truth definition has already been done outside of this
+                                            function. If these parameters are provided they are ignored and the provided ground
+                                            truth will be used.
         entities (geopandas.GeoDataFrame):  a GeoDataFrame containing the entities which are used for ground truth creation.
                                             These entities will be used with the relationships-callables to create ground
-                                            truth triples.
+                                            truth triples. Only needed if no ground truth TripleList is provided.
         name_col (str):                     the name of the column in the ground_truth GeoDataFrame that provides the
-                                            names of the entities.
+                                            names of the entities. Only needed if no ground truth TripleList is provided.
         geom_col (str):                     the name of the column in the ground_truth GeoDataFrame that provides the
-                                            geometries of the entities.
+                                            geometries of the entities. Only needed if no ground truth TripleList is provided.
         relationships (list[Callable]):     a list of callables (most often functions) that provide a way to establish
                                             relationships between the entities in ground_truth. Each entry of this list
                                             should correspond to one type of relationship. For example one can use the
                                             geopandas-function which can be applied to GeoSeries-objects to get spatial
-                                            relationships like disjoint or within.
+                                            relationships like disjoint or within. Only needed if no ground truth TripleList
+                                            is provided.
         llms (list[str]):                   a list of llms to request. These models must be present in the openai-api or
                                             the SAIA api. If not an error will occur.
         prompts (list[Type[Prompt]]):       a list of types which represent a kind of prompt. These prompt-classes should
@@ -52,14 +61,15 @@ def elicitate_spatial_relationship_knowledge(
                                             evaluation results which may occur later. If this folder does not already exist
                                             it will be created.
     '''
-
-    # creating ground truth triples
-    if entities is not None:
-        generator = TripleListDfGenerator(name_col=name_col, geom_col=geom_col)
+    if ground_truth is not None:
+        ground_truth_triples = ground_truth
     else:
-        generator = TripleListDummyGenerator()
-    ground_truth_triples = generator.create_triple_container(entities,relationships=relationships)
-
+        if entities is None:
+            raise ValueError('No entities provided. Cannot compute ground truth.')
+        if len(relationships) == 0:
+            raise ValueError('No relationships provided. Cannot compute ground truth.')
+        generator = TripleListDfGenerator(name_col=name_col, geom_col=geom_col)
+        ground_truth_triples = generator.create_triple_container(entities, relationships)
     # creating prompts
     concrete_prompts = [prompt(ground_truth_triples) for prompt in prompts] # type: ignore
 

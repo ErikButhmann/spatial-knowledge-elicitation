@@ -1,13 +1,10 @@
 from abc import ABC, abstractmethod
 from typing import TypedDict, override
 from collections.abc import Mapping
-from copy import deepcopy
 
 from src.evaluation.eval_report import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
-from src.triple_structure.triple_list import TripleList
-from src.triple_structure.triple import Triple
 
 
 class Statistics(ModelEvaluation, ABC):

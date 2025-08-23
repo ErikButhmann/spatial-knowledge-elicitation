@@ -1,8 +1,6 @@
 from pathlib import Path
 from typing import Type
 
-import numpy as np
-
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import EvalSerialization
 from src.utils.folder_system import get_llm_and_prompt_names
@@ -110,6 +108,3 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
     ### write table to file
     with open(output_location, mode='w') as f:
         f.write(table)
-
-
-

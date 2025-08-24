@@ -31,5 +31,5 @@ class ClozePrompt(BasePrompt):
         '''
         def generate_cloze_triple(triple: AbstractTriple) -> str:
             # helper function to create a cloze prompt for an input triple
-            return '(' + triple.get_subject() + ', ? , ' + triple.get_object() + ')'
-        return 'Relationships: ' + ', '.join([pred for pred in self.ground_truth.get_model_predicates()]) + '. Triples: ' + '; '.join([generate_cloze_triple(triple) for triple in self.ground_truth.get_model_triples()])
+            return '(' + triple.get_subject() + ', ? ,' + triple.get_object() + ')'
+        return 'Relationships: ' + ', '.join(sorted(self.ground_truth.get_model_predicates())) + '. Triples: ' + ';'.join(sorted([generate_cloze_triple(triple) for triple in self.ground_truth.get_model_triples()]))

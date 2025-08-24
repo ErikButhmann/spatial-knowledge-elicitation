@@ -281,6 +281,24 @@ def expected_triple_list16() -> dict[str,Statistics.CountDict|EvalReport]:
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'contains': None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
+@pytest.fixture
+def input_triple_list17() -> TripleList[Triple]:
+    '''model with two triples of an additional relation
+    '''
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Dresden', predicate='contains', object='Dresden')
+    triple5 = Triple(subject='Dresden', predicate='contains', object='Germany')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4, triple5])
+
+@pytest.fixture
+def expected_triple_list17() -> dict[str,Statistics.CountDict|EvalReport]:
+    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'contains': None})
+    return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
+
 
 # tests
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
@@ -298,7 +316,8 @@ def expected_triple_list16() -> dict[str,Statistics.CountDict|EvalReport]:
                                            (lf('input_triple_list13'), lf('expected_triple_list13')),
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
-                                           (lf('input_triple_list16'), lf('expected_triple_list16'))])
+                                           (lf('input_triple_list16'), lf('expected_triple_list16')),
+                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
 def test_numerator(true_triple_list, test, expected):
     my_recall = Recall()
     assert my_recall.numerator(true_triple_list, test)== expected['numerator']
@@ -318,7 +337,8 @@ def test_numerator(true_triple_list, test, expected):
                                            (lf('input_triple_list13'), lf('expected_triple_list13')),
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
-                                           (lf('input_triple_list16'), lf('expected_triple_list16'))])
+                                           (lf('input_triple_list16'), lf('expected_triple_list16')),
+                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
 def test_denominator(true_triple_list, test, expected):
     my_recall = Recall()
     assert my_recall.denominator(true_triple_list, test)== expected['denominator']
@@ -338,7 +358,8 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list13'), lf('expected_triple_list13')),
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
-                                           (lf('input_triple_list16'), lf('expected_triple_list16'))])
+                                           (lf('input_triple_list16'), lf('expected_triple_list16')),
+                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
 def test_compare_models_overall(true_triple_list, test, expected):
     my_recall = Recall()
     assert my_recall.compare_models(true_triple_list, test).overall == pytest.approx(expected['recall'].overall)
@@ -358,7 +379,8 @@ def test_compare_models_overall(true_triple_list, test, expected):
                                            (lf('input_triple_list13'), lf('expected_triple_list13')),
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
-                                           (lf('input_triple_list16'), lf('expected_triple_list16'))])
+                                           (lf('input_triple_list16'), lf('expected_triple_list16')),
+                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
 def test_compare_models_relationships(true_triple_list, test, expected):
     my_recall = Recall()
     assert my_recall.compare_models(true_triple_list, test).relationships == pytest.approx(expected['recall'].relationships)

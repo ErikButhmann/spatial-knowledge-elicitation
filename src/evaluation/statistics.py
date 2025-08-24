@@ -142,7 +142,8 @@ class Statistics(ModelEvaluation, ABC):
 
         relationship_values = {}
         for rel in self._get_predicate_union(truth, test):
-            # we return empty sets if the relationship does not exist in truth or test
+            # we return empty sets if the relationship does not exist in truth or test because we interprete a missing
+            # relationship as if there are no triples for this relationship
             true_set = {triple.get_basic_triple() for triple in truth.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             relationship_values[rel] = len(test_set.difference(true_set))

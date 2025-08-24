@@ -16,25 +16,30 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
 
     Args:
         eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
-                                            evaluation technique. In addition the relationships in all EvalReports
-                                            should be the same.
+                                            evaluation technique.
     Returns:
         tuple[EvalReport, EvalReport, EvalReport]:  three EvalReports. The first one contains the mean values, the second one
-                                                    contains the population standard deviation values and the thirs one contains
+                                                    contains the population standard deviation values and the third one contains
                                                     the count of Nones found for overall and each relationship.
     '''
     if len(eval_reports) < 1:
         raise ValueError('No EvalReports to calculate mean and standard deviation for')
     if len({eval_report.eval_name for eval_report in eval_reports}) > 1:
         raise ValueError('Input evaluations did not use the same evaluation techniques')
-    if len({frozenset(eval_report.relationships.keys()) for eval_report in eval_reports}) > 1:
-        raise ValueError('Input evaluations are for different kinds of relationships')
+    rela_name_sets = {frozenset(eval_report.relationships.keys()) for eval_report in eval_reports}
+    if len(rela_name_sets) > 1:
+        print('Calc Mean and Stdev: Input evaluations are for different relationships. Got: ' + str(rela_name_sets))
+
+    # creating set with all relationship names from the input eval reports
+    relationship_names: set[str] = set()
+    for eval_report in eval_reports:
+        relationship_names = relationship_names.union(eval_report.relationships.keys())
 
     # creating lists for overall values and relationships values
     overall_list = []
-    relationship_dict: dict[str, list[float]] = {rel:[] for rel in eval_reports[0].relationships.keys()}
+    relationship_dict: dict[str, list[float]] = {rel:[] for rel in relationship_names}
     overall_none_count = 0
-    relationship_none_count: dict[str, int] = {rel:0 for rel in eval_reports[0].relationships.keys()}
+    relationship_none_count: dict[str, int] = {rel:0 for rel in relationship_names}
     for eval_report in eval_reports:
         if eval_report.overall is not None:
             overall_list.append(eval_report.overall)
@@ -46,10 +51,10 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
             else:
                 relationship_none_count[rel] += 1
 
-    count_none = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_none_count, relationships=relationship_none_count)
 
     # we take the actual value as the mean value and a standard deviation of 0 if it is the only one input value
     # if there is no value which differs from None we will use None as the mean and standard deviation value
+
     # overall value
     if len(overall_list) > 1:
         overall_mean = mean(overall_list)
@@ -68,7 +73,7 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
         if len(value_list) > 1:
             relationship_mean[rel] = mean(value_list)
             relationship_stdev[rel] = stdev(value_list, relationship_mean[rel])
-        elif len(value_list) ==1:
+        elif len(value_list) == 1:
             relationship_mean[rel] = value_list[0]
             relationship_stdev[rel] = 0
         else:
@@ -77,6 +82,7 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
 
     mean_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_mean, relationships=relationship_mean)
     stdev_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_stdev, relationships=relationship_stdev)
+    count_none = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_none_count, relationships=relationship_none_count)
 
     return (mean_values, stdev_values, count_none)
 
@@ -95,8 +101,7 @@ def mean_and_stdev(
 
     Args:
         eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
-                                            evaluation technique. In addition the relationships in all EvalReports
-                                            should be the same. These evaluation results will be used to calculate
+                                            evaluation technique. These evaluation results will be used to calculate
                                             mean and standard deviation.
         source_name1 (str):                 name of the source of the first part from the original data. This could be
                                             'ground_truth' or the name of an llm for example.

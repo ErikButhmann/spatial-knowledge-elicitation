@@ -33,9 +33,9 @@ class BoolPrompt(BasePrompt):
         relationships = self.ground_truth.get_model_predicates()
         prompt_strings = set()
         for subject in entities:
-            for object in entities - {subject}:
+            for object in entities:
                 for relationship in relationships:
                     prompt_strings.add('('+ subject + ', ' + relationship + ', ' + object + ')')
-        return ', '.join(prompt_strings)
+        return ';'.join(sorted(prompt_strings))
 
     

@@ -29,4 +29,4 @@ class TripleCreationPrompt(BasePrompt):
         Returns:
             str: user prompt
         '''
-        return 'Entities: ' + ', '.join(self.ground_truth.get_model_entities()) + '. Relationships: ' + ', '.join(self.ground_truth.get_model_predicates())
+        return 'Entities: ' + ', '.join(sorted(self.ground_truth.get_model_entities())) + '. Relationships: ' + ', '.join(sorted(self.ground_truth.get_model_predicates())) + '.'

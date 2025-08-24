@@ -1,6 +1,8 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
+from typing import override
+
 from src.evaluation.statistics import Statistics
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 from src.triple_structure.triple import BoolTriple, Triple
@@ -11,9 +13,11 @@ class ConcreteStatistics(Statistics):
     of the abstract methods in this Subclass either, but this class can be instantiated and therefore we can use it foor testing Statistics.
     '''
 
+    @override
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         raise NotImplementedError
 
+    @override
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
         raise NotImplementedError
 

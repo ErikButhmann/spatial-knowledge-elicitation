@@ -77,6 +77,7 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
     llm_names_table_entries = llm_names * len(prompt_names)
     for eval, data_list in data_dict.items():
         if not len(data_list) == len(llm_names_table_entries):
+            # maybe this case is impossible, but keeping it for security
             raise AssertionError('Number of llm name rows {} does not match number of data rows {} for metric {}'.format(len(llm_names_table_entries), len(data_list), eval))
 
     # first table rows

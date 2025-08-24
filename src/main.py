@@ -186,6 +186,7 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
 
             # calculating mean and standard deviation for each comparison and saving it
             for comp_name, comp_list in comp_dict.items():
+                print('\nCalculating mean and stdev of ' + eval_technique.__name__ + ' for ' + llm_name + ', ' + comp_name)
                 mean_and_stdev(eval_reports = comp_list,
                                 source_name1 = llm_name,
                                 prompt_type1 = comp_name.split(sep='_', maxsplit=1)[0],
@@ -229,6 +230,7 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
 
             # calculating mean and standard deviation for each comparison and saving
             for comp_name, comp_list in comp_dict.items():
+                print('\nCalculating mean and stdev of ' + eval_technique.__name__ + ' for ' + prompt_name + ', ' + comp_name)
                 mean_and_stdev(eval_reports = comp_list,
                                 source_name1 = comp_name.split(sep='_', maxsplit=1)[0],
                                 prompt_type1 = prompt_name,

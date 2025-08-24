@@ -148,10 +148,6 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
         plot_relationships (bool):      whether to plot relationships in addition to the overall value.
                                         If True the resulting plot will consist of several scatter plots.
     '''
-    # load relationship names, prompt names and llm names
-    if plot_relationships:
-        ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
-        rela_names = sorted(ground_truth_seria.model_triples.get_model_predicates())
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code
@@ -196,6 +192,11 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     # adjusting row and col count
     subplot_titles = ['overall']
     if plot_relationships:
+        # getting relationship names from the gathered data
+        rela_names_x = {rel for rel in x_dict.keys() for x_dict in data_dict['x']}
+        rela_names_y = {rel for rel in y_dict.keys() for y_dict in data_dict['y']}
+        rela_names = rela_names_x.union(rela_names_y)
+        rela_names.remove('overall')
         subplot_titles.extend(rela_names)
     rows = 4
     cols = 0
@@ -214,15 +215,30 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
 
     # outer loop iterates over axes i.e. subplots i.e. relationships
     for j, title in enumerate(subplot_titles):
-        # a each position i we have a combination of llm and prompt and the corresponding dicts of
+        # at each position i we have a combination of llm and prompt and the corresponding dicts of
         # relationship and overall values for x and y
         for i in range(len(data_dict['x'])):
-            if data_dict['x'][i][title] is None or data_dict['y'][i][title] is None:
+
+            # we do not enclose these dict accesses in the try catch block to not catch
+            # errors with the 'x', 'y', or i keys, because we want to know if there is a
+            # problem with these keys
+            x_dict = data_dict['x'][i]
+            y_dict = data_dict['y'][i]
+            try:
+                # try to access the current relationship (title), if key error is thrown
+                # this relationship does not exist for this llm and prompt combi
+                # in such a case we skip tp the next result
+                x_val = x_dict[title]
+                y_val = y_dict[title]
+            except(KeyError):
+                continue
+
+            if x_val is None or y_val is None:
                 continue
             else:
                 # adding the x and y values for the current relationship (title) and the current combination
                 # of llm and prompt type (i)
-                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False, alpha=0.75) # type: ignore
+                ax[j].scatter(x_val, y_val, c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False, alpha=0.75) # type: ignore
         
         # general axes styling
         # ax[j].set_xlabel(x_axis.__name__)

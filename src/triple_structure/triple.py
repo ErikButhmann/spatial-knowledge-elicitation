@@ -5,13 +5,11 @@ from src.triple_structure.interfaces import AbstractTriple
 
 
 class Triple(AbstractTriple):
-    '''
-    Basic spatial relationship triple. Subject and object are spatial entities. Predicate is a spatial relationship.
-    '''
+    '''Basic geospatial relationship triple. Subject and object are geospatial entities. Predicate is a topological relationship.'''
 
-    subject: str = Field(frozen=True)
-    predicate: str = Field(frozen=True)
-    object: str = Field(frozen=True)
+    subject: str = Field(frozen=True, title='Subject', description='Subject of the triple. Name of a geospatial entity.')
+    predicate: str = Field(frozen=True, title='Predicate', description='Predicate of the triple. Name of a topological relationship.')
+    object: str = Field(frozen=True, title='Object', description='Object of the triple. Name of a geospatial entity.')
 
     @override
     def get_basic_triple(self) -> 'Triple':
@@ -66,12 +64,10 @@ class Triple(AbstractTriple):
 
 
 class BoolTriple(AbstractTriple):
-    '''
-    Spatial relationship triple with additional boolean indicating if the triple is seen as a true triple or not, i.e. if it is seen as beeing part of a model or not.
-    '''
+    '''Geospatial relationship triple with additional boolean indicating if the triple is seen as a true triple or not, i.e. if it is seen as beeing part of a model or not.'''
 
-    triple: Triple = Field(frozen=True)
-    truthful: bool = Field(frozen=True)
+    triple: Triple = Field(frozen=True, title='Triple', description='Triple with subject, predicate, object.')
+    truthful: bool = Field(frozen=True, title='Truthful', description='Whether the associated triple is correct or not.')
 
     @override
     def get_basic_triple(self) -> 'Triple':

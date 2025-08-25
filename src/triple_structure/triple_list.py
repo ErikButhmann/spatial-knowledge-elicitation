@@ -7,12 +7,10 @@ from src.serialization.interfaces import serializable
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 
 class TripleList[T: AbstractTriple](TripleContainer[T], serializable):
-    '''
-    Implementation of a spatial relationship model using a list of triples. The triples must be an implementation of AbstractTriple.
-    '''
+    '''Implementation of a spatial relationship model using a list of triples.'''
 
     # note: since we use a list here, equality tests of two TripleLists with exactly the same Triples in a different order will return False
-    triples: list[T] = Field(frozen=True)
+    triples: list[T] = Field(frozen=True, title='Triples', description='A list of triples. Each triple has a subject, a predicate, and an object.')
 
     # private attributes for speeding up retrieval of sets
     # these attributes are not considered as Fields and therefore not part of the pydantic model

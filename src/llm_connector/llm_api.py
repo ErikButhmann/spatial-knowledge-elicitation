@@ -69,6 +69,10 @@ class LlmApi(LlmConnector):
                                     response_format=TripleList[Triple],
                                     temperature=0
                                 )
+            # printing the token usage
+            print('Prompt (Input) Tokens: ' + str(response.usage.prompt_tokens)) # type: ignore
+            print('Completion (Output) Tokens: ' + str(response.usage.completion_tokens)) # type: ignore
+            print('Total Tokens: ' + str(response.usage.total_tokens)) # type: ignore
 
         elif model.startswith('gemini'):
             # google gemini api
@@ -85,9 +89,6 @@ class LlmApi(LlmConnector):
                                     thinking_config=types.ThinkingConfig(thinking_budget=0) # disabling thinking
                                 )
                             )
-                # returning google results here to prevent execution of openai specific code at the end of this class
-                # google's sdk supresses pydantics validation errors, therefore the return value could possibly be empty
-                return temp_response.parsed
             else:
                 temp_response = self._client_google.models.generate_content(
                                 model=model, # need truncation of string since no-thinking is an internal name, unknown to the api
@@ -100,16 +101,29 @@ class LlmApi(LlmConnector):
                                     thinking_config=types.ThinkingConfig(thinking_budget=1024) # 1024 corresponds to openai's 'low' setting
                                 )
                             )
-                # returning google results here to prevent execution of openai specific code at the end of this class
-                # google's sdk supresses pydantics validation errors, therefore the return value could possibly be empty
-                return temp_response.parsed
+            # printing the token usage
+            print('Prompt (Input) Tokens: ' + str(temp_response.usage_metadata.prompt_token_count)) # type: ignore
+            print('Candidate (Output) Tokens: ' + str(temp_response.usage_metadata.candidates_token_count)) # type: ignore
+            print('Thinking (Reasoning) Tokens: ' + str(temp_response.usage_metadata.thoughts_token_count)) # type: ignore
+            print('Total Tokens: ' + str(temp_response.usage_metadata.total_token_count)) # type: ignore
+            # returning google results here to prevent execution of openai specific code at the end of this class
+            # google's sdk supresses pydantics validation errors, therefore the return value could possibly be empty
+            return temp_response.parsed
 
         elif model.startswith('claude'):
             # anthropic using langchain
             claude_llm = ChatAnthropic(model_name=model, temperature=0, api_key=os.getenv("ANTHROPIC_API_KEY"), max_tokens=40000) #type: ignore
-            structured_claude = claude_llm.with_structured_output(schema=TripleList[Triple])
+            # use include raw to be able to track token usage.
+            structured_claude = claude_llm.with_structured_output(schema=TripleList[Triple], include_raw=True)
             response = structured_claude.invoke(prompt.get_prompt_message()) #type: ignore
-            return response #type: ignore
+
+            # printing the token usage
+            # The response will be a dict which structure is explained here:
+            # https://python.langchain.com/api_reference/anthropic/chat_models/langchain_anthropic.chat_models.ChatAnthropic.html#langchain_anthropic.chat_models.ChatAnthropic.with_structured_output
+            print('Input Tokens: ' + str(response['raw'].usage_metadata['input_tokens'])) # type: ignore
+            print('Output Tokens: ' + str(response['raw'].usage_metadata['output_tokens'])) # type: ignore
+            print('Total Tokens: ' + str(response['raw'].usage_metadata['total_tokens'])) # type: ignore
+            return response['parsed'] #type: ignore
 
         else:
             # saia api
@@ -128,6 +142,10 @@ class LlmApi(LlmConnector):
                             response_format=TripleList[Triple],
                             temperature=0
                         )
+            # printing the token usage
+            print('Prompt (Input) Tokens: ' + str(response.usage.prompt_tokens)) # type: ignore
+            print('Completion (Output) Tokens: ' + str(response.usage.completion_tokens)) # type: ignore
+            print('Total Tokens: ' + str(response.usage.total_tokens)) # type: ignore
 
         # checking if openai style responses are longer than expected
         if len(response.choices) == 1:

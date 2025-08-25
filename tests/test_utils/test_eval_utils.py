@@ -128,21 +128,51 @@ def expected_none6() -> EvalReport:
 
 
 @pytest.fixture
-def eval_report_list_exception1() -> list[EvalReport]:
-    eval_report1 = EvalReport(eval_name='Accuracy', overall=0.5, relationships={'within':0.2 , 'disjoint':0.8})
-    eval_report2 = EvalReport(eval_name='Precision', overall=0.3, relationships={'within':0.6 , 'disjoint':1})
-    return [eval_report1, eval_report2]
-
-@pytest.fixture
-def eval_report_list_exception2() -> list[EvalReport]:
+def eval_report_list7() -> list[EvalReport]:
+    '''tests different relationships in input eval reports
+    '''
     eval_report1 = EvalReport(eval_name='Accuracy', overall=0.5, relationships={'within':0.2 , 'disjoint':0.8})
     eval_report2 = EvalReport(eval_name='Accuracy', overall=0.3, relationships={'within':0.6 , 'crosses':1})
     return [eval_report1, eval_report2]
 
 @pytest.fixture
-def eval_report_list_exception3() -> list[EvalReport]:
+def expected_mean7() -> EvalReport:
+    return EvalReport(eval_name='Accuracy', overall=0.4, relationships={'within':0.4 , 'disjoint':0.8, 'crosses':1})
+
+@pytest.fixture
+def expected_std7() -> EvalReport:
+    return EvalReport(eval_name='Accuracy', overall=0.1414213562, relationships={'within':.2828427125 , 'disjoint':0, 'crosses':0})
+
+@pytest.fixture
+def expected_none7() -> EvalReport:
+    return EvalReport(eval_name='Accuracy', overall=0, relationships={'within':0 , 'disjoint':0, 'crosses':0})
+
+
+@pytest.fixture
+def eval_report_list8() -> list[EvalReport]:
+    '''tests different relationships in input eval reports
+    '''
     eval_report1 = EvalReport(eval_name='Accuracy', overall=0.5, relationships={'within':0.2 , 'disjoint':0.8})
     eval_report2 = EvalReport(eval_name='Accuracy', overall=0.3, relationships={'within':0.6 })
+    return [eval_report1, eval_report2]
+
+@pytest.fixture
+def expected_mean8() -> EvalReport:
+    return EvalReport(eval_name='Accuracy', overall=0.4, relationships={'within':0.4 , 'disjoint':0.8})
+
+@pytest.fixture
+def expected_std8() -> EvalReport:
+    return EvalReport(eval_name='Accuracy', overall=0.1414213562, relationships={'within':0.2828427125 , 'disjoint':0})
+
+@pytest.fixture
+def expected_none8() -> EvalReport:
+    return EvalReport(eval_name='Accuracy', overall=0, relationships={'within':0 , 'disjoint':0})
+
+
+@pytest.fixture
+def eval_report_list_exception1() -> list[EvalReport]:
+    eval_report1 = EvalReport(eval_name='Accuracy', overall=0.5, relationships={'within':0.2 , 'disjoint':0.8})
+    eval_report2 = EvalReport(eval_name='Precision', overall=0.3, relationships={'within':0.6 , 'disjoint':1})
     return [eval_report1, eval_report2]
 
 
@@ -152,7 +182,9 @@ def eval_report_list_exception3() -> list[EvalReport]:
                                             (lf('eval_report_list3'), lf('expected_mean3')),
                                             (lf('eval_report_list4'), lf('expected_mean4')),
                                             (lf('eval_report_list5'), lf('expected_mean5')),
-                                            (lf('eval_report_list6'), lf('expected_mean6'))])
+                                            (lf('eval_report_list6'), lf('expected_mean6')),
+                                            (lf('eval_report_list7'), lf('expected_mean7')),
+                                            (lf('eval_report_list8'), lf('expected_mean8'))])
 def test_calc_mean(input, expected):
     result = calc_mean_and_stdev(input)
     assert result[0].overall == pytest.approx(expected.overall)
@@ -163,7 +195,9 @@ def test_calc_mean(input, expected):
                                             (lf('eval_report_list3'), lf('expected_std3')),
                                             (lf('eval_report_list4'), lf('expected_std4')),
                                             (lf('eval_report_list5'), lf('expected_std5')),
-                                            (lf('eval_report_list6'), lf('expected_std6'))])
+                                            (lf('eval_report_list6'), lf('expected_std6')),
+                                            (lf('eval_report_list7'), lf('expected_std7')),
+                                            (lf('eval_report_list8'), lf('expected_std8'))])
 def test_calc_std(input, expected):
     result = calc_mean_and_stdev(input)
     assert result[1].overall == pytest.approx(expected.overall)
@@ -174,13 +208,15 @@ def test_calc_std(input, expected):
                                             (lf('eval_report_list3'), lf('expected_none3')),
                                             (lf('eval_report_list4'), lf('expected_none4')),
                                             (lf('eval_report_list5'), lf('expected_none5')),
-                                            (lf('eval_report_list6'), lf('expected_none6'))])
+                                            (lf('eval_report_list6'), lf('expected_none6')),
+                                            (lf('eval_report_list7'), lf('expected_none7')),
+                                            (lf('eval_report_list8'), lf('expected_none8'))])
 def test_calc_none_count(input, expected):
     result = calc_mean_and_stdev(input)
     assert result[2].overall == pytest.approx(expected.overall)
     assert result[2].relationships == pytest.approx(expected.relationships)
 
-@pytest.mark.parametrize('input', [(lf('eval_report_list_exception1')), (lf('eval_report_list_exception2')), ([]), (lf('eval_report_list_exception3'))])
+@pytest.mark.parametrize('input', [(lf('eval_report_list_exception1')), ([])])
 def test_calc_mean_and_stdev_exception(input):
     with pytest.raises(ValueError):
         calc_mean_and_stdev(input)

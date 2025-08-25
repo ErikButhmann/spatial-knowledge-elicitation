@@ -94,6 +94,8 @@ class GraphSimilarity(ModelEvaluation, ABC):
     def compare_models[T1: AbstractTriple, T2: AbstractTriple](self, tc1: TripleContainer[T1], tc2: TripleContainer[T2]) -> EvalReport:
         '''Compares two models of relationships between entities. Uses a graph similarity metric for this. The concrete metric has to
         be implemented by the subclasses. The computation of the overall similarity value can be changed by overriding the aggregate() function.
+        If the input TripleContainers do not have the same set of predicates/relationships this methods automatically creates a graph with
+        all entities as nodes but no edges for each missing predicate/relationship.
 
         This method is part of a Strategy-pattern and a Template Method. Subclasses implement details of the formular to use for calculation.
 
@@ -108,7 +110,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
                         Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
                         only the relationships / predicates from tc1 (the true model).
         '''
-        # helper-function for creating a default graph
+        # helper-function for creating a default empty graph
         def create_edgeless_digraph(entities: set[str]):
             '''
             Create a DiGraph instance with the given entities as nodes but no relationships

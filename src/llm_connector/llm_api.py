@@ -13,6 +13,7 @@ from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple_list import TripleList
 from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListSetGenerator
+from src.serialization.result_serialization import TokenUsage
 
 class LlmApi(LlmConnector):
     '''
@@ -30,7 +31,7 @@ class LlmApi(LlmConnector):
         self._client_google = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
     @override
-    def prompt_llm(self, model: str, prompt: Prompt) -> TripleList[AbstractTriple]:
+    def prompt_llm(self, model: str, prompt: Prompt) -> tuple[TripleList[AbstractTriple], TokenUsage]:
         '''
         Prompt an LLM specified by 'model' using the prompt specified by 'prompt'. If the model is able to provide
         structured output this will result in TripleList.
@@ -69,10 +70,7 @@ class LlmApi(LlmConnector):
                                     response_format=TripleList[Triple],
                                     temperature=0
                                 )
-            # printing the token usage
-            print('Prompt (Input) Tokens: ' + str(response.usage.prompt_tokens)) # type: ignore
-            print('Completion (Output) Tokens: ' + str(response.usage.completion_tokens)) # type: ignore
-            print('Total Tokens: ' + str(response.usage.total_tokens)) # type: ignore
+
 
         elif model.startswith('gemini'):
             # google gemini api
@@ -101,14 +99,19 @@ class LlmApi(LlmConnector):
                                     thinking_config=types.ThinkingConfig(thinking_budget=1024) # 1024 corresponds to openai's 'low' setting
                                 )
                             )
+            # gathering token usage
+            token_usage = TokenUsage(input_tokens=temp_response.usage_metadata.prompt_token_count, # type: ignore
+                                     output_tokens=temp_response.usage_metadata.candidates_token_count, # type: ignore
+                                     all_tokens=temp_response.usage_metadata.total_token_count) # type: ignore
             # printing the token usage
-            print('Prompt (Input) Tokens: ' + str(temp_response.usage_metadata.prompt_token_count)) # type: ignore
-            print('Candidate (Output) Tokens: ' + str(temp_response.usage_metadata.candidates_token_count)) # type: ignore
+            print('Prompt (Input) Tokens: ' + str(token_usage.input_tokens))
+            print('Candidate (Output) Tokens: ' + str(token_usage.output_tokens))
             print('Thinking (Reasoning) Tokens: ' + str(temp_response.usage_metadata.thoughts_token_count)) # type: ignore
-            print('Total Tokens: ' + str(temp_response.usage_metadata.total_token_count)) # type: ignore
+            print('Total Tokens: ' + str(token_usage.all_tokens))
             # returning google results here to prevent execution of openai specific code at the end of this class
             # google's sdk supresses pydantics validation errors, therefore the return value could possibly be empty
-            return temp_response.parsed
+            return (temp_response.parsed, token_usage)
+
 
         elif model.startswith('claude'):
             # anthropic using langchain
@@ -117,13 +120,17 @@ class LlmApi(LlmConnector):
             structured_claude = claude_llm.with_structured_output(schema=TripleList[Triple], include_raw=True)
             response = structured_claude.invoke(prompt.get_prompt_message()) #type: ignore
 
-            # printing the token usage
+            # gathering token usage
             # The response will be a dict which structure is explained here:
             # https://python.langchain.com/api_reference/anthropic/chat_models/langchain_anthropic.chat_models.ChatAnthropic.html#langchain_anthropic.chat_models.ChatAnthropic.with_structured_output
-            print('Input Tokens: ' + str(response['raw'].usage_metadata['input_tokens'])) # type: ignore
-            print('Output Tokens: ' + str(response['raw'].usage_metadata['output_tokens'])) # type: ignore
-            print('Total Tokens: ' + str(response['raw'].usage_metadata['total_tokens'])) # type: ignore
-            return response['parsed'] #type: ignore
+            token_usage = TokenUsage(input_tokens=response['raw'].usage_metadata['input_tokens'], # type: ignore
+                                     output_tokens=response['raw'].usage_metadata['output_tokens'], # type: ignore
+                                     all_tokens=response['raw'].usage_metadata['total_tokens']) # type: ignore
+            # printing the token usage
+            print('Input Tokens: ' + str(token_usage.input_tokens)) # type: ignore
+            print('Output Tokens: ' + str(token_usage.output_tokens)) # type: ignore
+            print('Total Tokens: ' + str(token_usage.all_tokens)) # type: ignore
+            return (response['parsed'], token_usage)
 
         else:
             # saia api
@@ -142,14 +149,20 @@ class LlmApi(LlmConnector):
                             response_format=TripleList[Triple],
                             temperature=0
                         )
-            # printing the token usage
-            print('Prompt (Input) Tokens: ' + str(response.usage.prompt_tokens)) # type: ignore
-            print('Completion (Output) Tokens: ' + str(response.usage.completion_tokens)) # type: ignore
-            print('Total Tokens: ' + str(response.usage.total_tokens)) # type: ignore
+
+        # gathering token usage
+        token_usage = TokenUsage(input_tokens=response.usage.prompt_tokens, # type: ignore
+                                output_tokens=response.usage.completion_tokens, # type: ignore
+                                all_tokens=response.usage.total_tokens) # type: ignore
+
+        # printing the token usage
+        print('Prompt (Input) Tokens: ' + str(token_usage.input_tokens))
+        print('Completion (Output) Tokens: ' + str(token_usage.output_tokens))
+        print('Total Tokens: ' + str(token_usage.all_tokens))
 
         # checking if openai style responses are longer than expected
         if len(response.choices) == 1:
-            return response.choices[0].message.parsed # type: ignore
+            return (response.choices[0].message.parsed, token_usage)
         else:
             print('Returned Chat Completions array does not contain exactly one item!')
             triple_set: set[AbstractTriple] = set()
@@ -157,4 +170,4 @@ class LlmApi(LlmConnector):
                 triple_set.update(response.choices[i].message.parsed.get_model_triples()) # type: ignore
             generator = TripleListSetGenerator()
             out_triple_list: TripleList[Triple] = generator.create_triple_container(triple_set, relationships=[])
-            return out_triple_list # type: ignore
+            return (out_triple_list, token_usage)

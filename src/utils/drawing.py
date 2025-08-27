@@ -283,122 +283,179 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
 
 
 
-def draw_rq2_bar(root_folder: Path, eval_technique: Type[ModelEvaluation],
-                     color_map: dict[str, str] = {},
-                     marker_map: dict[str, str] = {},
-                     plot_relationships: bool = False) -> None:
-    '''Creates a bar-plot to visualize results of second research question.
+# def draw_rq2_bar(root_folder: Path, eval_technique: Type[ModelEvaluation],
+#                      color_map: dict[str, str] = {},
+#                      marker_map: dict[str, str] = {},
+#                      plot_relationships: bool = False) -> None:
+#     '''Creates a bar-plot to visualize results of second research question.
+
+#     Args:
+#         root_folder (Path):                     path to the root folder where elicitation results
+#                                                 and evaluation results are stored
+#         eval_technique (Type[ModelEvaluation]): the evaluation method which results should be plotted
+#         color_map (dict[str, str]):             a dictionary that maps llm-names to color-strings that
+#                                                 can be interpreted by matplotlib. If this is an empty
+#                                                 dict (which is the default) a color mapping will be created
+#                                                 automatically
+#         marker_map (dict[str, str]):            a dictionary that maps prompt-names to marker-strings that
+#                                                 can be interpreted by matplotlib. If this is an empty
+#                                                 dict (which is the default) a marker mapping will be created
+#                                                 automatically
+#         plot_relationships (bool):      whether to plot relationships in addition to the overall value.
+#                                         If True the resulting plot will consist of several scatter plots.
+#     '''
+#     # load relationship names, prompt names and llm names
+#     if plot_relationships:
+#         ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
+#         rela_names = sorted(ground_truth_seria.model_triples.get_model_predicates())
+#     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
+
+#     # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code
+#     # class DrawDict(TypedDict):
+#     #     x: list[dict[str, float | None]]
+#     #     y: list[dict[str, float | None]]
+#     #     llm: list[str]
+#     #     prompt: list[str]
+
+#     # keys are prompt-combinations
+#     data_dict = {}
+
+#     # getting color and marker mappings
+#     if len(color_map) != len(llm_names):
+#         color_map = get_color_map(llm_names)
+#     if len(marker_map) != len(prompt_names):
+#         marker_map = get_marker_map(prompt_names)
+
+#     # retrieving data and storing it in data dict
+#     for llm_name in llm_names:
+#         current_folder = root_folder / 'evaluation' / 'rq2' / llm_name
+#         for response in current_folder.glob(eval_technique.__name__ + '*.json'):
+#             # getting data from stored eval results
+#             eval_result = EvalSerialization.load(str(response))
+#             current_key = eval_result.model_source1.prompt_type + ', ' +eval_result.model_source2.prompt_type
+#             data_dict[current_key] = eval_result.mean
+
+
+
+#     ## creating actual plot
+
+#     # adjusting row and col count
+#     subplot_titles = ['overall']
+#     if plot_relationships:
+#         subplot_titles.extend(rela_names)
+#     rows = 4
+#     cols = 0
+#     while rows > 3:
+#         cols +=1
+#         rows = int(ceil(len(subplot_titles)/cols))
+
+#     # creating figure with subplots
+#     fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=True)
+
+#     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
+#     if type(axs) == np.ndarray:
+#         ax = axs.flatten()
+#     else:
+#         ax = np.array([axs])
+
+#     # outer loop iterates over axes i.e. subplots i.e. relationships
+#     for j, title in enumerate(subplot_titles):
+#         # ADJUSTMENT NEEDED HERE!!!
+#         for i in range(len(data_dict['x'])):
+#             if data_dict['x'][i][title] is None or data_dict['y'][i][title] is None:
+#                 # ax[j].text(0.5,0,'No data for ' + data_dict['llm'][i] + ' using ' + data_dict['prompt'][i])
+#                 continue
+#             else:
+#                 # adding the x and y values for the current relationship (title) and the current combination
+#                 # of llm and prompt type (i)
+#                 ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False) # type: ignore
+        
+#         # general axes styling
+#         # ax[j].set_xlabel(x_axis.__name__)
+#         # ax[j].set_ylabel(y_axis.__name__)
+#         ax[j].set_xlim(0, 1)
+#         ax[j].set_ylim(0, 1)
+#         ax[j].set_xticks([i/10 for i in range(0, 11, 2)])
+#         ax[j].set_xticks([i/10 for i in range(1, 11, 2)], minor=True)
+#         ax[j].set_yticks([i/10 for i in range(0, 11, 2)])
+#         ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
+#         ax[j].grid(visible=True,which='major', linestyle='-')
+#         ax[j].grid(visible=True,which='minor', linestyle=':')
+#         ax[j].spines[['top', 'right']].set_visible(False)
+#         ax[j].set_axisbelow(True)
+#         # if the current axes is for a relationship we print 'Relationship "rela_name"'
+#         ax[j].set_title(get_formatted_title(title))
+
+#     # legend creation
+#     legend_colors: list[Artist] = []
+#     for key, val in color_map.items():
+#         legend_colors.append(mpatches.Patch(color=val, label=key))
+#     legend_markers: list[Artist] = []
+#     for key, val in marker_map.items():
+#         legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
+#     fig.legend(handles=legend_markers, loc='outside upper left', title='Prompt Types', fancybox=False, frameon=False)
+#     fig.legend(handles=legend_colors, loc='upper left', bbox_to_anchor=(0.15, 1), title='LLMs', fancybox=False, frameon=False)
+
+#     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
+#     fig.suptitle('RQ1: Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
+#     fig.supxlabel(x_axis.__name__, fontsize='medium')
+#     fig.supylabel(y_axis.__name__, fontsize='medium')
+
+#     plt.show()
+
+
+def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
+    '''
 
     Args:
-        root_folder (Path):                     path to the root folder where elicitation results
-                                                and evaluation results are stored
-        eval_technique (Type[ModelEvaluation]): the evaluation method which results should be plotted
-        color_map (dict[str, str]):             a dictionary that maps llm-names to color-strings that
-                                                can be interpreted by matplotlib. If this is an empty
-                                                dict (which is the default) a color mapping will be created
-                                                automatically
-        marker_map (dict[str, str]):            a dictionary that maps prompt-names to marker-strings that
-                                                can be interpreted by matplotlib. If this is an empty
-                                                dict (which is the default) a marker mapping will be created
-                                                automatically
-        plot_relationships (bool):      whether to plot relationships in addition to the overall value.
-                                        If True the resulting plot will consist of several scatter plots.
+        relationship (str):                             denotes the relation to build the table for. If not specified
+                                                        'overall' is used as a default resulting in a heatmap with the
+                                                        overall values.
     '''
-    # load relationship names, prompt names and llm names
-    if plot_relationships:
-        ground_truth_seria = TripleListSerialization[Triple].load(str(root_folder / 'ground_truth' / 'ground_truth.json'))
-        rela_names = sorted(ground_truth_seria.model_triples.get_model_predicates())
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
+    prompt_count = len(prompt_names)
 
-    # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following code
-    # class DrawDict(TypedDict):
-    #     x: list[dict[str, float | None]]
-    #     y: list[dict[str, float | None]]
-    #     llm: list[str]
-    #     prompt: list[str]
-
-    # keys are prompt-combinations
-    data_dict = {}
-
-    # getting color and marker mappings
-    if len(color_map) != len(llm_names):
-        color_map = get_color_map(llm_names)
-    if len(marker_map) != len(prompt_names):
-        marker_map = get_marker_map(prompt_names)
-
-    # retrieving data and storing it in data dict
+    # gathering data
+    # each llm name holds an array. Each row and each column holds values for the comparison values of the prompt types
+    # prompt types are sorted alphabetically, therefore we have to take care that we insert data at the correct indeces in the array
+    data_dict: dict[str, np.ndarray] = {llm_name: np.ones(shape=(prompt_count, prompt_count)) for llm_name in llm_names}
     for llm_name in llm_names:
-        current_folder = root_folder / 'evaluation' / 'rq2' / llm_name
-        for response in current_folder.glob(eval_technique.__name__ + '*.json'):
-            # getting data from stored eval results
-            eval_result = EvalSerialization.load(str(response))
-            current_key = eval_result.model_source1.prompt_type + ', ' +eval_result.model_source2.prompt_type
-            data_dict[current_key] = eval_result.mean
+        current_path = root_folder / 'evaluation' / 'rq2' / llm_name
+        for file_path in current_path.iterdir():
 
-
-
-    ## creating actual plot
-
-    # adjusting row and col count
-    subplot_titles = ['overall']
-    if plot_relationships:
-        subplot_titles.extend(rela_names)
-    rows = 4
-    cols = 0
-    while rows > 3:
-        cols +=1
-        rows = int(ceil(len(subplot_titles)/cols))
-
-    # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=True)
-
-    # if there is only one subplot, axs will be an Axes object otherwise an ndarray
-    if type(axs) == np.ndarray:
-        ax = axs.flatten()
-    else:
-        ax = np.array([axs])
-
-    # outer loop iterates over axes i.e. subplots i.e. relationships
-    for j, title in enumerate(subplot_titles):
-        # ADJUSTMENT NEEDED HERE!!!
-        for i in range(len(data_dict['x'])):
-            if data_dict['x'][i][title] is None or data_dict['y'][i][title] is None:
-                # ax[j].text(0.5,0,'No data for ' + data_dict['llm'][i] + ' using ' + data_dict['prompt'][i])
+            if not (file_path.parts[-1].startswith(eval_technique.__name__) and file_path.is_file()):
+                # skipping iteration if it is not the correct eval technique
                 continue
+
+            eval = EvalSerialization.load(str(file_path))
+            if eval.model_source1.source_name != eval.model_source2.source_name:
+                # safety check to ensure data comes from the same LLM
+                raise ValueError('Encountered evalserialization for RQ2 with different LLM-sources: ' + eval.model_source1.source_name + ', ' + eval.model_source2.source_name)
+            # getting positions for value insertion in array
+            # the resulting array is symmetrical therefore we need to use both indexes as row and as column
+            index_prompt1 = prompt_names.index(eval.model_source1.prompt_type)
+            index_prompt2 = prompt_names.index(eval.model_source2.prompt_type)
+            # inserting value into array. We have to distinguish overall case or special relationship case
+            if relationship == 'overall':
+                data_dict[llm_name][index_prompt1, index_prompt2] = eval.mean.overall
+                data_dict[llm_name][index_prompt2, index_prompt1] = eval.mean.overall
             else:
-                # adding the x and y values for the current relationship (title) and the current combination
-                # of llm and prompt type (i)
-                ax[j].scatter(data_dict['x'][i][title], data_dict['y'][i][title], c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False) # type: ignore
-        
-        # general axes styling
-        # ax[j].set_xlabel(x_axis.__name__)
-        # ax[j].set_ylabel(y_axis.__name__)
-        ax[j].set_xlim(0, 1)
-        ax[j].set_ylim(0, 1)
-        ax[j].set_xticks([i/10 for i in range(0, 11, 2)])
-        ax[j].set_xticks([i/10 for i in range(1, 11, 2)], minor=True)
-        ax[j].set_yticks([i/10 for i in range(0, 11, 2)])
-        ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
-        ax[j].grid(visible=True,which='major', linestyle='-')
-        ax[j].grid(visible=True,which='minor', linestyle=':')
-        ax[j].spines[['top', 'right']].set_visible(False)
-        ax[j].set_axisbelow(True)
-        # if the current axes is for a relationship we print 'Relationship "rela_name"'
-        ax[j].set_title(get_formatted_title(title))
+                data_dict[llm_name][index_prompt1, index_prompt2] = eval.mean.relationships[relationship]
+                data_dict[llm_name][index_prompt2, index_prompt1] = eval.mean.relationships[relationship]
 
-    # legend creation
-    legend_colors: list[Artist] = []
-    for key, val in color_map.items():
-        legend_colors.append(mpatches.Patch(color=val, label=key))
-    legend_markers: list[Artist] = []
-    for key, val in marker_map.items():
-        legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
-    fig.legend(handles=legend_markers, loc='outside upper left', title='Prompt Types', fancybox=False, frameon=False)
-    fig.legend(handles=legend_colors, loc='upper left', bbox_to_anchor=(0.15, 1), title='LLMs', fancybox=False, frameon=False)
 
-    # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
-    fig.suptitle('RQ1: Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
-    fig.supxlabel(x_axis.__name__, fontsize='medium')
-    fig.supylabel(y_axis.__name__, fontsize='medium')
+    fig, ax = plt.subplots()
+    ax.imshow(data_dict[llm_names[0]])
 
+    # adding prompt types as labels
+    ax.set_xticks(range(prompt_count), labels=prompt_names,
+              rotation=45, ha="right", rotation_mode="anchor")
+    ax.set_yticks(range(prompt_count), labels=prompt_names)
+
+    # setting numbers as text in cells
+    for i in range(prompt_count):
+        for j in range(prompt_count):
+            ax.text(j, i, round(data_dict[llm_names[0]][i, j], 3), ha="center", va="center", color="w")
+
+    fig.tight_layout()
     plt.show()

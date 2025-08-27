@@ -3,7 +3,7 @@ from pytest_lazy_fixtures import lf
 
 from datetime import datetime
 
-from src.serialization.result_serialization import TripleListSerialization, ModelSource
+from src.serialization.result_serialization import TripleListSerialization, ModelSource, TokenUsage
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
 
@@ -58,23 +58,47 @@ def model_source() -> ModelSource:
     return ModelSource(source_name='test_llm', prompt_type='test_prompt')
 
 @pytest.fixture
-def seria_triple_list(datetime1, model_source, triple_list) -> TripleListSerialization[Triple]:
+def seria_triple_list_legacy(datetime1, model_source, triple_list) -> TripleListSerialization[Triple]:
     return TripleListSerialization[Triple](serial_datetime=datetime1, model_source=model_source, model_triples=triple_list)
 
 @pytest.fixture
-def seria_bool_triple_list(datetime1, model_source, bool_triple_list) -> TripleListSerialization[BoolTriple]:
+def seria_triple_list_tokens(datetime1, model_source, triple_list) -> TripleListSerialization[Triple]:
+    return TripleListSerialization[Triple](serial_datetime=datetime1, model_source=model_source, token_usage=TokenUsage(input_tokens=6, output_tokens=2, all_tokens=8), model_triples=triple_list)
+
+@pytest.fixture
+def seria_bool_triple_list_legacy(datetime1, model_source, bool_triple_list) -> TripleListSerialization[BoolTriple]:
     return TripleListSerialization[BoolTriple](serial_datetime=datetime1, model_source=model_source, model_triples=bool_triple_list)
 
 @pytest.fixture
-def file_content_triple_list() -> str:
-     return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"model_triples":{"triples":[{"subject":"Dresden","predicate":"within","object":"Germany"},{"subject":"Berlin","predicate":"within","object":"Germany"},{"subject":"Dresden","predicate":"disjoint","object":"Berlin"}]}}'
+def seria_bool_triple_list_tokens(datetime1, model_source, bool_triple_list) -> TripleListSerialization[BoolTriple]:
+    return TripleListSerialization[BoolTriple](serial_datetime=datetime1, model_source=model_source, token_usage=TokenUsage(input_tokens=6, output_tokens=2, all_tokens=8), model_triples=bool_triple_list)
 
 @pytest.fixture
-def file_content_bool_triple_list() -> str:
-     return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"model_triples":{"triples":[{"triple":{"subject":"Dresden","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Berlin","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Berlin"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Saxony"},"truthful":false},{"triple":{"subject":"Dresden","predicate":"crosses","object":"Saxony"},"truthful":false}]}}'
+def file_content_triple_list_load_legacy() -> str:
+    return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"model_triples":{"triples":[{"subject":"Dresden","predicate":"within","object":"Germany"},{"subject":"Berlin","predicate":"within","object":"Germany"},{"subject":"Dresden","predicate":"disjoint","object":"Berlin"}]}}'
+
+@pytest.fixture
+def file_content_triple_list_save_legacy() -> str:
+    return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"token_usage":{"input_tokens":null,"output_tokens":null,"all_tokens":null},"model_triples":{"triples":[{"subject":"Dresden","predicate":"within","object":"Germany"},{"subject":"Berlin","predicate":"within","object":"Germany"},{"subject":"Dresden","predicate":"disjoint","object":"Berlin"}]}}'
+
+@pytest.fixture
+def file_content_triple_list_tokens() -> str:
+    return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"token_usage":{"input_tokens":6,"output_tokens":2,"all_tokens":8},"model_triples":{"triples":[{"subject":"Dresden","predicate":"within","object":"Germany"},{"subject":"Berlin","predicate":"within","object":"Germany"},{"subject":"Dresden","predicate":"disjoint","object":"Berlin"}]}}'
+
+@pytest.fixture
+def file_content_bool_triple_list_load_legacy() -> str:
+    return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"model_triples":{"triples":[{"triple":{"subject":"Dresden","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Berlin","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Berlin"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Saxony"},"truthful":false},{"triple":{"subject":"Dresden","predicate":"crosses","object":"Saxony"},"truthful":false}]}}'
+
+@pytest.fixture
+def file_content_bool_triple_list_save_legacy() -> str:
+    return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"token_usage":{"input_tokens":null,"output_tokens":null,"all_tokens":null},"model_triples":{"triples":[{"triple":{"subject":"Dresden","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Berlin","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Berlin"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Saxony"},"truthful":false},{"triple":{"subject":"Dresden","predicate":"crosses","object":"Saxony"},"truthful":false}]}}'
+
+@pytest.fixture
+def file_content_bool_triple_list_tokens() -> str:
+    return '{"serial_datetime":"2025-07-12T12:15:00","model_source":{"source_name":"test_llm","prompt_type":"test_prompt"},"token_usage":{"input_tokens":6,"output_tokens":2,"all_tokens":8},"model_triples":{"triples":[{"triple":{"subject":"Dresden","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Berlin","predicate":"within","object":"Germany"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Berlin"},"truthful":true},{"triple":{"subject":"Dresden","predicate":"disjoint","object":"Saxony"},"truthful":false},{"triple":{"subject":"Dresden","predicate":"crosses","object":"Saxony"},"truthful":false}]}}'
 
 # tests
-@pytest.mark.parametrize('test_value,expected', [(lf('seria_triple_list'), lf('file_content_triple_list')), (lf('seria_bool_triple_list'), lf('file_content_bool_triple_list'))])
+@pytest.mark.parametrize('test_value,expected', [(lf('seria_triple_list_legacy'), lf('file_content_triple_list_save_legacy')), (lf('seria_bool_triple_list_legacy'), lf('file_content_bool_triple_list_save_legacy')), (lf('seria_triple_list_tokens'), lf('file_content_triple_list_tokens')), (lf('seria_bool_triple_list_tokens'), lf('file_content_bool_triple_list_tokens'))])
 def test_save(test_value, expected, tmp_path):
     f = tmp_path / 'test_save.json'
     test_value.save(str(f))
@@ -82,21 +106,23 @@ def test_save(test_value, expected, tmp_path):
             loaded_model = loaded_file.read()
     assert loaded_model == expected
 
-def test_save_wrong_file(seria_triple_list, tmp_path):
+@pytest.mark.parametrize('test_value', [(lf('seria_triple_list_legacy')), (lf('seria_bool_triple_list_legacy')), (lf('seria_triple_list_tokens')), (lf('seria_bool_triple_list_tokens'))])
+def test_save_wrong_file(test_value, tmp_path):
     f = tmp_path / 'test_save.txt'
     with pytest.raises(ValueError):
-        seria_triple_list.save(str(f))
+        test_value.save(str(f))
 
-@pytest.mark.parametrize('test_value,expected', [(lf('file_content_triple_list'), lf('seria_triple_list')), (lf('file_content_bool_triple_list'), lf('seria_bool_triple_list'))])
+@pytest.mark.parametrize('test_value,expected', [(lf('file_content_triple_list_load_legacy'), lf('seria_triple_list_legacy')), (lf('file_content_bool_triple_list_load_legacy'), lf('seria_bool_triple_list_legacy')), (lf('file_content_triple_list_tokens'), lf('seria_triple_list_tokens')), (lf('file_content_bool_triple_list_tokens'), lf('seria_bool_triple_list_tokens'))])
 def test_load(test_value, expected, tmp_path):
     f = tmp_path / 'test_load.json'
     with open(f,mode='w', encoding="utf-8") as loaded_file:
             loaded_file.write(test_value)
     assert expected.__class__.load(str(f)) == expected
 
-def test_load_wrong_file(seria_triple_list, tmp_path):
+@pytest.mark.parametrize('test_value', [(lf('seria_triple_list_legacy')), (lf('seria_bool_triple_list_legacy')), (lf('seria_triple_list_tokens')), (lf('seria_bool_triple_list_tokens'))])
+def test_load_wrong_file(test_value, tmp_path):
     f = tmp_path / 'test_load.txt'
     with open(f,mode='w', encoding="utf-8") as loaded_file:
             loaded_file.write('some unimportant text')
     with pytest.raises(ValueError):
-        seria_triple_list.__class__.load(str(f))
+        test_value.__class__.load(str(f))

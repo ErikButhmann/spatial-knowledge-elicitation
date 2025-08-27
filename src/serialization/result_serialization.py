@@ -74,6 +74,28 @@ class ModelSource(BaseModel):
     prompt_type: str = Field(frozen=True)
 
 
+class TokenUsage(BaseModel):
+    '''Pydantic Model that can be used to store the token usage of an LLM.
+
+    Args:
+        input_tokens (int|None):    the number of input tokens reported by
+                                    the LLM. This number represents the size
+                                    of the prompt after tokenization.
+        output_tokens (int|None):   the number of output tokens reported by
+                                    the LLM. This number represents the size
+                                    of the LLM's answer.
+        all_tokens (int|None):      the overall number of tokens. This number
+                                    is important relating to LLMs' context windows.
+    '''
+
+    # frozen models can be used in sets if all attributes are frozen too
+    model_config = ConfigDict(frozen=True)
+
+    input_tokens: int|None = Field(frozen=True, default=None)
+    output_tokens: int|None = Field(frozen=True, default=None)
+    all_tokens: int|None = Field(frozen=True, default=None)
+
+
 class TripleListSerialization[T: AbstractTriple](AbstractSerialization):
     '''Pydantic Model that can be used to serialize TripleLists, i.e. models
     of entities and relationships. This is a concrete subclass of the AbstractSerialization
@@ -89,6 +111,10 @@ class TripleListSerialization[T: AbstractTriple](AbstractSerialization):
                                             with the current time and date if not provided.
         model_source (ModelSource):         description of the source of the TripleContainer
                                             using an instance of the ModelSource class.
+        token_usage (TokenUsage):           information about the token usage if the model source
+                                            is an LLM. Uses an instance of the TokenUsage
+                                            class. Defaults to None values for token counts.
+                                            This ensures backward compatibility.
         model_triples (TripleList[T]):      the actual TripleList with the triples used as
                                             a model of entities and relationships. Must be a
                                             concrete implementation of the abstract TripleList
@@ -98,6 +124,7 @@ class TripleListSerialization[T: AbstractTriple](AbstractSerialization):
     model_config = ConfigDict(frozen=True)
 
     model_source: ModelSource = Field(frozen=True)
+    token_usage: TokenUsage = Field(frozen=True, default=TokenUsage())
     model_triples: TripleList[T] = Field(frozen=True)
 
 

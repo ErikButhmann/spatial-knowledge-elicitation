@@ -103,13 +103,14 @@ def elicitate_spatial_relationship_knowledge(
 
                 # api call
                 start_time = time.time()
-                llm_response= api.prompt_llm(llm, concrete_prompt)
+                llm_response, token_usage = api.prompt_llm(llm, concrete_prompt)
                 print('Api-call took ' + str(round(time.time() - start_time)) + ' seconds\n')
 
                 # type checkers will complain since the concrete types are not the same as their
                 # Abstract type but since now I did not find a way for better type checking
                 serializer = TripleListSerialization[Triple](model_source=current_model_source,
-                                                     model_triples=llm_response) # type: ignore
+                                                             token_usage=token_usage,
+                                                             model_triples=llm_response) # type: ignore
                 # save response
                 serializer.save(str(current_folder / str('run' + str(i+1) + '.json')))
 

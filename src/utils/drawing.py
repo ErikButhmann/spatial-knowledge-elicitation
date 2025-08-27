@@ -443,19 +443,45 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
                 data_dict[llm_name][index_prompt1, index_prompt2] = eval.mean.relationships[relationship]
                 data_dict[llm_name][index_prompt2, index_prompt1] = eval.mean.relationships[relationship]
 
+    ## actual plotting
+    # adjusting row and col count for subplots
+    rows = 4
+    cols = 0
+    while rows > 3:
+        cols +=1
+        rows = int(ceil(len(llm_names)/cols))
 
-    fig, ax = plt.subplots()
-    ax.imshow(data_dict[llm_names[0]])
+    # creating figure with subplots
+    fig, axs = plt.subplots(rows, cols, layout='constrained')
 
-    # adding prompt types as labels
-    ax.set_xticks(range(prompt_count), labels=prompt_names,
-              rotation=45, ha="right", rotation_mode="anchor")
-    ax.set_yticks(range(prompt_count), labels=prompt_names)
+    # if there is only one subplot, axs will be an Axes object otherwise an ndarray
+    if type(axs) == np.ndarray:
+        ax = axs.flatten()
+    else:
+        ax = np.array([axs])
 
-    # setting numbers as text in cells
-    for i in range(prompt_count):
-        for j in range(prompt_count):
-            ax.text(j, i, round(data_dict[llm_names[0]][i, j], 3), ha="center", va="center", color="w")
+    # creating label names by removing the trailing 'Prompt' from prompt type names
+    # this saves space in the resulting figure
+    prompt_labels = [prompt_name[:-6] for prompt_name in prompt_names]
 
-    fig.tight_layout()
+    # loop iterates over axes i.e. subplots i.e. llms
+    for subplot_number, llm_name in enumerate(llm_names):
+        current_axes = ax[subplot_number]
+        current_axes.imshow(data_dict[llm_name])
+        
+        # adding prompt types as labels
+        current_axes.set_xticks(range(prompt_count), labels=prompt_labels, rotation=45, ha="right", rotation_mode="anchor")
+        current_axes.set_yticks(range(prompt_count), labels=prompt_labels)
+
+        # setting numbers as text in cells
+        for i in range(prompt_count):
+            for j in range(prompt_count):
+                current_axes.text(j, i, round(data_dict[llm_name][i, j], 3), ha="center", va="center", color="w")
+        
+        # adding llm name as subtitle
+        current_axes.set_title(llm_name)
+
+    # title for whole figure
+    fig.suptitle('RQ2: Mean ' + eval_technique.__name__ + ' values between Prompt types for each LLM', fontsize='x-large')
+
     plt.show()

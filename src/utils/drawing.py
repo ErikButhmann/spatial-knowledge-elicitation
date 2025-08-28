@@ -9,6 +9,8 @@ from matplotlib.artist import Artist
 import matplotlib.patches as mpatches
 import matplotlib.lines as mlines
 from matplotlib.ticker import NullLocator
+from matplotlib.colors import Normalize
+from matplotlib.patheffects import withStroke
 
 import numpy as np
 
@@ -313,13 +315,15 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
             # the resulting array is symmetrical therefore we need to use both indexes as row and as column
             index_prompt1 = prompt_names.index(eval.model_source1.prompt_type)
             index_prompt2 = prompt_names.index(eval.model_source2.prompt_type)
+
             # inserting value into array. We have to distinguish overall case or special relationship case
             if relationship == 'overall':
-                data_dict[llm_name][index_prompt1, index_prompt2] = eval.mean.overall
-                data_dict[llm_name][index_prompt2, index_prompt1] = eval.mean.overall
+                val = eval.mean.overall
             else:
-                data_dict[llm_name][index_prompt1, index_prompt2] = eval.mean.relationships[relationship]
-                data_dict[llm_name][index_prompt2, index_prompt1] = eval.mean.relationships[relationship]
+                val = eval.mean.relationships[relationship]
+            data_dict[llm_name][index_prompt1, index_prompt2] = val
+            data_dict[llm_name][index_prompt2, index_prompt1] = val
+
 
     ## actual plotting
     # adjusting row and col count for subplots
@@ -330,7 +334,7 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
         rows = int(ceil(len(llm_names)/cols))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained')
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=False)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -342,10 +346,23 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
     # this saves space in the resulting figure
     prompt_labels = [prompt_name[:-6] for prompt_name in prompt_names]
 
+    # creating shared normalization for all images and colorbar
+    shared_norm = Normalize(vmin=0, vmax=1)
+
+    # helper function to get text color (not needed if we use line around text)
+    # def get_text_color(x:float) -> str:
+    #     if x < 0.6:
+    #         return 'black'
+    #     else:
+    #         return 'w'
+
     # loop iterates over axes i.e. subplots i.e. llms
     for subplot_number, llm_name in enumerate(llm_names):
         current_axes = ax[subplot_number]
-        current_axes.imshow(data_dict[llm_name])
+        # creating masked array to prevent ones being colored
+        # masked_array = np.ma.masked_where(data_dict[llm_name] == 1.0, data_dict[llm_name])
+        # we need to save the returned image in im to be able to construct a colorbar later
+        im = current_axes.imshow(data_dict[llm_name], cmap='Blues', norm=shared_norm)
         
         # adding prompt types as labels
         current_axes.set_xticks(range(prompt_count), labels=prompt_labels, rotation=45, ha="right", rotation_mode="anchor")
@@ -354,12 +371,18 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
         # setting numbers as text in cells
         for i in range(prompt_count):
             for j in range(prompt_count):
-                current_axes.text(j, i, round(data_dict[llm_name][i, j], 3), ha="center", va="center", color="w")
-        
+                current_val = round(data_dict[llm_name][i, j], 3)
+                current_axes.text(j, i, current_val, ha="center", va="center", color='w', path_effects=[withStroke(linewidth=1.5, foreground="black")])
+
         # adding llm name as subtitle
         current_axes.set_title(llm_name)
 
     # title for whole figure
-    fig.suptitle('RQ2: Mean ' + eval_technique.__name__ + ' values between Prompt types for each LLM', fontsize='x-large')
+    fig.suptitle('RQ3: Mean ' + eval_technique.__name__ + ' values between Prompt types for each LLM', fontsize='x-large')
+
+    # colorbar for whole image
+    cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])
+    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique.__name__ + ' values)', rotation=-90, va='bottom')
+    fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     plt.show()

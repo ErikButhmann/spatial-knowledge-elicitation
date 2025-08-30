@@ -297,12 +297,15 @@ def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvalu
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
+    # settings depending on research question
     if rq == 'rq2':
         subplot_names = llm_names
         index_count = len(prompt_names)
+        share_y = False
     elif rq == 'rq3':
         subplot_names = prompt_names
         index_count = len(llm_names)
+        share_y = True
     else:
         raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
 
@@ -352,7 +355,7 @@ def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvalu
         cols = int(ceil(len(subplot_names)/rows))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=False)
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=share_y)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -366,7 +369,8 @@ def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvalu
         labels = [prompt_name[:-6] for prompt_name in prompt_names]
     elif rq=='rq3':
         # cutting llm-names to save space
-        labels = [llm_name[:6] for llm_name in llm_names]
+        labels = llm_names
+        # labels = [llm_name[:6] for llm_name in llm_names]
 
     # creating shared normalization for all images and colorbar
     shared_norm = Normalize(vmin=0, vmax=1)
@@ -386,15 +390,25 @@ def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvalu
         # we need to save the returned image in im to be able to construct a colorbar later
         im = current_axes.imshow(data_dict[name], cmap='Blues', norm=shared_norm)
 
-        # adding prompt types as labels
-        current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor")
-        current_axes.set_yticks(range(index_count), labels=labels)
+        # setting ticks and adding prompt types as labels
+        # if the subplot is not at the edges of the super-plot we do not draw ticks since there will
+        # not be any labels because of the sharex and sharey
+        if subplot_number//rows >= rows-1:
+            current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor")
+        else:
+            # deactivating ticks if subplot is not in the bottom row
+            current_axes.tick_params(axis='x', which='both', bottom=False)
+        if (not share_y) or subplot_number%cols == 0:
+            current_axes.set_yticks(range(index_count), labels=labels)
+        else:
+            # deactivating ticks if subplot is not in the left column
+            current_axes.tick_params(axis='y', which='both', left=False)
 
         # setting numbers as text in cells
         for i in range(index_count):
             for j in range(index_count):
-                current_val = round(data_dict[name][i, j], 3)
-                current_axes.text(j, i, current_val, ha="center", va="center", color='w', path_effects=[withStroke(linewidth=1.5, foreground="black")])
+                current_val = round(data_dict[name][i, j], 2)
+                current_axes.text(j, i, current_val, ha="center", va="center", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
 
         # adding llm name as subtitle
         current_axes.set_title(name)
@@ -404,7 +418,7 @@ def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvalu
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])
-    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique.__name__ + ' values)', rotation=-90, va='bottom')
+    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique.__name__ + ')', rotation=-90, va='bottom')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     plt.show()

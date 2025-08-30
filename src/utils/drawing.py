@@ -285,15 +285,15 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
 
 
 def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
-    '''
+    '''Creates a heatmap plot to visualize results of second and third research questions.
 
     Args:
-        rq (str):                                       description of the research question to create the plot for.
-                                                        Must be 'rq2' or 'rq3'. Depending on the choice other datasets
-                                                        will be accessed in plot creation.
-        relationship (str):                             denotes the relation to build the table for. If not specified
-                                                        'overall' is used as a default resulting in a heatmap with the
-                                                        overall values.
+        root_folder (Path):                     path to the root folder where elicitation results and evaluation results are stored
+        rq (str):                               name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
+                                                Depending on the choice other datasets will be plotted.
+        eval_technique (Type[ModelEvaluation]): the evaluation method which results should be plotted
+        relationship (str):                     denotes the relation to build the table for. If not specified 'overall' is used as
+                                                a default resulting in a heatmap with the overall values.
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
@@ -374,13 +374,6 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelE
 
     # creating shared normalization for all images and colorbar
     shared_norm = Normalize(vmin=0, vmax=1)
-
-    # helper function to get text color (not needed if we use line around text)
-    # def get_text_color(x:float) -> str:
-    #     if x < 0.6:
-    #         return 'black'
-    #     else:
-    #         return 'w'
 
     # loop iterates over axes i.e. subplots i.e. llms
     for subplot_number, name in enumerate(subplot_names):

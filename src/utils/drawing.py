@@ -284,7 +284,7 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     plt.show()
 
 
-def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
+def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
     '''
 
     Args:
@@ -414,7 +414,7 @@ def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvalu
         current_axes.set_title(name)
 
     # title for whole figure
-    fig.suptitle('RQ3: Mean ' + eval_technique.__name__ + ' values between Prompt types for each LLM', fontsize='x-large')
+    fig.suptitle(rq.upper() + ': Mean ' + relationship + ' ' + eval_technique.__name__ + ' values', fontsize='x-large')
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])

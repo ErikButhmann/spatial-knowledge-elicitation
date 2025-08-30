@@ -284,23 +284,34 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     plt.show()
 
 
-def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
+def draw_rq2_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
     '''
 
     Args:
+        rq (str):                                       description of the research question to create the plot for.
+                                                        Must be 'rq2' or 'rq3'. Depending on the choice other datasets
+                                                        will be accessed in plot creation.
         relationship (str):                             denotes the relation to build the table for. If not specified
                                                         'overall' is used as a default resulting in a heatmap with the
                                                         overall values.
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
-    prompt_count = len(prompt_names)
+
+    if rq == 'rq2':
+        subplot_names = llm_names
+        index_count = len(prompt_names)
+    elif rq == 'rq3':
+        subplot_names = prompt_names
+        index_count = len(llm_names)
+    else:
+        raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
 
     # gathering data
     # each llm name holds an array. Each row and each column holds values for the comparison values of the prompt types
     # prompt types are sorted alphabetically, therefore we have to take care that we insert data at the correct indeces in the array
-    data_dict: dict[str, np.ndarray] = {llm_name: np.ones(shape=(prompt_count, prompt_count)) for llm_name in llm_names}
-    for llm_name in llm_names:
-        current_path = root_folder / 'evaluation' / 'rq2' / llm_name
+    data_dict: dict[str, np.ndarray] = {name: np.ones(shape=(index_count, index_count)) for name in subplot_names}
+    for name in subplot_names:
+        current_path = root_folder / 'evaluation' / rq / name
         for file_path in current_path.iterdir():
 
             if not (file_path.parts[-1].startswith(eval_technique.__name__) and file_path.is_file()):
@@ -308,30 +319,37 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
                 continue
 
             eval = EvalSerialization.load(str(file_path))
-            if eval.model_source1.source_name != eval.model_source2.source_name:
+            if rq == 'rq2' and eval.model_source1.source_name != eval.model_source2.source_name:
                 # safety check to ensure data comes from the same LLM
                 raise ValueError('Encountered evalserialization for RQ2 with different LLM-sources: ' + eval.model_source1.source_name + ', ' + eval.model_source2.source_name)
             # getting positions for value insertion in array
             # the resulting array is symmetrical therefore we need to use both indexes as row and as column
-            index_prompt1 = prompt_names.index(eval.model_source1.prompt_type)
-            index_prompt2 = prompt_names.index(eval.model_source2.prompt_type)
+            if rq == 'rq2':
+                index1 = prompt_names.index(eval.model_source1.prompt_type)
+                index2 = prompt_names.index(eval.model_source2.prompt_type)
+            elif rq == 'rq3':
+                index1 = llm_names.index(eval.model_source1.source_name)
+                index2 = llm_names.index(eval.model_source2.source_name)
+            else:
+                raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
+
 
             # inserting value into array. We have to distinguish overall case or special relationship case
             if relationship == 'overall':
                 val = eval.mean.overall
             else:
                 val = eval.mean.relationships[relationship]
-            data_dict[llm_name][index_prompt1, index_prompt2] = val
-            data_dict[llm_name][index_prompt2, index_prompt1] = val
+            data_dict[name][index1, index2] = val
+            data_dict[name][index2, index1] = val
 
 
     ## actual plotting
     # adjusting row and col count for subplots
-    rows = 4
-    cols = 0
-    while rows > 3:
-        cols +=1
-        rows = int(ceil(len(llm_names)/cols))
+    rows = 0
+    cols = 4
+    while cols > 3:
+        rows +=1
+        cols = int(ceil(len(subplot_names)/rows))
 
     # creating figure with subplots
     fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=False)
@@ -342,9 +360,13 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
     else:
         ax = np.array([axs])
 
-    # creating label names by removing the trailing 'Prompt' from prompt type names
-    # this saves space in the resulting figure
-    prompt_labels = [prompt_name[:-6] for prompt_name in prompt_names]
+    # creating label names
+    if rq=='rq2':
+        # removing the trailing 'Prompt' from prompt type names. this saves space in the resulting figure
+        labels = [prompt_name[:-6] for prompt_name in prompt_names]
+    elif rq=='rq3':
+        # cutting llm-names to save space
+        labels = [llm_name[:6] for llm_name in llm_names]
 
     # creating shared normalization for all images and colorbar
     shared_norm = Normalize(vmin=0, vmax=1)
@@ -357,25 +379,25 @@ def draw_rq2_heatmap(root_folder: Path, eval_technique: Type[ModelEvaluation], r
     #         return 'w'
 
     # loop iterates over axes i.e. subplots i.e. llms
-    for subplot_number, llm_name in enumerate(llm_names):
+    for subplot_number, name in enumerate(subplot_names):
         current_axes = ax[subplot_number]
         # creating masked array to prevent ones being colored
-        # masked_array = np.ma.masked_where(data_dict[llm_name] == 1.0, data_dict[llm_name])
+        # masked_array = np.ma.masked_where(data_dict[name] == 1.0, data_dict[name])
         # we need to save the returned image in im to be able to construct a colorbar later
-        im = current_axes.imshow(data_dict[llm_name], cmap='Blues', norm=shared_norm)
-        
+        im = current_axes.imshow(data_dict[name], cmap='Blues', norm=shared_norm)
+
         # adding prompt types as labels
-        current_axes.set_xticks(range(prompt_count), labels=prompt_labels, rotation=45, ha="right", rotation_mode="anchor")
-        current_axes.set_yticks(range(prompt_count), labels=prompt_labels)
+        current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor")
+        current_axes.set_yticks(range(index_count), labels=labels)
 
         # setting numbers as text in cells
-        for i in range(prompt_count):
-            for j in range(prompt_count):
-                current_val = round(data_dict[llm_name][i, j], 3)
+        for i in range(index_count):
+            for j in range(index_count):
+                current_val = round(data_dict[name][i, j], 3)
                 current_axes.text(j, i, current_val, ha="center", va="center", color='w', path_effects=[withStroke(linewidth=1.5, foreground="black")])
 
         # adding llm name as subtitle
-        current_axes.set_title(llm_name)
+        current_axes.set_title(name)
 
     # title for whole figure
     fig.suptitle('RQ3: Mean ' + eval_technique.__name__ + ' values between Prompt types for each LLM', fontsize='x-large')

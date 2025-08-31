@@ -284,16 +284,17 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     plt.show()
 
 
-def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelEvaluation], relationship: str = 'overall') -> None:
+def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[ModelEvaluation], eval_technique_lower: Type[ModelEvaluation], relationship: str = 'overall') -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
 
     Args:
-        root_folder (Path):                     path to the root folder where elicitation results and evaluation results are stored
-        rq (str):                               name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
-                                                Depending on the choice other datasets will be plotted.
-        eval_technique (Type[ModelEvaluation]): the evaluation method which results should be plotted
-        relationship (str):                     denotes the relation to build the table for. If not specified 'overall' is used as
-                                                a default resulting in a heatmap with the overall values.
+        root_folder (Path):                             path to the root folder where elicitation results and evaluation results are stored
+        rq (str):                                       name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
+                                                        Depending on the choice other datasets will be plotted.
+        eval_technique_upper (Type[ModelEvaluation]):   the evaluation method which results should be plotted in the upper triangle of the matrix
+        eval_technique_lower (Type[ModelEvaluation]):   the evaluation method which results should be plotted in the lower triangle of the matrix
+        relationship (str):                             denotes the relation to build the table for. If not specified 'overall' is used as
+                                                        a default resulting in a heatmap with the overall values.
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
@@ -317,7 +318,7 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelE
         current_path = root_folder / 'evaluation' / rq / name
         for file_path in current_path.iterdir():
 
-            if not (file_path.parts[-1].startswith(eval_technique.__name__) and file_path.is_file()):
+            if not (file_path.is_file() and (file_path.parts[-1].startswith(eval_technique_upper.__name__) or file_path.parts[-1].startswith(eval_technique_lower.__name__))):
                 # skipping iteration if it is not the correct eval technique
                 continue
 
@@ -325,8 +326,8 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelE
             if rq == 'rq2' and eval.model_source1.source_name != eval.model_source2.source_name:
                 # safety check to ensure data comes from the same LLM
                 raise ValueError('Encountered evalserialization for RQ2 with different LLM-sources: ' + eval.model_source1.source_name + ', ' + eval.model_source2.source_name)
+
             # getting positions for value insertion in array
-            # the resulting array is symmetrical therefore we need to use both indexes as row and as column
             if rq == 'rq2':
                 index1 = prompt_names.index(eval.model_source1.prompt_type)
                 index2 = prompt_names.index(eval.model_source2.prompt_type)
@@ -342,8 +343,20 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelE
                 val = eval.mean.overall
             else:
                 val = eval.mean.relationships[relationship]
-            data_dict[name][index1, index2] = val
-            data_dict[name][index2, index1] = val
+
+            # we have to check which eval technique the values come from to place the value in
+            # the correct part of the matrix (upper or lower triangle)
+            # before this, we have to make sure that index1 is the higher value compared with index2
+            # since the placement relys on this (for the upper triangle the col-index is always greater 
+            # than the row-index for the lower triangle the row-index is always greater than the col-index)
+            # Note that for the .imshow-method the first index of the given array 
+            # corresponds to the rows (y) and the second to the cols (x) (see: https://matplotlib.org/stable/users/explain/artists/imshow_extent.html#default-extent)
+            if index1 < index2:
+                index1, index2 = index2, index1
+            if eval.eval_name == eval_technique_upper.__name__:
+                data_dict[name][index2, index1] = val
+            if eval.eval_name == eval_technique_lower.__name__:
+                data_dict[name][index1, index2] = val
 
 
     ## actual plotting
@@ -407,11 +420,11 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str ,eval_technique: Type[ModelE
         current_axes.set_title(name)
 
     # title for whole figure
-    fig.suptitle(rq.upper() + ': Mean ' + relationship + ' ' + eval_technique.__name__ + ' values', fontsize='x-large')
+    fig.suptitle(rq.upper() + ': Mean ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])
-    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique.__name__ + ')', rotation=-90, va='bottom')
+    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     plt.show()

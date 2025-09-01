@@ -14,7 +14,7 @@ from src.utils.folder_system import create_folder_system
 def prompt_llm_names() -> tuple[list[str], list[str]]:
     # prompts have strange names because create_rq1_table omits trailing characters to avoid
     # long prompt names (original prompts have names like BoolPrompt or ClozePrompt)
-    return (['prompt1Prompt', 'prompt2Prompt'], ['llm1', 'llm2'])
+    return (['prompt1Prompt', 'prompt2Prompt'], ['gpt-5-mini-nt', 'qwen3-235b-a22b'])
 
 @pytest.fixture
 def dummy_model_source() -> ModelSource:
@@ -82,10 +82,10 @@ def expected_table_accuracy_mean_overall() -> list[str]:
         '\\begin{tabular}{lll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.776 \\\\\n',
-        ' & llm2 & \\textbf{0.968} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.235 \\\\\n',
-        ' & llm2 & 0.769 \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.968} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.235 \\\\\n',
+        ' & Qwen3 235b a22b & 0.769 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -96,10 +96,10 @@ def expected_table_accuracy_precision_mean_overall() -> list[str]:
         '\\begin{tabular}{llll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.776 & None \\\\\n',
-        ' & llm2 & \\textbf{0.968} & 0.578 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.235 & 0.987 \\\\\n',
-        ' & llm2 & 0.769 & \\textbf{0.988} \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & None \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.968} & 0.578 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.235 & 0.987 \\\\\n',
+        ' & Qwen3 235b a22b & 0.769 & \\textbf{0.988} \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -110,10 +110,10 @@ def expected_table_accuracy_precision_stdev_overall() -> list[str]:
         '\\begin{tabular}{llll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & \\textbf{0.012} & None \\\\\n',
-        ' & llm2 & 0.285 & \\textbf{0.148} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.346 & 0.458 \\\\\n',
-        ' & llm2 & 0.124 & 0.224 \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.012} & None \\\\\n',
+        ' & Qwen3 235b a22b & 0.285 & \\textbf{0.148} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.346 & 0.458 \\\\\n',
+        ' & Qwen3 235b a22b & 0.124 & 0.224 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -124,10 +124,10 @@ def expected_table_accuracy_mean_within() -> list[str]:
         '\\begin{tabular}{lll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & \\textbf{0.889} \\\\\n',
-        ' & llm2 & 0.648 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.785 \\\\\n',
-        ' & llm2 & 0.433 \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.889} \\\\\n',
+        ' & Qwen3 235b a22b & 0.648 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.785 \\\\\n',
+        ' & Qwen3 235b a22b & 0.433 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -138,10 +138,10 @@ def expected_table_accuracy_precision_mean_disjoint() -> list[str]:
         '\\begin{tabular}{llll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.533 & 0.312 \\\\\n',
-        ' & llm2 & 0.521 & \\textbf{0.988} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & 0.25 & 0.968 \\\\\n',
-        ' & llm2 & \\textbf{0.87} & 0.877 \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.533 & 0.312 \\\\\n',
+        ' & Qwen3 235b a22b & 0.521 & \\textbf{0.988} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.25 & 0.968 \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.87} & 0.877 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -152,10 +152,10 @@ def expected_table_fpr_mean_overall() -> list[str]:
         '\\begin{tabular}{lll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & \\gls{fpr} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.487 \\\\\n',
-        ' & llm2 & 0.784 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & \\textbf{0.058} \\\\\n',
-        ' & llm2 & 0.785 \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.487 \\\\\n',
+        ' & Qwen3 235b a22b & 0.784 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.058} \\\\\n',
+        ' & Qwen3 235b a22b & 0.785 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -166,10 +166,10 @@ def expected_table_fpr_accuracy_mean_overall() -> list[str]:
         '\\begin{tabular}{llll} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & \\gls{fpr} & Accuracy \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & llm1 & 0.487 & 0.776 \\\\\n',
-        ' & llm2 & 0.784 & \\textbf{0.968} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & llm1 & \\textbf{0.058} & 0.235 \\\\\n',
-        ' & llm2 & 0.785 & 0.769 \\\\\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.487 & 0.776 \\\\\n',
+        ' & Qwen3 235b a22b & 0.784 & \\textbf{0.968} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.058} & 0.235 \\\\\n',
+        ' & Qwen3 235b a22b & 0.785 & 0.769 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]

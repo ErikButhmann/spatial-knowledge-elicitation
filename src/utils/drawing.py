@@ -15,10 +15,10 @@ from matplotlib.patheffects import withStroke
 import numpy as np
 
 from src.evaluation.interfaces import ModelEvaluation
-from src.serialization.result_serialization import EvalSerialization, TripleListSerialization
+from src.serialization.result_serialization import EvalSerialization
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
-from src.triple_structure.triple import Triple
 from src.utils.folder_system import get_llm_and_prompt_names
+from src.utils.llm_lookup import LLM_LOOKUP
 
 
 def draw_spatial_relationship_model(model: TripleContainer[AbstractTriple], relationships: str|list[str] = []) -> None:
@@ -269,7 +269,7 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     # legend creation
     legend_colors: list[Artist] = []
     for key, val in color_map.items():
-        legend_colors.append(mpatches.Patch(color=val, label=key, alpha=0.75))
+        legend_colors.append(mpatches.Patch(color=val, label=LLM_LOOKUP[key]['label_name'], alpha=0.75))
     legend_markers: list[Artist] = []
     for key, val in marker_map.items():
         legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
@@ -381,9 +381,7 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
         # removing the trailing 'Prompt' from prompt type names. this saves space in the resulting figure
         labels = [prompt_name[:-6] for prompt_name in prompt_names]
     elif rq=='rq3':
-        # cutting llm-names to save space
-        labels = llm_names
-        # labels = [llm_name[:6] for llm_name in llm_names]
+        labels = [LLM_LOOKUP[llm_name]['label_name'] for llm_name in llm_names]
 
     # creating shared normalization for all images and colorbar
     shared_norm = Normalize(vmin=0, vmax=1)
@@ -396,7 +394,7 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
         # we need to save the returned image in im to be able to construct a colorbar later
         im = current_axes.imshow(data_dict[name], cmap='Blues', norm=shared_norm)
 
-        # setting ticks and adding prompt types as labels
+        # setting ticks and adding labels
         # if the subplot is not at the edges of the super-plot we do not draw ticks since there will
         # not be any labels because of the sharex and sharey
         if subplot_number//rows >= rows-1:
@@ -416,8 +414,12 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
                 current_val = round(data_dict[name][i, j], 2)
                 current_axes.text(j, i, current_val, ha="center", va="center", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
 
-        # adding llm name as subtitle
-        current_axes.set_title(name)
+        # adding llm or prompt name as subtitle
+        if rq=='rq2':
+            # for rq2 we use the label names of the LLMs
+            current_axes.set_title(LLM_LOOKUP[name]['label_name'])
+        else:
+            current_axes.set_title(name)
 
     # title for whole figure
     fig.suptitle(rq.upper() + ': Mean ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')

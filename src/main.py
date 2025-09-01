@@ -15,6 +15,7 @@ from src.serialization.result_serialization import ModelSource, TripleListSerial
 from src.triple_structure.triple_list import TripleList
 from src.utils.folder_system import create_folder_system, load_serialization_list, get_llm_and_prompt_names
 from src.utils.eval_utils import mean_and_stdev, cross_compare
+from src.utils.llm_lookup import LLM_LOOKUP
 
 
 def elicitate_spatial_relationship_knowledge(
@@ -23,7 +24,7 @@ def elicitate_spatial_relationship_knowledge(
         name_col: str = 'GEN_EN',
         geom_col: str = 'geometry',
         relationships: list[Callable] = [],
-        llms: list[str] = [],
+        llms: list[str] = sorted(LLM_LOOKUP.keys()),
         prompts: list[Type[Prompt]] = [],
         runs: int = 1,
         save_folder: str = ''
@@ -49,8 +50,8 @@ def elicitate_spatial_relationship_knowledge(
                                             geopandas-function which can be applied to GeoSeries-objects to get spatial
                                             relationships like disjoint or within. Only needed if no ground truth TripleList
                                             is provided.
-        llms (list[str]):                   a list of llms to request. These models must be present in the openai-api or
-                                            the SAIA api. If not an error will occur.
+        llms (list[str]):                   a list of llms to request. The provided strings must match the keys in utils/llm_lookup.
+                                            Default is to use all the llms provided in utils/llm_lookup.
         prompts (list[Type[Prompt]]):       a list of types which represent a kind of prompt. These prompt-classes should
                                             implement the Prompt-Interface. Each of these prompts will be used to create a
                                             prompt for the llms.
@@ -103,7 +104,7 @@ def elicitate_spatial_relationship_knowledge(
 
                 # api call
                 start_time = time.time()
-                llm_response, token_usage = api.prompt_llm(llm, concrete_prompt)
+                llm_response, token_usage = api.prompt_llm(LLM_LOOKUP[llm]['api_name'], concrete_prompt)
                 print('Api-call took ' + str(round(time.time() - start_time)) + ' seconds\n')
 
                 # type checkers will complain since the concrete types are not the same as their

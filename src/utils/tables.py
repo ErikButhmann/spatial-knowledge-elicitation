@@ -4,6 +4,7 @@ from typing import Type
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import EvalSerialization
 from src.utils.folder_system import get_llm_and_prompt_names
+from src.utils.llm_lookup import LLM_LOOKUP
 
 
 def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: list[Type[ModelEvaluation]], statistical_measure: str = 'mean', relationship: str = 'overall') -> None:
@@ -95,7 +96,7 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
             row_entry += '\n'
 
         # adding current llm_name
-        row_entry += ' & ' + llm_name + ' '
+        row_entry += ' & ' + LLM_LOOKUP[llm_name]['label_name'] + ' '
 
         # adding evaluation result name, adding bold if it is the best value
         for eval in eval_technique_names:

@@ -95,7 +95,8 @@ def get_llm_and_prompt_names(root_folder: Path) -> tuple[list[str], list[str]]:
         root_folder (Path): a directory containing subfolders named after prompts which contain subfolders named after llms
 
     Returns:
-        (tuple[list[str], list[str]]):  a list of all used prompt-names and a list of all used llm-names in this order
+        (tuple[list[str], list[str]]):  tuple with a list of all used prompt-names and a list of all used llm-names. The lists
+                                        are sorted alphabetically
     '''
     prompt_names = [prompt_folder.parts[-1] for prompt_folder in root_folder.iterdir() if prompt_folder.is_dir()]
     prompt_names.sort()

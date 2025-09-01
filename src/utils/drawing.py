@@ -9,6 +9,8 @@ from matplotlib.artist import Artist
 import matplotlib.patches as mpatches
 import matplotlib.lines as mlines
 from matplotlib.ticker import NullLocator
+from matplotlib.colors import Normalize
+from matplotlib.patheffects import withStroke
 
 import numpy as np
 
@@ -278,5 +280,151 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     fig.suptitle('RQ1: Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
     fig.supxlabel(x_axis.__name__, fontsize='medium')
     fig.supylabel(y_axis.__name__, fontsize='medium')
+
+    plt.show()
+
+
+def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[ModelEvaluation], eval_technique_lower: Type[ModelEvaluation], relationship: str = 'overall') -> None:
+    '''Creates a heatmap plot to visualize results of second and third research questions.
+
+    Args:
+        root_folder (Path):                             path to the root folder where elicitation results and evaluation results are stored
+        rq (str):                                       name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
+                                                        Depending on the choice other datasets will be plotted.
+        eval_technique_upper (Type[ModelEvaluation]):   the evaluation method which results should be plotted in the upper triangle of the matrix
+        eval_technique_lower (Type[ModelEvaluation]):   the evaluation method which results should be plotted in the lower triangle of the matrix
+        relationship (str):                             denotes the relation to build the table for. If not specified 'overall' is used as
+                                                        a default resulting in a heatmap with the overall values.
+    '''
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
+
+    # settings depending on research question
+    if rq == 'rq2':
+        subplot_names = llm_names
+        index_count = len(prompt_names)
+        share_y = False
+    elif rq == 'rq3':
+        subplot_names = prompt_names
+        index_count = len(llm_names)
+        share_y = True
+    else:
+        raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
+
+    # gathering data
+    # each llm name holds an array. Each row and each column holds values for the comparison values of the prompt types
+    # prompt types are sorted alphabetically, therefore we have to take care that we insert data at the correct indeces in the array
+    data_dict: dict[str, np.ndarray] = {name: np.ones(shape=(index_count, index_count)) for name in subplot_names}
+    for name in subplot_names:
+        current_path = root_folder / 'evaluation' / rq / name
+        for file_path in current_path.iterdir():
+
+            if not (file_path.is_file() and (file_path.parts[-1].startswith(eval_technique_upper.__name__) or file_path.parts[-1].startswith(eval_technique_lower.__name__))):
+                # skipping iteration if it is not the correct eval technique
+                continue
+
+            eval = EvalSerialization.load(str(file_path))
+            if rq == 'rq2' and eval.model_source1.source_name != eval.model_source2.source_name:
+                # safety check to ensure data comes from the same LLM
+                raise ValueError('Encountered evalserialization for RQ2 with different LLM-sources: ' + eval.model_source1.source_name + ', ' + eval.model_source2.source_name)
+
+            # getting positions for value insertion in array
+            if rq == 'rq2':
+                index1 = prompt_names.index(eval.model_source1.prompt_type)
+                index2 = prompt_names.index(eval.model_source2.prompt_type)
+            elif rq == 'rq3':
+                index1 = llm_names.index(eval.model_source1.source_name)
+                index2 = llm_names.index(eval.model_source2.source_name)
+            else:
+                raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
+
+
+            # inserting value into array. We have to distinguish overall case or special relationship case
+            if relationship == 'overall':
+                val = eval.mean.overall
+            else:
+                val = eval.mean.relationships[relationship]
+
+            # we have to check which eval technique the values come from to place the value in
+            # the correct part of the matrix (upper or lower triangle)
+            # before this, we have to make sure that index1 is the higher value compared with index2
+            # since the placement relys on this (for the upper triangle the col-index is always greater 
+            # than the row-index for the lower triangle the row-index is always greater than the col-index)
+            # Note that for the .imshow-method the first index of the given array 
+            # corresponds to the rows (y) and the second to the cols (x) (see: https://matplotlib.org/stable/users/explain/artists/imshow_extent.html#default-extent)
+            if index1 < index2:
+                index1, index2 = index2, index1
+            if eval.eval_name == eval_technique_upper.__name__:
+                data_dict[name][index2, index1] = val
+            if eval.eval_name == eval_technique_lower.__name__:
+                data_dict[name][index1, index2] = val
+
+
+    ## actual plotting
+    # adjusting row and col count for subplots
+    rows = 0
+    cols = 4
+    while cols > 3:
+        rows +=1
+        cols = int(ceil(len(subplot_names)/rows))
+
+    # creating figure with subplots
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=share_y)
+
+    # if there is only one subplot, axs will be an Axes object otherwise an ndarray
+    if type(axs) == np.ndarray:
+        ax = axs.flatten()
+    else:
+        ax = np.array([axs])
+
+    # creating label names
+    if rq=='rq2':
+        # removing the trailing 'Prompt' from prompt type names. this saves space in the resulting figure
+        labels = [prompt_name[:-6] for prompt_name in prompt_names]
+    elif rq=='rq3':
+        # cutting llm-names to save space
+        labels = llm_names
+        # labels = [llm_name[:6] for llm_name in llm_names]
+
+    # creating shared normalization for all images and colorbar
+    shared_norm = Normalize(vmin=0, vmax=1)
+
+    # loop iterates over axes i.e. subplots i.e. llms
+    for subplot_number, name in enumerate(subplot_names):
+        current_axes = ax[subplot_number]
+        # creating masked array to prevent ones being colored
+        # masked_array = np.ma.masked_where(data_dict[name] == 1.0, data_dict[name])
+        # we need to save the returned image in im to be able to construct a colorbar later
+        im = current_axes.imshow(data_dict[name], cmap='Blues', norm=shared_norm)
+
+        # setting ticks and adding prompt types as labels
+        # if the subplot is not at the edges of the super-plot we do not draw ticks since there will
+        # not be any labels because of the sharex and sharey
+        if subplot_number//rows >= rows-1:
+            current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor")
+        else:
+            # deactivating ticks if subplot is not in the bottom row
+            current_axes.tick_params(axis='x', which='both', bottom=False)
+        if (not share_y) or subplot_number%cols == 0:
+            current_axes.set_yticks(range(index_count), labels=labels)
+        else:
+            # deactivating ticks if subplot is not in the left column
+            current_axes.tick_params(axis='y', which='both', left=False)
+
+        # setting numbers as text in cells
+        for i in range(index_count):
+            for j in range(index_count):
+                current_val = round(data_dict[name][i, j], 2)
+                current_axes.text(j, i, current_val, ha="center", va="center", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
+
+        # adding llm name as subtitle
+        current_axes.set_title(name)
+
+    # title for whole figure
+    fig.suptitle(rq.upper() + ': Mean ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
+
+    # colorbar for whole image
+    cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])
+    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom')
+    fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     plt.show()

@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport
 
 class ModelEvaluation(ABC):
     '''Interface for model evaluation. Evaluation should be done for each relationship separately. In addition,
@@ -25,6 +25,27 @@ class ModelEvaluation(ABC):
                         for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
                         (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
                         Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
-                        only the relationships / predicates from tc1 (the true model).
+                        only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
+                        associated results.
+        '''
+        ...
+
+
+class ModelConsistency(ABC):
+
+    @abstractmethod
+    def calc_consistency[T1: AbstractTriple](self, model: TripleContainer[T1]) -> EvalReport:
+        '''Calculates the consistency of a model of geospatial relationship knowledge.
+
+        Args:
+            model (TripleContainer[AbstractTriple]):    the model of geospatial relationship knowledge to calculate consistency for
+
+        Returns:
+            EvalReport: Pydantic Model with the resulting values of the consistency calculation. The model has three attributes: 'overall' provides a value 
+                        for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
+                        (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
+                        Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
+                        only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
+                        associated results.
         '''
         ...

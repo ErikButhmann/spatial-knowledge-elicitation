@@ -1,10 +1,11 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 import time
 from typing import Type
 import pathlib as pl
 
 import geopandas as geopd
 
+from src.evaluation.constraint_consistency import ConstraintConsistency
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListDfGenerator
@@ -240,3 +241,47 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
                                 prompt_type2 = prompt_name,
                                 save_dir = p / 'evaluation' / 'rq3' / prompt_name,
                                 save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + comp_name + '.json')
+
+
+def evaluate_spatial_relationship_knowledge_consistency(result_folder: str,
+                                                        eval_techniques: list[Type[ConstraintConsistency]],
+                                                        symmetric_relations: Iterable[str] = ['disjoint', 'touches'],
+                                                        transitive_relations: Iterable[str] = ['within', 'contains'],
+                                                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains')]) -> None:
+    '''Evaluate the results of a spatial relationship elicitation by assessing the consistency of each LLM's response.
+
+    Args:
+        result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
+                                                        by create_folder_system() in a previous step. This folder-system is used
+                                                        to store the evaluation results too.
+        eval_techniques (list[Type[ModelConsistency]]):  a list of types representing different evaluation-techniques. These should
+                                                        implement the ModelConsistency interface.
+        symmetric_relations (Iterable[str]):            relations that are symmetric ArB <-> BrA (e.g. disjoint). Defaults are disjoint and touches.
+        transitive_relations (Iterable[str]):           relations that are transitive ArB and BrC -> ArC (e.g. within). Defaults are within and contains.
+        inverse_relations (Iterable[tuple[str, str]]):  pairs of relations which are invers A r1 B <-> B r2 A (e.g. within and contains). Defaults are within and contains
+    '''
+    p = pl.Path(result_folder)
+    r = p / 'elicitation'
+
+    for prompt_folder in r.iterdir():
+        if prompt_folder.is_dir():
+            for llm_folder in prompt_folder.iterdir():
+                if llm_folder.is_dir():
+                    response_serial_list: list[TripleListSerialization[AbstractTriple]] = load_serialization_list(load_folder=llm_folder)
+
+                    for eval_technique in eval_techniques:
+                        technique = eval_technique(symmetric_relations=symmetric_relations,
+                                                   transitive_relations=transitive_relations,
+                                                   inverse_relations=inverse_relations)
+                        # this list holds all evaluation results for all llm responses for the current evaluation technique, prompt type and llm-model
+                        eval_results = [technique.calc_consistency(response_serial.model_triples) for response_serial in response_serial_list]
+                        # getting names of llm and prompt, calculating mean and standard deviation and saving it
+                        prompt_name = str(prompt_folder.parts[-1])
+                        llm_name = str(llm_folder.parts[-1])
+                        mean_and_stdev(eval_reports = eval_results,
+                                       source_name1 = response_serial_list[0].model_source.source_name,
+                                       prompt_type1 = response_serial_list[0].model_source.prompt_type,
+                                       source_name2 = '',
+                                       prompt_type2 = '',
+                                       save_dir = p / 'evaluation' / 'consistency' / prompt_name / llm_name,
+                                       save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')

@@ -35,6 +35,14 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
                 |-prompt1
                 |-prompt2
                 ...
+            |-consistency
+                |-prompt1
+                    |-llm1
+                    |-llm2
+                    ...
+                |-prompt2
+                    ...
+                ...
     This function is tightly coupled to the special research interests of this thesis because it uses
     a strictly defined folder structure.
 
@@ -56,6 +64,7 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
     end_folders.extend([r / 'evaluation' / 'rq1' / prompt / llm for llm in llms for prompt in prompts])
     end_folders.extend([r / 'evaluation' / 'rq2' / llm for llm in llms])
     end_folders.extend([r / 'evaluation' / 'rq3' / prompt for prompt in prompts])
+    end_folders.extend([r / 'evaluation' / 'consistency' / prompt / llm for llm in llms for prompt in prompts])
     end_folders.append(r / 'ground_truth')
     for f in end_folders:
         f.mkdir(parents=True)

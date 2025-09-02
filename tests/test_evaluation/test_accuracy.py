@@ -1,7 +1,7 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport, CountDict
 from src.evaluation.statistics import Statistics, Accuracy
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
@@ -24,9 +24,9 @@ def input_triple_list1() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list1() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list1() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -40,9 +40,9 @@ def input_triple_list2() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list2() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':16, 'relationships': {'within':7 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list2() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':16, 'relationships': {'within':7 , 'disjoint':9}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=16/18, relationships={'within':7/9 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -57,9 +57,9 @@ def input_triple_list3() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list3() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':17, 'relationships': {'within':8 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list3() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':17, 'relationships': {'within':8 , 'disjoint':9}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=17/18, relationships={'within':8/9 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -71,9 +71,9 @@ def input_triple_list4() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list4() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':16, 'relationships': {'within':8 , 'disjoint':8}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list4() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':16, 'relationships': {'within':8 , 'disjoint':8}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=16/18, relationships={'within':8/9 , 'disjoint':8/9})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -85,9 +85,9 @@ def input_triple_list5() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list5() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list5() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=14/18, relationships={'within':6/9 , 'disjoint':8/9})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -102,9 +102,9 @@ def input_triple_list6() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list6() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':11, 'relationships': {'within':5 , 'disjoint':6}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list6() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':11, 'relationships': {'within':5 , 'disjoint':6}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=11/18, relationships={'within':5/9 , 'disjoint':6/9})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -119,9 +119,9 @@ def input_triple_list7() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list7() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':10}}
+def expected_triple_list7() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':10}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/19, relationships={'within':1 , 'disjoint':9/10})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -136,9 +136,9 @@ def input_triple_list8() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list8() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':9, 'crosses':1}}
+def expected_triple_list8() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':9, 'crosses':1}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/19, relationships={'within':1 , 'disjoint':1, 'crosses':0})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -156,9 +156,9 @@ def input_triple_list9() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list9() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':17, 'relationships': {'within':8 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list9() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':17, 'relationships': {'within':8 , 'disjoint':9}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=17/18, relationships={'within':8/9 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -173,9 +173,9 @@ def input_triple_list10() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list10() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':16, 'relationships': {'within':8 , 'disjoint':8}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list10() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':16, 'relationships': {'within':8 , 'disjoint':8}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=16/18, relationships={'within':8/9 , 'disjoint':8/9})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -190,9 +190,9 @@ def input_triple_list11() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list11() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
-    denominator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+def expected_triple_list11() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':14, 'relationships': {'within':6 , 'disjoint':8}}
+    denominator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=14/18, relationships={'within':6/9 , 'disjoint':8/9})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -207,9 +207,9 @@ def input_triple_list12() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list12() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':9, 'contains': 1}}
+def expected_triple_list12() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':9, 'contains': 1}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/19, relationships={'within':1 , 'disjoint':1, 'contains':0})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -225,9 +225,9 @@ def input_triple_list13() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4, triple5])
 
 @pytest.fixture
-def expected_triple_list13() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':20, 'relationships': {'within':10 , 'disjoint':9, 'contains': 1}}
+def expected_triple_list13() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':20, 'relationships': {'within':10 , 'disjoint':9, 'contains': 1}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/20, relationships={'within':9/10 , 'disjoint':1, 'contains':0})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -241,9 +241,9 @@ def input_triple_list14() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple4, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list14() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
-    denominator: Statistics.CountDict = {'overall':21, 'relationships': {'within':11 , 'disjoint':9, 'contains': 1}}
+def expected_triple_list14() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':15, 'relationships': {'within':7 , 'disjoint':8}}
+    denominator: CountDict = {'overall':21, 'relationships': {'within':11 , 'disjoint':9, 'contains': 1}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=15/21, relationships={'within':7/11 , 'disjoint':8/9, 'contains':0})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -258,9 +258,9 @@ def input_triple_list15() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list15() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':19, 'relationships': {'within':10 , 'disjoint':9}}
+def expected_triple_list15() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':19, 'relationships': {'within':10 , 'disjoint':9}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/19, relationships={'within':9/10 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -275,9 +275,9 @@ def input_triple_list16() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list16() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':9, 'contains': 1}}
+def expected_triple_list16() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':19, 'relationships': {'within':9 , 'disjoint':9, 'contains': 1}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/19, relationships={'within':1 , 'disjoint':1, 'contains':0})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 
@@ -293,9 +293,9 @@ def input_triple_list17() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4, triple5])
 
 @pytest.fixture
-def expected_triple_list17() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
-    denominator: Statistics.CountDict = {'overall':20, 'relationships': {'within':9 , 'disjoint':9, 'contains': 2}}
+def expected_triple_list17() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':18, 'relationships': {'within':9 , 'disjoint':9}}
+    denominator: CountDict = {'overall':20, 'relationships': {'within':9 , 'disjoint':9, 'contains': 2}}
     accuracy: EvalReport = EvalReport(eval_name='Accuracy', overall=18/20, relationships={'within':1 , 'disjoint':1, 'contains':0})
     return {'numerator': numerator, 'denominator':denominator, 'accuracy':accuracy}
 

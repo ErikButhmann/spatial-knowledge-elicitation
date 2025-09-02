@@ -1,7 +1,7 @@
 from pathlib import Path
 from statistics import mean, stdev
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import EvalSerialization, ModelSource, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple

@@ -1,7 +1,7 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.graph_similarity import DeltaCon
 from src.serialization.result_serialization import EvalSerialization, ModelSource, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple

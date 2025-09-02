@@ -1,7 +1,7 @@
 import pytest
 from pytest_lazy_fixtures import lf
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport, CountDict
 from src.evaluation.statistics import Statistics, Recall
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
@@ -24,9 +24,9 @@ def input_triple_list1() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list1() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list1() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -40,9 +40,9 @@ def input_triple_list2() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3])
 
 @pytest.fixture
-def expected_triple_list2() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':2, 'relationships': {'within':1 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list2() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':2, 'relationships': {'within':1 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=2/3, relationships={'within':1/2 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -57,9 +57,9 @@ def input_triple_list3() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list3() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list3() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -71,9 +71,9 @@ def input_triple_list4() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list4() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list4() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -85,9 +85,9 @@ def input_triple_list5() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple2])
 
 @pytest.fixture
-def expected_triple_list5() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list5() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -102,9 +102,9 @@ def input_triple_list6() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list6() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list6() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -119,9 +119,9 @@ def input_triple_list7() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list7() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list7() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -136,9 +136,9 @@ def input_triple_list8() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list8() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list8() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'crosses':None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -156,9 +156,9 @@ def input_triple_list9() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list9() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list9() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -173,9 +173,9 @@ def input_triple_list10() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list10() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list10() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':1, 'relationships': {'within':1 , 'disjoint':0}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1/3, relationships={'within':1/2 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -190,9 +190,9 @@ def input_triple_list11() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple2, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list11() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list11() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0 , 'disjoint':0})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -207,9 +207,9 @@ def input_triple_list12() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list12() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list12() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'contains': None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -225,9 +225,9 @@ def input_triple_list13() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4, triple5])
 
 @pytest.fixture
-def expected_triple_list13() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list13() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'contains': None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -241,9 +241,9 @@ def input_triple_list14() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple4, triple5, triple6])
 
 @pytest.fixture
-def expected_triple_list14() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list14() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=0, relationships={'within':0, 'disjoint':0, 'contains': None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -258,9 +258,9 @@ def input_triple_list15() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list15() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list15() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -275,9 +275,9 @@ def input_triple_list16() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4])
 
 @pytest.fixture
-def expected_triple_list16() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list16() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'contains': None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 
@@ -293,9 +293,9 @@ def input_triple_list17() -> TripleList[Triple]:
     return TripleList[Triple](triples=[triple1, triple2, triple3, triple4, triple5])
 
 @pytest.fixture
-def expected_triple_list17() -> dict[str,Statistics.CountDict|EvalReport]:
-    numerator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
-    denominator: Statistics.CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+def expected_triple_list17() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
+    denominator: CountDict = {'overall':3, 'relationships': {'within':2 , 'disjoint':1}}
     recall: EvalReport = EvalReport(eval_name='Recall', overall=1, relationships={'within':1 , 'disjoint':1, 'contains': None})
     return {'numerator': numerator, 'denominator':denominator, 'recall':recall}
 

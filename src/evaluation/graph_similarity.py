@@ -6,7 +6,7 @@ from typing import override
 import numpy as np
 import networkx as nx
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.interfaces import ModelEvaluation
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 

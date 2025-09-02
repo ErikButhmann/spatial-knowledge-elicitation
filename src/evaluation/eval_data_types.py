@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field, ConfigDict
 from collections.abc import Mapping
+from typing import TypedDict
 
 class EvalReport(BaseModel):
     '''Data-Container for evaluation results.
@@ -16,3 +17,12 @@ class EvalReport(BaseModel):
     eval_name: str = Field(frozen=True)
     overall: float | None = Field(frozen=True)
     relationships: Mapping[str, float | None] = Field(frozen=True)
+
+
+class CountDict(TypedDict):
+    '''Simple data container for internal usage in evaluation modul. Provides a strict typed return and parameter type
+    for methods which work with counting (e.g. counting True Positives or counting constraint violations).
+    This is more or less for ease of use to prevent writing complex types too often.
+    '''
+    overall: int
+    relationships: Mapping[str, int]

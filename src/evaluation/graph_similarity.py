@@ -108,7 +108,8 @@ class GraphSimilarity(ModelEvaluation, ABC):
                         for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
                         (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
                         Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
-                        only the relationships / predicates from tc1 (the true model).
+                        only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
+                        associated results.
         '''
         # helper-function for creating a default empty graph
         def create_edgeless_digraph(entities: set[str]):

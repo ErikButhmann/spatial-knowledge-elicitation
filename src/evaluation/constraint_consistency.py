@@ -5,6 +5,7 @@ from typing import override
 from src.evaluation.interfaces import ModelConsistency
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 from src.evaluation.eval_data_types import EvalReport
+from src.utils.eval_utils import divide
 
 class ConstraintConsistency(ModelConsistency, ABC):
     '''Abstract class that provides a skeleton algorithm for calculating consistency based on constraints.
@@ -113,7 +114,7 @@ class ConstraintConsistency(ModelConsistency, ABC):
                             violations +=1
         return violations
 
-    def aggregate[T1: AbstractTriple](self, model: TripleContainer[T1], numerator_result: dict[str, int], denominator_result: dict[str, int]) -> float:
+    def aggregate[T1: AbstractTriple](self, model: TripleContainer[T1], numerator_result: dict[str, int], denominator_result: dict[str, int]) -> float|None:
         '''Aggregates results for different constraint types. This method can be overridden by subclasses if needed.
         Default behaviour sums up numerator values and denominator values and returns their quotient.
 
@@ -123,9 +124,9 @@ class ConstraintConsistency(ModelConsistency, ABC):
             denominator_result (dict[str, int]):        dictionary providing the denominator values for each constraint type (keys)
 
         Returns:
-            (float):    the aggregated value
+            (float|None):    the aggregated value. Could be None if division through zero occurs.
         '''
-        return sum(numerator_result.values()) / sum(denominator_result.values())
+        return divide(num = sum(numerator_result.values()), denom = sum(denominator_result.values()))
 
     @abstractmethod
     def numerator[T1: AbstractTriple](self, violations: dict[str, int], model: TripleContainer[T1]) -> dict[str, int]:
@@ -185,13 +186,6 @@ class ConstraintConsistency(ModelConsistency, ABC):
         numerator_result = self.numerator(violations_dict, model)
         denominator_result = self.denominator(violations_dict, model)
 
-        def divide(num:int, denom:int) -> float|None:
-            '''Helper function which divides two values and returns None if division through zero occurs.
-            '''
-            try:
-                return float(num/denom)
-            except ZeroDivisionError:
-                return None
         constraint_type_values = {constraint_name: divide(numerator_result[constraint_name], denominator_result[constraint_name]) for constraint_name in violations_dict.keys()}
 
         overall_value = self.aggregate(model, numerator_result, denominator_result)

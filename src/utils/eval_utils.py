@@ -6,6 +6,23 @@ from src.evaluation.interfaces import ModelEvaluation
 from src.serialization.result_serialization import EvalSerialization, ModelSource, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple
 
+
+def divide(num:int|float, denom:int|float) -> float|None:
+    '''Helper function that divides two values and returns None if division through zero occurs.
+
+    Args:
+        num (int):      numerator
+        denom (int):    denominator
+
+    Returns:
+        (float | None): the quotient or None if division through zero occurs.
+    '''
+    try:
+        return float(num/denom)
+    except ZeroDivisionError:
+        return None
+
+
 def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport, EvalReport]:
     '''Calculates the mean and population standard deviation for a list of EvalReports. The calculations
     are performed for the overall-values and each relationship value separately. For some evaluation techniques

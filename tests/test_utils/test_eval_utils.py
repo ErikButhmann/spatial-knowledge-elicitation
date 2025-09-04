@@ -7,8 +7,53 @@ from src.serialization.result_serialization import EvalSerialization, ModelSourc
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
-from src.utils.eval_utils import calc_mean_and_stdev, mean_and_stdev, cross_compare
+from src.utils.eval_utils import calc_mean_and_stdev, mean_and_stdev, cross_compare, divide
 
+
+###### divide #######################################
+
+# tests
+@pytest.mark.parametrize('numerator,denominator,expected', [(1,2,0.5),
+                                                            (1,-2,-0.5),
+                                                            (-1,2,-0.5),
+                                                            (-1,-2,0.5),
+                                                            (0,2,0.0),
+                                                            (0,-2,0.0),
+                                                            (0.5,2.5,0.2),
+                                                            (0.5,-2.5,-0.2),
+                                                            (-0.5,2.5,-0.2),
+                                                            (-0.5,-2.5,0.2),
+                                                            (0.0,2.5,0.0),
+                                                            (0.0,-2.5,0.0),
+                                                            (1,2.0,0.5),
+                                                            (1,-2.0,-0.5),
+                                                            (-1,2.0,-0.5),
+                                                            (-1,-2.0,0.5),
+                                                            (1.0,2,0.5),
+                                                            (1.0,-2,-0.5),
+                                                            (-1.0,2,-0.5),
+                                                            (-1.0,-2,0.5),
+                                                            (0,2.0,0.0),
+                                                            (0,-2.0,0.0),
+                                                            (0.0,2,0.0),
+                                                            (0.0,-2,0.0),
+                                                            (1,0,None),
+                                                            (-1,0,None),
+                                                            (0,0, None),
+                                                            (0.5,0.0,None),
+                                                            (-0.5,0.0,None),
+                                                            (0.0,0.0, None)])
+def test_divide(numerator, denominator, expected):
+    assert divide(numerator, denominator) == pytest.approx(expected)
+
+@pytest.mark.parametrize('numerator,denominator', [(None, None),
+                                                   (None, 2),
+                                                   (None, 2.0),
+                                                   (2, None),
+                                                   (2.0, None)])
+def test_divide_exception(numerator, denominator):
+    with pytest.raises(TypeError):
+        divide(numerator, denominator)
 
 ###### calc_mean_and_stdev #######################################
 

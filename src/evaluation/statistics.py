@@ -1,10 +1,10 @@
 from abc import ABC, abstractmethod
-from typing import TypedDict, override
-from collections.abc import Mapping
+from typing import override
 
 from src.evaluation.eval_data_types import EvalReport, CountDict
 from src.evaluation.interfaces import ModelEvaluation
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
+from src.utils.eval_utils import divide
 
 
 class Statistics(ModelEvaluation, ABC):
@@ -234,13 +234,6 @@ class Statistics(ModelEvaluation, ABC):
                         only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
                         associated results.
         '''
-        def divide(num:int, denom:int) -> float|None:
-            '''Helper function which divides two values and returns None if division through zero occurs.
-            '''
-            try:
-                return float(num/denom)
-            except ZeroDivisionError:
-                return None
 
         # maybe use numpy.multiply here instead of simple loops (could be better for performance)
         numerator_dict = self.numerator(tc1, tc2)

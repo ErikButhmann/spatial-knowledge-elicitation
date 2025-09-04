@@ -3,8 +3,8 @@ from abc import ABC, abstractmethod
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 from src.evaluation.eval_data_types import EvalReport
 
-class ModelEvaluation(ABC):
-    '''Interface for model evaluation. Evaluation should be done for each relationship separately. In addition,
+class ModelComparison(ABC):
+    '''Interface for model evaluation by comparison. Evaluation should be done for each relationship separately. In addition,
     the overall evaluation value should be stated.
     '''
 

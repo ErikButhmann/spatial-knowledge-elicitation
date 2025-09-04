@@ -7,11 +7,11 @@ import numpy as np
 import networkx as nx
 
 from src.evaluation.eval_data_types import EvalReport
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.interfaces import ModelComparison
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 
-class GraphSimilarity(ModelEvaluation, ABC):
-    '''Implementation of the ModelEvaluation interface. Provides a skeleton algorithm to calculate different graph similarities
+class GraphSimilarity(ModelComparison, ABC):
+    '''Implementation of the ModelComparison interface. Provides a skeleton algorithm to calculate different graph similarities
     like DeltaCon or Differences in Volume for each predicate of a TripleContainer and overall for the whole Container. For
     this purpose, subclasses have to implement how the calculation of the similarity between two Graphs work. In addition,
     this class provides a default implementation of how the aggregation of graph similarities for different relationships /
@@ -132,7 +132,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
 
 
 class DeltaCon(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating the graph similarity metric DeltaCon via the compare_models() method.
+    '''Implementation of the ModelComparison interface. Allows calculating the graph similarity metric DeltaCon via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
     Higher values of the compare_models() method indicate a greater similarity.
     This implementation of DeltaCon is strongly inspired by the implementation of DeltaCon in the netrd-package
@@ -206,7 +206,7 @@ class DeltaCon(GraphSimilarity):
 
 
 class EdgeCountDifference(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating the difference between the amount of edges
+    '''Implementation of the ModelComparison interface. Allows calculating the difference between the amount of edges
     via the compare_models() method. Overrides the default calculation of an overall value with summing up the count
     of edges from all graphs.
     Higher values of the compare_models() method indicate a lower similarity.
@@ -249,7 +249,7 @@ class EdgeCountDifference(GraphSimilarity):
 
 
 class Jaccard(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating the Jaccard-Similarity via the compare_models() method.
+    '''Implementation of the ModelComparison interface. Allows calculating the Jaccard-Similarity via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
     Higher values of the compare_models() method indicate a greater similarity.
     '''
@@ -274,7 +274,7 @@ class Jaccard(GraphSimilarity):
 
 
 class Euclidean(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating graph similarity values based on the euclidean distance of
+    '''Implementation of the ModelComparison interface. Allows calculating graph similarity values based on the euclidean distance of
     the adjacency matrices via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
     Higher values of the compare_models() method indicate a greater similarity.

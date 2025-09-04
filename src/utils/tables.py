@@ -1,13 +1,13 @@
 from pathlib import Path
 from typing import Type
 
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.interfaces import ModelComparison
 from src.serialization.result_serialization import EvalSerialization
 from src.utils.folder_system import get_llm_and_prompt_names
 from src.utils.llm_lookup import LLM_LOOKUP
 
 
-def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: list[Type[ModelEvaluation]], statistical_measure: str = 'mean', relationship: str = 'overall') -> None:
+def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: list[Type[ModelComparison]], statistical_measure: str = 'mean', relationship: str = 'overall') -> None:
     '''Creates a latex table that gives and overview of the results of rq1. Output file (a tex-file) can be
     specified to include it in a tex-project automatically
 
@@ -15,7 +15,7 @@ def create_rq1_table(root_folder: Path, output_location: Path, eval_techniques: 
         root_folder (Path):                             path to the root folder where elicitation results
                                                         and evaluation results are stored
         output_location (Path):                         the output file to store the table. Must end with .tex
-        eval_techniques (list[Type[ModelEvaluation]]):  list of evaluation techniques which will be columns
+        eval_techniques (list[Type[ModelComparison]]):  list of evaluation techniques which will be columns
                                                         in the table. There must be results for them in the
                                                         specified root folder.
         statistical_measure (str):                      the statistical measure which should be displayed.

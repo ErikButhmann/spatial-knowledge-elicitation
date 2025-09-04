@@ -2,13 +2,13 @@ from abc import ABC, abstractmethod
 from typing import override
 
 from src.evaluation.eval_data_types import EvalReport, CountDict
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.interfaces import ModelComparison
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 from src.utils.eval_utils import divide
 
 
-class Statistics(ModelEvaluation, ABC):
-    '''Implementation of the ModelEvaluation interface. Provides a skeleton algorithm to calculate different statistical metrics
+class Statistics(ModelComparison, ABC):
+    '''Implementation of the ModelComparison interface. Provides a skeleton algorithm to calculate different statistical metrics
     like accuracy or precision. For this purpose, subclasses have to implement the numerator and the denominator of such
     a calculation. Therefore, this class provides methods to get counts of true positives, true negatives, false positives, and
     false negatives.

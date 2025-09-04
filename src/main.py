@@ -11,7 +11,7 @@ from src.triple_structure.triple import Triple
 from src.triple_structure.triple_container_generator import TripleListDfGenerator
 from src.prompts.interfaces import Prompt
 from src.llm_connector.llm_api import LlmApi
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.interfaces import ModelComparison
 from src.serialization.result_serialization import ModelSource, TripleListSerialization
 from src.triple_structure.triple_list import TripleList
 from src.utils.folder_system import create_folder_system, load_serialization_list, get_llm_and_prompt_names
@@ -118,15 +118,15 @@ def elicitate_spatial_relationship_knowledge(
 
 
 def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
-                                                eval_techniques: list[Type[ModelEvaluation]]) -> None:
+                                                eval_techniques: list[Type[ModelComparison]]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses against a ground truth.
 
     Args:
         result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
                                                         by create_folder_system() in a previous step. This folder-system is used
                                                         to store the evaluation results too.
-        eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
-                                                        implement the ModelEvaluation interface.
+        eval_techniques (list[Type[ModelComparison]]):  a list of types representing different comparison-techniques. These should
+                                                        implement the ModelComparison interface.
     '''
     p = pl.Path(result_folder)
     r = p / 'elicitation'
@@ -156,7 +156,7 @@ def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
 
 
 def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
-                                                eval_techniques: list[Type[ModelEvaluation]]) -> None:
+                                                eval_techniques: list[Type[ModelComparison]]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses
     to different elicitation techniques (prompt types) against each other.
 
@@ -164,8 +164,8 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
         result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
                                                         by create_folder_system() in a previous step. This folder-system is used
                                                         to store the evaluation results too.
-        eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
-                                                        implement the ModelEvaluation interface.
+        eval_techniques (list[Type[ModelComparison]]):  a list of types representing different comparison-techniques. These should
+                                                        implement the ModelComparison interface.
     '''
     p = pl.Path(result_folder)
     r = p / 'elicitation'
@@ -200,7 +200,7 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
 
 
 def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
-                                                eval_techniques: list[Type[ModelEvaluation]]) -> None:
+                                                eval_techniques: list[Type[ModelComparison]]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by comparing the responses of different
     llms to the same prompt.
 
@@ -208,8 +208,8 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
         result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
                                                         by create_folder_system() in a previous step. This folder-system is used
                                                         to store the evaluation results too.
-        eval_techniques (list[Type[ModelEvaluation]]):  a list of types representing different evaluation-techniques. These should
-                                                        implement the ModelEvaluation interface.
+        eval_techniques (list[Type[ModelComparison]]):  a list of types representing different comparison-techniques. These should
+                                                        implement the ModelComparison interface.
     '''
     p = pl.Path(result_folder)
     r = p / 'elicitation'
@@ -254,7 +254,7 @@ def evaluate_spatial_relationship_knowledge_consistency(result_folder: str,
         result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
                                                         by create_folder_system() in a previous step. This folder-system is used
                                                         to store the evaluation results too.
-        eval_techniques (list[Type[ModelConsistency]]):  a list of types representing different evaluation-techniques. These should
+        eval_techniques (list[Type[ModelConsistency]]):  a list of types representing different consistency-techniques. These should
                                                         implement the ModelConsistency interface.
         symmetric_relations (Iterable[str]):            relations that are symmetric ArB <-> BrA (e.g. disjoint). Defaults are disjoint and touches.
         transitive_relations (Iterable[str]):           relations that are transitive ArB and BrC -> ArC (e.g. within). Defaults are within and contains.

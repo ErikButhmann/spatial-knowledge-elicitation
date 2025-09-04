@@ -73,10 +73,60 @@ def expected_triple_list3() -> dict[str, dict[str,set[tuple[str, str]]] | dict[s
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 
+@pytest.fixture
+def input_triple_list4() -> TripleList[Triple]:
+    '''empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+@pytest.fixture
+def expected_triple_list4() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, int]]:
+    entity_pairs: dict[str,set[tuple[str, str]]] = {'within': set(), 'disjoint': set(), 'contains': set()}
+    violations_dict = {'symmetry': 0, 'inverse': 0, 'transitive': 0}
+    return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
+
+
+@pytest.fixture
+def input_triple_list5() -> TripleList[Triple]:
+    '''violations for all constraint types
+    '''
+    triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Germany', predicate='contains', object='Dresden')
+    triple5 = Triple(subject='Germany', predicate='within', object='Europe')
+    return TripleList[Triple](triples=[triple1, triple2, triple3, triple4, triple5])
+
+@pytest.fixture
+def expected_triple_list5() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, int]]:
+    entity_pairs = {'within': {('Dresden', 'Germany'), ('Berlin', 'Germany'), ('Germany', 'Europe')}, 'disjoint': {('Dresden', 'Berlin')}, 'contains': {('Germany', 'Dresden')}}
+    violations_dict = {'symmetry': 1, 'inverse': 2, 'transitive': 2}
+    return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
+
+
+@pytest.fixture
+def input_triple_list6() -> TripleList[Triple]:
+    '''inverse violation for contains (not only within)
+    '''
+    triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
+    triple3 = Triple(subject='Dresden', predicate='disjoint', object='Berlin')
+    triple4 = Triple(subject='Germany', predicate='contains', object='Dresden')
+    triple5 = Triple(subject='Germany', predicate='within', object='Europe')
+    return TripleList[Triple](triples=[triple2, triple3, triple4, triple5])
+
+@pytest.fixture
+def expected_triple_list6() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, int]]:
+    entity_pairs = {'within': {('Berlin', 'Germany'), ('Germany', 'Europe')}, 'disjoint': {('Dresden', 'Berlin')}, 'contains': {('Germany', 'Dresden')}}
+    violations_dict = {'symmetry': 1, 'inverse': 3, 'transitive': 1}
+    return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
+
 # tests
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
-                                           (lf('input_triple_list3'), lf('expected_triple_list3'))])
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
 def test_get_entity_pairs(test, expected):
     my_constraint_consistency = ConcreteConstraintConsistency()
     for relation in expected['entity_pairs'].keys():
@@ -84,21 +134,30 @@ def test_get_entity_pairs(test, expected):
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
-                                           (lf('input_triple_list3'), lf('expected_triple_list3'))])
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
 def test_count_symmetric_violations(test, expected):
     my_constraint_consistency = ConcreteConstraintConsistency(symmetric_relations=['disjoint', 'touches'])
     assert my_constraint_consistency.count_symmetric_violations(test) == expected['violations_dict']['symmetry']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
-                                           (lf('input_triple_list3'), lf('expected_triple_list3'))])
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
 def test_count_inverse_violations(test, expected):
     my_constraint_consistency = ConcreteConstraintConsistency(inverse_relations=[('within', 'contains')])
     assert my_constraint_consistency.count_inverse_violations(test) == expected['violations_dict']['inverse']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
-                                           (lf('input_triple_list3'), lf('expected_triple_list3'))])
+                                           (lf('input_triple_list3'), lf('expected_triple_list3')),
+                                           (lf('input_triple_list4'), lf('expected_triple_list4')),
+                                           (lf('input_triple_list5'), lf('expected_triple_list5')),
+                                           (lf('input_triple_list6'), lf('expected_triple_list6'))])
 def test_count_transitive_violations(test, expected):
     my_constraint_consistency = ConcreteConstraintConsistency(transitive_relations=['within', 'contains'])
     assert my_constraint_consistency.count_transitive_violations(test) == expected['violations_dict']['transitive']

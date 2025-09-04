@@ -83,6 +83,12 @@ class GraphSimilarity(ModelComparison, ABC):
         '''
         # sum up all triples from both TripleContainers
         count_all_triples = len(tc1.get_model_triples()) + len(tc2.get_model_triples())
+        if count_all_triples == 0:
+            # this is the csae if we compare two triple lists which are both empty (i.e. they have no triples)
+            # these triple lists represent the same model and are therefore completely equal
+            # this is why we return an aggregated comparison value of 1
+            return 1
+
         agg_sim = 0.0
         for rel, sim in similarities.items():
             # using get-method to provide empty set if the relationship does not exist in one of the TripleContainers
@@ -185,7 +191,7 @@ class DeltaCon(GraphSimilarity):
         L2 = nx.laplacian_matrix(g2, nodelist=sorted_nodes).toarray()
         D2 = L2 + A2
 
-        # calculating epsilon like stated in Koutra et al. 2013
+        # calculating epsilon like stated in Koutra et al. 2013 (table 1)
         # epsilon is a measure for the influence of neighboring nodes
         eps_1 = 1 / (1 + np.max(D1))
         eps_2 = 1 / (1 + np.max(D2))
@@ -229,7 +235,10 @@ class EdgeCountDifference(GraphSimilarity):
             (float): the aggregation of the similarities, providing an overall measure for the comparison of both TripleContainers.
         '''
         if len(similarities) == 0:
-            return inf
+            # if the similarities dict is empty there are no relationships in either of the two input triplecontainers
+            # i.e. the triple containers are equal because they do not have any triples and therefore represent the same model
+            # equal models get the value 0 for this comparison method
+            return 0
         return sum(similarities.values())
 
     @override

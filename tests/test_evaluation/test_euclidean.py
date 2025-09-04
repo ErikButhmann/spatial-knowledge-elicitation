@@ -38,6 +38,14 @@ def graph_edgeless() -> DiGraph:
     return mygraph
 
 @pytest.fixture
+def graph_nodeless() -> DiGraph:
+    '''graph without any nodes
+    '''
+    mygraph: DiGraph = DiGraph()
+    return mygraph
+
+
+@pytest.fixture
 def triple_list1() -> TripleList[Triple]:
     triple1 = Triple(subject='A', predicate='disjoint', object='B')
     triple2 = Triple(subject='B', predicate='disjoint', object='A')
@@ -96,6 +104,13 @@ def triple_list6() -> TripleList[BoolTriple]:
     triple7 = BoolTriple(triple=Triple(subject='C', predicate='disjoint', object='B'), truthful=False)
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6, triple7])
 
+@pytest.fixture
+def triple_list7() -> TripleList[Triple]:
+    '''test empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+
 # tests
 @pytest.mark.parametrize('g1,g2,expected', [(lf('graph1'), lf('graph2'), 0.3660254038),
                                             (lf('graph1'), lf('graph1'), 1),
@@ -105,7 +120,10 @@ def triple_list6() -> TripleList[BoolTriple]:
                                             (lf('graph2'), lf('graph3'), 1/3),
                                             (lf('graph3'), lf('graph2'), 1/3),
                                             (lf('graph1'), lf('graph_edgeless'), 0.3660254038),
-                                            (lf('graph_edgeless'), lf('graph1'), 0.3660254038)])
+                                            (lf('graph_edgeless'), lf('graph1'), 0.3660254038),
+                                            (lf('graph1'), lf('graph_nodeless'), 0.3660254038),
+                                            (lf('graph2'), lf('graph_nodeless'), 0.3333333333),
+                                            (lf('graph3'), lf('graph_nodeless'), 0.414213562)])
 def test_similarity(g1,g2,expected):
     my_euc = Euclidean()
     assert my_euc.similarity(g1, g2) == pytest.approx(expected)
@@ -123,7 +141,10 @@ def test_similarity(g1,g2,expected):
                                               (lf('triple_list6'), lf('triple_list3'), {'within': 0.4142135624, 'disjoint': 1, 'crosses': 0.4142135624}),
                                               (lf('triple_list3'), lf('triple_list6'), {'within': 0.4142135624, 'disjoint': 1, 'crosses': 0.4142135624}),
                                               (lf('triple_list4'), lf('triple_list6'), {'within': 0.4142135624, 'disjoint': 0.3660254038, 'crosses': 0.4142135624}),
-                                              (lf('triple_list6'), lf('triple_list5'), {'within': 1, 'disjoint': 1})])
+                                              (lf('triple_list6'), lf('triple_list5'), {'within': 1, 'disjoint': 1}),
+                                              (lf('triple_list7'), lf('triple_list1'), {'within': 0.414213562, 'disjoint': 0.3660254038}),
+                                              (lf('triple_list7'), lf('triple_list2'), {'within': 0.3333333333, 'disjoint': 0.414213562}),
+                                              (lf('triple_list7'), lf('triple_list7'), {})])
 def test_compare_models_relationships(tc1, tc2, expected):
     my_euc = Euclidean()
     assert my_euc.compare_models(tc1, tc2).relationships == pytest.approx(expected)
@@ -141,7 +162,10 @@ def test_compare_models_relationships(tc1, tc2, expected):
                                               (lf('triple_list6'), lf('triple_list3'), 0.765685425),
                                               (lf('triple_list3'), lf('triple_list6'), 0.765685425),
                                               (lf('triple_list4'), lf('triple_list6'), 0.3935614944),
-                                              (lf('triple_list6'), lf('triple_list5'), 1)])
+                                              (lf('triple_list6'), lf('triple_list5'), 1),
+                                              (lf('triple_list7'), lf('triple_list1'), 0.3853006876),
+                                              (lf('triple_list7'), lf('triple_list2'), 0.3602934096),
+                                              (lf('triple_list7'), lf('triple_list7'), 1)])
 def test_compare_models_overall(tc1, tc2, expected):
     my_euc = Euclidean()
     assert my_euc.compare_models(tc1, tc2).overall == pytest.approx(expected)

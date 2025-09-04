@@ -299,6 +299,20 @@ def expected_triple_list17() -> dict[str,CountDict|EvalReport]:
     fpr: EvalReport = EvalReport(eval_name='FalsePositiveRate', overall=2/17, relationships={'within':0 , 'disjoint':0, 'contains':1})
     return {'numerator': numerator, 'denominator':denominator, 'fpr':fpr}
 
+@pytest.fixture
+def input_triple_list18() -> TripleList[Triple]:
+    '''completely empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+@pytest.fixture
+def expected_triple_list18() -> dict[str,CountDict|EvalReport]:
+    numerator: CountDict = {'overall':0, 'relationships': {'within':0 , 'disjoint':0}}
+    denominator: CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
+    fpr: EvalReport = EvalReport(eval_name='FalsePositiveRate', overall=0, relationships={'within':0 , 'disjoint':0})
+    return {'numerator': numerator, 'denominator':denominator, 'fpr':fpr}
+
+
 # tests
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -316,7 +330,8 @@ def expected_triple_list17() -> dict[str,CountDict|EvalReport]:
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_numerator(true_triple_list, test, expected):
     my_fpr = FalsePositiveRate()
     assert my_fpr.numerator(true_triple_list, test)== expected['numerator']
@@ -337,7 +352,8 @@ def test_numerator(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_denominator(true_triple_list, test, expected):
     my_fpr = FalsePositiveRate()
     assert my_fpr.denominator(true_triple_list, test)== expected['denominator']
@@ -358,7 +374,8 @@ def test_denominator(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_compare_models_overall(true_triple_list, test, expected):
     my_fpr = FalsePositiveRate()
     assert my_fpr.compare_models(true_triple_list, test).overall == pytest.approx(expected['fpr'].overall)
@@ -379,7 +396,8 @@ def test_compare_models_overall(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_compare_models_relationships(true_triple_list, test, expected):
     my_fpr = FalsePositiveRate()
     assert my_fpr.compare_models(true_triple_list, test).relationships == pytest.approx(expected['fpr'].relationships)

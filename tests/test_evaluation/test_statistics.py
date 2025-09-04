@@ -350,6 +350,22 @@ def expected_triple_list17() -> dict[str,CountDict | set[str]]:
     return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
 
 @pytest.fixture
+def input_triple_list18() -> TripleList[Triple]:
+    '''completely empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+@pytest.fixture
+def expected_triple_list18() -> dict[str,CountDict | set[str]]:
+    true_positive: CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    true_negative: CountDict = {'overall': 15, 'relationships': {'within':7 , 'disjoint':8}}
+    false_positive: CountDict = {'overall': 0, 'relationships': {'within':0 , 'disjoint':0}}
+    false_negative: CountDict = {'overall': 3, 'relationships': {'within':2 , 'disjoint':1}}
+    pred_union = {'within', 'disjoint'}
+    return {'true_positive': true_positive, 'true_negative':true_negative, 'false_positive':false_positive, 'false_negative': false_negative, 'predicate_union': pred_union}
+
+
+@pytest.fixture
 def entities_exception_triple_list() -> TripleList[Triple]:
     triple1 = Triple(subject='Dresden', predicate='within', object='Germany')
     triple2 = Triple(subject='Berlin', predicate='within', object='Germany')
@@ -382,7 +398,8 @@ def predicates_exception_triple_list() -> TripleList[Triple]:
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_true_positives(true_triple_list, test, expected):
     my_statistics = ConcreteStatistics()
     assert my_statistics.true_positives(true_triple_list, test)== expected['true_positive']
@@ -403,7 +420,8 @@ def test_true_positives(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_true_negatives(true_triple_list, test, expected):
     my_statistics = ConcreteStatistics()
     assert my_statistics.true_negatives(true_triple_list, test)== expected['true_negative']
@@ -424,7 +442,8 @@ def test_true_negatives(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_false_positives(true_triple_list, test, expected):
     my_statistics = ConcreteStatistics()
     assert my_statistics.false_positives(true_triple_list, test)== expected['false_positive']
@@ -445,7 +464,8 @@ def test_false_positives(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_false_negatives(true_triple_list, test, expected):
     my_statistics = ConcreteStatistics()
     assert my_statistics.false_negatives(true_triple_list, test)== expected['false_negative']
@@ -466,7 +486,8 @@ def test_false_negatives(true_triple_list, test, expected):
                                            (lf('input_triple_list14'), lf('expected_triple_list14')),
                                            (lf('input_triple_list15'), lf('expected_triple_list15')),
                                            (lf('input_triple_list16'), lf('expected_triple_list16')),
-                                           (lf('input_triple_list17'), lf('expected_triple_list17'))])
+                                           (lf('input_triple_list17'), lf('expected_triple_list17')),
+                                           (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_get_predicate_union(true_triple_list, test, expected):
     my_statistics = ConcreteStatistics()
     assert my_statistics._get_predicate_union(true_triple_list, test) == expected['predicate_union']

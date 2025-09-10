@@ -48,7 +48,7 @@ class ConstraintConsistency(ModelConsistency, ABC):
         '''
         return {(triple.get_subject(), triple.get_object()) for triple in model.get_model_triples_by_predicate().get(relation, set())}
 
-    def count_symmetric_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> int:
+    def count_symmetric_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> dict[str, int]:
         '''Counts violations of the symmetric constraint in the given model. I.e. counts all cases where the following
         condition is not met: A rel B <-> B rel A where rel is a relationship specified as being symmetric when instantiating
         this method's class.
@@ -57,17 +57,20 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model to check for symmetric constraint violations
 
         Returns:
-            (int): number of violations
+            (dict[str, int]):   number of violations for each relationship separated by constraints. Therefore, each relation
+                                can occur more than once if it applies to more than one constraint.
         '''
-        symmetric_entity_pairs = {rela: self._get_entity_pairs(model, rela) for rela in self.symmetric_relations}
-        violations = 0
-        for entity_pair_set in symmetric_entity_pairs.values():
+        symmetric_entity_pairs = {rela + ' (symmetry)': self._get_entity_pairs(model, rela) for rela in self.symmetric_relations}
+        symmetric_violations = {rela + ' (symmetry)': 0 for rela in self.symmetric_relations}
+        for rela, entity_pair_set in symmetric_entity_pairs.items():
+            violations = 0
             for entity_pair in entity_pair_set:
                 if not (entity_pair[1], entity_pair[0]) in entity_pair_set:
                     violations +=1
-        return violations
+            symmetric_violations[rela] = violations
+        return symmetric_violations
 
-    def count_inverse_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> int:
+    def count_inverse_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> dict[str, int]:
         '''Counts violations of the inverse constraint in the given model. I.e. counts all cases where the following
         condition is not met: A rel1 B <-> B rel2 A where rel1 and rel2 is a relationship-pair specified as being 
         inverse when instantiating this method's class.
@@ -76,21 +79,24 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model to check for inverse constraint violations
 
         Returns:
-            (int): number of violations
+            (dict[str, int]):   number of violations for each relationship separated by constraints. Therefore, each relation
+                                can occur more than once if it applies to more than one constraint.
         '''
-        violations = 0
-        for inverse_relation_pairs in self.inverse_relations:
-            entity_pairs_A = self._get_entity_pairs(model, inverse_relation_pairs[0])
-            entity_pairs_B = self._get_entity_pairs(model, inverse_relation_pairs[1])
+        invers_violations = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': 0 for rela_pair in self.inverse_relations}
+        for inverse_relation_pair in self.inverse_relations:
+            violations = 0
+            entity_pairs_A = self._get_entity_pairs(model, inverse_relation_pair[0])
+            entity_pairs_B = self._get_entity_pairs(model, inverse_relation_pair[1])
             for entity_pair in entity_pairs_A:
                 if not (entity_pair[1], entity_pair[0]) in entity_pairs_B:
                     violations +=1
             for entity_pair in entity_pairs_B:
                 if not (entity_pair[1], entity_pair[0]) in entity_pairs_A:
                     violations +=1
-        return violations
+            invers_violations[inverse_relation_pair[0] + ' ' + inverse_relation_pair[1] + ' (inverse)'] = violations
+        return invers_violations
 
-    def count_transitive_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> int:
+    def count_transitive_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> dict[str, int]:
         '''Counts violations of the transitive constraint in the given model. I.e. counts all cases where the following
         condition is not met: A rel B and B rel C -> A rel C where rel is a relationship specified as being transitive
         when instantiating this method's class.
@@ -99,11 +105,13 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model to check for transitive constraint violations
 
         Returns:
-            (int): number of violations
+            (dict[str, int]):   number of violations for each relationship separated by constraints. Therefore, each relation
+                                can occur more than once if it applies to more than one constraint.
         '''
-        violations = 0
-        transitive_entity_pairs = {rela: self._get_entity_pairs(model, rela) for rela in self.transitive_relations}
-        for entity_pair_set in transitive_entity_pairs.values():
+        transitive_entity_pairs = {rela + ' (transitive)': self._get_entity_pairs(model, rela) for rela in self.transitive_relations}
+        transitive_violations = {rela + ' (transitive)': 0 for rela in self.transitive_relations}
+        for rela, entity_pair_set in transitive_entity_pairs.items():
+            violations = 0
             for entity_pair_A in entity_pair_set:
                 for entity_pairB in entity_pair_set:
                     # we search for those entity pairs which have the object of entity pair A as subject
@@ -112,7 +120,8 @@ class ConstraintConsistency(ModelConsistency, ABC):
                         # we increase the violation count
                         if not (entity_pair_A[0], entity_pairB[1]) in entity_pair_set:
                             violations +=1
-        return violations
+            transitive_violations[rela] = violations
+        return transitive_violations
 
     def aggregate[T1: AbstractTriple](self, model: TripleContainer[T1], numerator_result: dict[str, int], denominator_result: dict[str, int]) -> float|None:
         '''Aggregates results for different constraint types. This method can be overridden by subclasses if needed.
@@ -134,11 +143,12 @@ class ConstraintConsistency(ModelConsistency, ABC):
 
         Args:
             violations (dict[str, int]):                dictionary with counts of constraint violations for different
-                                                        constraint types (keys)
+                                                        constraint type relation combinations (keys)
             model (TripleContainer[AbstractTriple]):    the model to calculate the numerator for
 
         Returns:
-            (dict[str, int]): dictionary with numerator values for each constraint type (names should match names in violations dict)
+            (dict[str, int]):   dictionary with numerator values for each combination of constraint type and relation
+                                (names should match names in violations dict)
         '''
         ...
 
@@ -148,11 +158,12 @@ class ConstraintConsistency(ModelConsistency, ABC):
 
         Args:
             violations (dict[str, int]):                dictionary with counts of constraint violations for different
-                                                        constraint types (keys)
+                                                        constraint types relation combinations (keys)
             model (TripleContainer[AbstractTriple]):    the model to calculate the denominator for
 
         Returns:
-            (dict[str, int]): dictionary with denominator values for each constraint type (names should match names in violations dict)
+            (dict[str, int]):   dictionary with denominator values for each constraint type
+                                (names should match names in violations dict)
         '''
         ...
 
@@ -172,16 +183,16 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model of geospatial relationship knowledge to calculate consistency for
 
         Returns:
-            EvalReport: Pydantic Model with the resulting values of the consistency calculation. The model has three attributes: 'overall' provides a value 
-                        for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
-                        (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
-                        Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
-                        only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
-                        associated results.
+            EvalReport: Pydantic Model with the resulting values of the consistency calculation. The model has three attributes: 
+                        'overall' provides a value for the consistency in total. 'relationships' provides a dict that has a
+                        consistency-value for each relationship-constraint type combination (the keys in this dict). Often the
+                        overall-value will be the result of an aggregation of the single relationship-values.
+                        'eval_name' provides the name of the evaluation technique used for the associated results.
         '''
-        violations_dict = {'symmetry': self.count_symmetric_violations(model),
-                           'inverse': self.count_inverse_violations(model),
-                           'transitive': self.count_transitive_violations(model)}
+        violations_dict = {}
+        violations_dict.update(self.count_inverse_violations(model))
+        violations_dict.update(self.count_symmetric_violations(model))
+        violations_dict.update(self.count_transitive_violations(model))
 
         numerator_result = self.numerator(violations_dict, model)
         denominator_result = self.denominator(violations_dict, model)
@@ -215,7 +226,8 @@ class ConditionalViolation(ConstraintConsistency):
             model (TripleContainer[AbstractTriple]):    the model to calculate the numerator for
 
         Returns:
-            (dict[str, int]): dictionary with numerator values for each constraint type (names should match names in violations dict)
+            (dict[str, int]):   dictionary with numerator values for each constraint type relation combination
+                                (names should match names in violations dict)
         '''
         return violations
 
@@ -231,21 +243,30 @@ class ConditionalViolation(ConstraintConsistency):
             model (TripleContainer[AbstractTriple]):    the model to calculate the denominator for
 
         Returns:
-            (dict[str, int]): dictionary with denominator values for each constraint type (names should match names in violations dict)
+            (dict[str, int]):   dictionary with denominator values for each constraint type relation combination
+                                (names should match names in violations dict)
         '''
         # transitivity denominator has to count those cases where two triples exist ArB and BrC
-        trans_denom = 0
-        transitive_entity_pairs = {rela: self._get_entity_pairs(model, rela) for rela in self.transitive_relations}
-        for entity_pair_set in transitive_entity_pairs.values():
+        transitive_entity_pairs = {rela + ' (transitive)': self._get_entity_pairs(model, rela) for rela in self.transitive_relations}
+        transitive_denom = {rela + ' (transitive)': 0 for rela in self.transitive_relations}
+        for rela, entity_pair_set in transitive_entity_pairs.items():
+            rela_denom = 0
             for entity_pair_A in entity_pair_set:
                 for entity_pairB in entity_pair_set:
                     # we search for those entity pairs which have the object of entity pair A as subject
                     # we do not want to count those cases where the entity pairs are equal since these
                     # cases are ArA and ArA -> ArA which is trivially true
                     if entity_pair_A[1] == entity_pairB[0] and entity_pair_A != entity_pairB:
-                        trans_denom += 1
-        # if we interprete all triples of the repsective relationships as part of D, we have to take their number as denominator
-        # names of constraints are hard-coded. This is a potential problem
-        return {'symmetry': sum([len(model.get_model_triples_by_predicate().get(symm_rela, set())) for symm_rela in self.symmetric_relations]),
-                'inverse': sum([len(model.get_model_triples_by_predicate().get(invers_rela[0], set())) + len(model.get_model_triples_by_predicate().get(invers_rela[1], set())) for invers_rela in self.inverse_relations]),
-                'transitive': trans_denom}
+                        rela_denom += 1
+            transitive_denom[rela] = rela_denom
+        # if we interprete all triples of the respective relationships as part of D, we have to take their number as denominator
+        # names of keys here must match names of keys in super-class' violations dict (potential problem)
+        symmetry_denom = {symm_rela + ' (symmetry)': len(model.get_model_triples_by_predicate().get(symm_rela, set())) for symm_rela in self.symmetric_relations}
+        invers_denom = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': len(model.get_model_triples_by_predicate().get(rela_pair[0], set())) + len(model.get_model_triples_by_predicate().get(rela_pair[1], set())) for rela_pair in self.inverse_relations}
+
+        # combining all dicts together
+        out_dict = {}
+        out_dict.update(symmetry_denom)
+        out_dict.update(invers_denom)
+        out_dict.update(transitive_denom)
+        return out_dict

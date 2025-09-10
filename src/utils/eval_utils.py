@@ -1,10 +1,27 @@
 from pathlib import Path
 from statistics import mean, stdev
 
-from src.evaluation.eval_report import EvalReport
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.eval_data_types import EvalReport
+from src.evaluation.interfaces import ModelComparison
 from src.serialization.result_serialization import EvalSerialization, ModelSource, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple
+
+
+def divide(num:int|float, denom:int|float) -> float|None:
+    '''Helper function that divides two values and returns None if division through zero occurs.
+
+    Args:
+        num (int):      numerator
+        denom (int):    denominator
+
+    Returns:
+        (float | None): the quotient or None if division through zero occurs.
+    '''
+    try:
+        return float(num/denom)
+    except ZeroDivisionError:
+        return None
+
 
 def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport, EvalReport]:
     '''Calculates the mean and population standard deviation for a list of EvalReports. The calculations
@@ -134,7 +151,7 @@ def mean_and_stdev(
     seria.save(str(saving_path))
 
 
-def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[AbstractTriple]]], comp_technique: ModelEvaluation) -> dict[str, list[EvalReport]]:
+def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[AbstractTriple]]], comp_technique: ModelComparison) -> dict[str, list[EvalReport]]:
     '''Compares the TripleLists of each entry of the given dict to each TripleList of each other entry of the given dict crosswise.
     I.e. for each possible combination of input-keys the resulting dict will possess a key which points to a list with the EvalReports
     between all possible combinations of TripleLists from the input-keys. Example:
@@ -160,7 +177,7 @@ def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[Ab
     for name1, triple_serial_list1 in elicitation_results.items():
         for name2, triple_serial_list2 in elicitation_results.items():
             if (name1 == name2) or (name2 + '_' + name1 in comp_dict.keys()):
-                # comparisons made with ModelEvaluation are symmetrical, i.e. comparing the same entries again in
+                # comparisons made with ModelComparison are symmetrical, i.e. comparing the same entries again in
                 # different order does not make sense. Therefore, skipping to next iteration if entries have been compared already
                 continue
             # compare every run result from the first entry with every run result from the second entry

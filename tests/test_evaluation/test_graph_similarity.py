@@ -1,5 +1,6 @@
 import pytest
 from pytest_lazy_fixtures import lf
+from copy import deepcopy
 
 from networkx.classes import DiGraph
 
@@ -71,6 +72,12 @@ def triple_list5() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6])
 
 @pytest.fixture
+def triple_list6() -> TripleList[Triple]:
+    '''test empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+@pytest.fixture
 def dist_dict_1() -> dict[str, float]:
     return {'within': 1/2, 'disjoint': 1/4}
 
@@ -117,8 +124,17 @@ def graph3() -> DiGraph:
 
 @pytest.fixture
 def graph_edgeless() -> DiGraph:
+    '''graph without any edges
+    '''
     mygraph: DiGraph = DiGraph()
     mygraph.add_nodes_from({'A', 'C', 'B'})
+    return mygraph
+
+@pytest.fixture
+def graph_nodeless() -> DiGraph:
+    '''graph without any nodes
+    '''
+    mygraph: DiGraph = DiGraph()
     return mygraph
 
 # tests
@@ -151,7 +167,13 @@ def graph_edgeless() -> DiGraph:
                                           (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_3'), 3/7),
                                           (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_4'), 5/14),
                                           (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_5'), 0),
-                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_6'), 0)])
+                                          (lf('true_triple_list'), lf('triple_list5'), lf('dist_dict_6'), 0),
+                                          (lf('true_triple_list'), lf('triple_list6'), lf('dist_dict_1'), 5/12),
+                                          (lf('true_triple_list'), lf('triple_list6'), lf('dist_dict_2'), 2/3),
+                                          (lf('true_triple_list'), lf('triple_list6'), lf('dist_dict_3'), 5/12),
+                                          (lf('true_triple_list'), lf('triple_list6'), lf('dist_dict_4'), 1/3),
+                                          (lf('true_triple_list'), lf('triple_list6'), lf('dist_dict_5'), 0),
+                                          (lf('true_triple_list'), lf('triple_list6'), lf('dist_dict_6'), 0),])
 def test_aggregate(tc1, tc2, dist, expected):
     my_graph_similarities = ConcreteGraphSimilarity()
     assert my_graph_similarities.aggregate(tc1, tc2, dist) == pytest.approx(expected)
@@ -162,13 +184,35 @@ def test_aggregate(tc1, tc2, dist, expected):
                                    (lf('graph1'), lf('graph_edgeless')),
                                    (lf('graph2'), lf('graph3')),
                                    (lf('graph2'), lf('graph_edgeless')),
-                                   (lf('graph3'), lf('graph_edgeless'))])
+                                   (lf('graph3'), lf('graph_edgeless')),
+                                   (lf('graph1'), lf('graph_nodeless')),
+                                   (lf('graph2'), lf('graph_nodeless')),
+                                   (lf('graph3'), lf('graph_nodeless')),])
 def test_enforce_same_node_set(g1,g2):
     '''test that both graphs have the same nodes after function call
     '''
     my_graph_similarities = ConcreteGraphSimilarity()
     ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
     assert ng1.nodes == ng2.nodes
+
+@pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph2')),
+                                   (lf('graph2'), lf('graph1')),
+                                   (lf('graph1'), lf('graph3')),
+                                   (lf('graph1'), lf('graph_edgeless')),
+                                   (lf('graph2'), lf('graph3')),
+                                   (lf('graph2'), lf('graph_edgeless')),
+                                   (lf('graph3'), lf('graph_edgeless')),
+                                   (lf('graph1'), lf('graph_nodeless')),
+                                   (lf('graph2'), lf('graph_nodeless')),
+                                   (lf('graph3'), lf('graph_nodeless')),])
+def test_enforce_same_node_set_increase_number(g1,g2):
+    '''test that both resulting graphs have node sets which equal the union of the node sets from the input graphs
+    '''
+    my_graph_similarities = ConcreteGraphSimilarity()
+    expected_node_set = deepcopy(g1.nodes | g2.nodes)
+    ng1, ng2 = my_graph_similarities.enforce_same_node_set(g1, g2)
+    assert set(ng1.nodes) == expected_node_set
+    assert set(ng2.nodes) == expected_node_set
 
 @pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph2')),
                                    (lf('graph2'), lf('graph1')),
@@ -186,7 +230,10 @@ def test_enforce_same_node_set_no_mutation_g1(g1,g2):
                                    (lf('graph2'), lf('graph1')),
                                    (lf('graph2'), lf('graph3')),
                                    (lf('graph2'), lf('graph_edgeless')),
-                                   (lf('graph_edgeless'), lf('graph3'))])
+                                   (lf('graph_edgeless'), lf('graph3')),
+                                   (lf('graph1'), lf('graph_nodeless')),
+                                   (lf('graph2'), lf('graph_nodeless')),
+                                   (lf('graph3'), lf('graph_nodeless'))])
 def test_enforce_same_node_set_no_mutation_g2(g1,g2):
     '''test that input graphs g2 are not mutated
     '''
@@ -196,7 +243,10 @@ def test_enforce_same_node_set_no_mutation_g2(g1,g2):
 
 @pytest.mark.parametrize('g1,g2', [(lf('graph1'), lf('graph3')),
                                    (lf('graph1'), lf('graph_edgeless')),
-                                   (lf('graph2'), lf('graph3'))])
+                                   (lf('graph2'), lf('graph3')),
+                                   (lf('graph1'), lf('graph_nodeless')),
+                                   (lf('graph2'), lf('graph_nodeless')),
+                                   (lf('graph3'), lf('graph_nodeless'))])
 def test_enforce_same_node_set_no_copy_g1(g1,g2):
     '''test that references are returned if no change of nodes is neccessary
     '''

@@ -4,7 +4,7 @@ from typing import Self, override
 
 from pydantic import BaseModel, Field, ConfigDict
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport
 from src.serialization.interfaces import serializable
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple_list import TripleList

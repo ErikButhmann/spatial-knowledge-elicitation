@@ -3,7 +3,7 @@ from pytest_lazy_fixtures import lf
 
 from datetime import datetime
 
-from src.evaluation.eval_report import EvalReport
+from src.evaluation.eval_data_types import EvalReport
 from src.serialization.result_serialization import EvalSerialization, ModelSource
 
 

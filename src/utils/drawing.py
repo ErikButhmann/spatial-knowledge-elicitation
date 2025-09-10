@@ -14,7 +14,7 @@ from matplotlib.patheffects import withStroke
 
 import numpy as np
 
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.interfaces import ModelComparison
 from src.serialization.result_serialization import EvalSerialization
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 from src.utils.folder_system import get_llm_and_prompt_names
@@ -126,7 +126,7 @@ def get_formatted_title(title: str) -> str:
         return 'Relationship "' + title.capitalize() + '"'
 
 
-def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: Type[ModelEvaluation],
+def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelComparison], y_axis: Type[ModelComparison],
                      color_map: dict[str, str] = {},
                      marker_map: dict[str, str] = {},
                      plot_relationships: bool = False) -> None:
@@ -135,9 +135,9 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     Args:
         root_folder (Path):             path to the root folder where elicitation results
                                         and evaluation results are stored
-        x_axis (Type[ModelEvaluation]): the evaluation method which results should be plotted
+        x_axis (Type[ModelComparison]): the evaluation method which results should be plotted
                                         on the x-axis
-        y_axis (Type[ModelEvaluation]): the evaluation method which results should be plotted
+        y_axis (Type[ModelComparison]): the evaluation method which results should be plotted
                                         on the y-axis
         color_map (dict[str, str]):     a dictionary that maps llm-names to color-strings that
                                         can be interpreted by matplotlib. If this is an empty
@@ -284,15 +284,15 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelEvaluation], y_axis: T
     plt.show()
 
 
-def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[ModelEvaluation], eval_technique_lower: Type[ModelEvaluation], relationship: str = 'overall') -> None:
+def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[ModelComparison], eval_technique_lower: Type[ModelComparison], relationship: str = 'overall') -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
 
     Args:
         root_folder (Path):                             path to the root folder where elicitation results and evaluation results are stored
         rq (str):                                       name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
                                                         Depending on the choice other datasets will be plotted.
-        eval_technique_upper (Type[ModelEvaluation]):   the evaluation method which results should be plotted in the upper triangle of the matrix
-        eval_technique_lower (Type[ModelEvaluation]):   the evaluation method which results should be plotted in the lower triangle of the matrix
+        eval_technique_upper (Type[ModelComparison]):   the evaluation method which results should be plotted in the upper triangle of the matrix
+        eval_technique_lower (Type[ModelComparison]):   the evaluation method which results should be plotted in the lower triangle of the matrix
         relationship (str):                             denotes the relation to build the table for. If not specified 'overall' is used as
                                                         a default resulting in a heatmap with the overall values.
     '''

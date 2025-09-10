@@ -33,9 +33,19 @@ def graph3() -> DiGraph:
 
 @pytest.fixture
 def graph_edgeless() -> DiGraph:
+    '''graph without any edges
+    '''
     mygraph: DiGraph = DiGraph()
     mygraph.add_nodes_from({'A', 'C', 'B'})
     return mygraph
+
+@pytest.fixture
+def graph_nodeless() -> DiGraph:
+    '''graph without any nodes
+    '''
+    mygraph: DiGraph = DiGraph()
+    return mygraph
+
 
 @pytest.fixture
 def triple_list1() -> TripleList[Triple]:
@@ -96,6 +106,13 @@ def triple_list6() -> TripleList[BoolTriple]:
     triple7 = BoolTriple(triple=Triple(subject='C', predicate='disjoint', object='B'), truthful=False)
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6, triple7])
 
+@pytest.fixture
+def triple_list7() -> TripleList[Triple]:
+    '''test empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+
 # tests
 @pytest.mark.parametrize('g1,g2,expected', [(lf('graph1'), lf('graph2'), 0.5822862489),
                                             (lf('graph1'), lf('graph1'), 1),
@@ -105,7 +122,9 @@ def triple_list6() -> TripleList[BoolTriple]:
                                             (lf('graph2'), lf('graph3'), 0.4790703096),
                                             (lf('graph3'), lf('graph2'), 0.4790703096),
                                             (lf('graph1'), lf('graph_edgeless'), 0.5098750753),
-                                            (lf('graph_edgeless'), lf('graph1'), 0.5098750753)])
+                                            (lf('graph_edgeless'), lf('graph1'), 0.5098750753),
+                                            (lf('graph1'), lf('graph_nodeless'), 0.5098750753),
+                                            (lf('graph_nodeless'), lf('graph1'), 0.5098750753)])
 def test_similarity(g1,g2,expected):
     my_deltacon = DeltaCon()
     assert my_deltacon.similarity(g1, g2) == pytest.approx(expected)
@@ -123,7 +142,10 @@ def test_similarity(g1,g2,expected):
                                               (lf('triple_list6'), lf('triple_list3'), {'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
                                               (lf('triple_list3'), lf('triple_list6'), {'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
                                               (lf('triple_list4'), lf('triple_list6'), {'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
-                                              (lf('triple_list6'), lf('triple_list5'), {'within': 1, 'disjoint': 1})])
+                                              (lf('triple_list6'), lf('triple_list5'), {'within': 1, 'disjoint': 1}),
+                                              (lf('triple_list7'), lf('triple_list1'), {'within': 0.570148017, 'disjoint': 0.5098750753}),
+                                              (lf('triple_list1'), lf('triple_list7'), {'within': 0.570148017, 'disjoint': 0.5098750753}),
+                                              (lf('triple_list7'), lf('triple_list7'), {})])
 def test_compare_models_relationships(tc1, tc2, expected):
     my_deltacon = DeltaCon()
     assert my_deltacon.compare_models(tc1, tc2).relationships == pytest.approx(expected)
@@ -141,7 +163,10 @@ def test_compare_models_relationships(tc1, tc2, expected):
                                               (lf('triple_list6'), lf('triple_list3'), 0.8280592374),
                                               (lf('triple_list3'), lf('triple_list6'), 0.8280592374),
                                               (lf('triple_list4'), lf('triple_list6'), 0.5443167563),
-                                              (lf('triple_list6'), lf('triple_list5'), 1),])
+                                              (lf('triple_list6'), lf('triple_list5'), 1),
+                                              (lf('triple_list7'), lf('triple_list1'), 0.533984252),
+                                              (lf('triple_list1'), lf('triple_list7'), 0.533984252),
+                                              (lf('triple_list7'), lf('triple_list7'), 1)])
 def test_compare_models_overall(tc1, tc2, expected):
     my_deltacon = DeltaCon()
     assert my_deltacon.compare_models(tc1, tc2).overall == pytest.approx(expected)

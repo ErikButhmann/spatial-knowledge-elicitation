@@ -1,23 +1,18 @@
 from abc import ABC, abstractmethod
-from typing import TypedDict, override
-from collections.abc import Mapping
+from typing import override
 
-from src.evaluation.eval_report import EvalReport
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.eval_data_types import EvalReport, CountDict
+from src.evaluation.interfaces import ModelComparison
 from src.triple_structure.interfaces import TripleContainer, AbstractTriple
+from src.utils.eval_utils import divide
 
 
-class Statistics(ModelEvaluation, ABC):
-    '''Implementation of the ModelEvaluation interface. Provides a skeleton algorithm to calculate different statistical metrics
+class Statistics(ModelComparison, ABC):
+    '''Implementation of the ModelComparison interface. Provides a skeleton algorithm to calculate different statistical metrics
     like accuracy or precision. For this purpose, subclasses have to implement the numerator and the denominator of such
     a calculation. Therefore, this class provides methods to get counts of true positives, true negatives, false positives, and
     false negatives.
     '''
-
-    # TypedDict for stricter typing. This class is only used to provide a stricter return value for the following methods.
-    class CountDict(TypedDict):
-        overall: int
-        relationships: Mapping[str, int]
 
     def _get_predicate_union[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> set[str]:
         '''Create the union of all predicates in truth and in test.
@@ -61,7 +56,7 @@ class Statistics(ModelEvaluation, ABC):
             test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             relationship_values[rel] = len(true_set.intersection(test_set))
 
-        out_dict: Statistics.CountDict = {'overall': len(true_triple_set.intersection(test_triple_set)), 'relationships': relationship_values}
+        out_dict: CountDict = {'overall': len(true_triple_set.intersection(test_triple_set)), 'relationships': relationship_values}
         return out_dict
 
     def true_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
@@ -91,7 +86,7 @@ class Statistics(ModelEvaluation, ABC):
 
         # calculating count of trues which are all triples stated by the true model
         # this is equal to adding true positives and false negatives
-        count_true_triples: Statistics.CountDict = {'overall': len(truth.get_model_triples()),
+        count_true_triples: CountDict = {'overall': len(truth.get_model_triples()),
                                'relationships': {rel: len(truth.get_model_triples_by_predicate()[rel]) for rel in truth.get_model_predicates()}}
 
         # get false positive triples and remove those triples which entities or predicates are not in truth
@@ -109,7 +104,7 @@ class Statistics(ModelEvaluation, ABC):
             relationship_values[rel] = len({triple for triple in diff_set if (triple.get_subject() in truth.get_model_entities() and triple.get_object() in truth.get_model_entities())}) # type:ignore
         # these false positive values are not the actual false positive values but a slightly altered version where we do not take into
         # account triples with entities or relationships that are not in truth
-        count_false_positive: Statistics.CountDict = {'overall': sum(relationship_values.values()), 'relationships': relationship_values}
+        count_false_positive: CountDict = {'overall': sum(relationship_values.values()), 'relationships': relationship_values}
 
         # calculating true negatives which follows this formular: TN = All_Combis - True_Triples - False_Positives
         # this is done for the overall model and for each predicate
@@ -148,7 +143,7 @@ class Statistics(ModelEvaluation, ABC):
             test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             relationship_values[rel] = len(test_set.difference(true_set))
 
-        out_dict: Statistics.CountDict = {'overall': len(test_triple_set.difference(true_triple_set)), 'relationships': relationship_values}
+        out_dict: CountDict = {'overall': len(test_triple_set.difference(true_triple_set)), 'relationships': relationship_values}
         return out_dict
     
     def false_negatives[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
@@ -180,7 +175,7 @@ class Statistics(ModelEvaluation, ABC):
             test_set = {triple.get_basic_triple() for triple in test.get_model_triples_by_predicate().get(rel, set())} #type: ignore
             relationship_values[rel] = len(true_set.difference(test_set))
 
-        out_dict: Statistics.CountDict = {'overall': len(true_triple_set.difference(test_triple_set)), 'relationships': relationship_values}
+        out_dict: CountDict = {'overall': len(true_triple_set.difference(test_triple_set)), 'relationships': relationship_values}
         return out_dict
 
     @abstractmethod
@@ -236,15 +231,9 @@ class Statistics(ModelEvaluation, ABC):
                         for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
                         (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
                         Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
-                        only the relationships / predicates from tc1 (the true model).
+                        only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
+                        associated results.
         '''
-        def divide(num:int, denom:int) -> float|None:
-            '''Helper function which divides two values and returns None if division through zero occurs.
-            '''
-            try:
-                return float(num/denom)
-            except ZeroDivisionError:
-                return None
 
         # maybe use numpy.multiply here instead of simple loops (could be better for performance)
         numerator_dict = self.numerator(tc1, tc2)
@@ -271,7 +260,7 @@ class Accuracy(Statistics):
     '''
 
     @override
-    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for Accuracy. This is done by adding True Positives and True Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -289,12 +278,12 @@ class Accuracy(Statistics):
         '''
         true_positives = self.true_positives(truth, test)
         true_negatives = self.true_negatives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + true_negatives['overall'],
+        out_dict: CountDict = {'overall': true_positives['overall'] + true_negatives['overall'],
                                             'relationships': {rel: true_positives['relationships'][rel] + true_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
 
     @override
-    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for Accuracy. This is done by calculating the amount of all possible combinations.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -314,7 +303,7 @@ class Accuracy(Statistics):
         true_negatives = self.true_negatives(truth, test)
         false_positives = self.false_positives(truth, test)
         false_negatives = self.false_negatives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + true_negatives['overall'] + false_positives['overall'] + false_negatives['overall'],
+        out_dict: CountDict = {'overall': true_positives['overall'] + true_negatives['overall'] + false_positives['overall'] + false_negatives['overall'],
                                             'relationships': {rel: true_positives['relationships'].get(rel,0) + true_negatives['relationships'].get(rel,0) + false_positives['relationships'].get(rel,0) + false_negatives['relationships'].get(rel,0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
@@ -333,7 +322,7 @@ class Precision(Statistics):
     '''
 
     @override
-    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for Precision. This is done by calculating the amount of True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -352,7 +341,7 @@ class Precision(Statistics):
         return self.true_positives(truth, test)
 
     @override
-    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for Precision. This is done by adding True Positives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -370,7 +359,7 @@ class Precision(Statistics):
         '''
         true_positives = self.true_positives(truth, test)
         false_positives = self.false_positives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + false_positives['overall'],
+        out_dict: CountDict = {'overall': true_positives['overall'] + false_positives['overall'],
                                             'relationships': {rel: true_positives['relationships'].get(rel,0) + false_positives['relationships'].get(rel,0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
@@ -388,7 +377,7 @@ class Recall(Statistics):
     '''
 
     @override
-    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for Recall. This is done by calculating the amount of True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -407,7 +396,7 @@ class Recall(Statistics):
         return self.true_positives(truth, test)
 
     @override
-    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for Recall. This is done by adding True Positives and False Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -425,7 +414,7 @@ class Recall(Statistics):
         '''
         true_positives = self.true_positives(truth, test)
         false_negatives = self.false_negatives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': true_positives['overall'] + false_negatives['overall'],
+        out_dict: CountDict = {'overall': true_positives['overall'] + false_negatives['overall'],
                                             'relationships': {rel: true_positives['relationships'][rel] + false_negatives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
 
@@ -444,7 +433,7 @@ class TrueNegativeRate(Statistics):
     '''
 
     @override
-    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the True Negative Rate. This is done by calculating the amount of True Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -463,7 +452,7 @@ class TrueNegativeRate(Statistics):
         return self.true_negatives(truth, test)
 
     @override
-    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for the True Negative Rate. This is done by adding True Negatives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -481,7 +470,7 @@ class TrueNegativeRate(Statistics):
         '''
         true_negatives = self.true_negatives(truth, test)
         false_positives = self.false_positives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': true_negatives['overall'] + false_positives['overall'],
+        out_dict: CountDict = {'overall': true_negatives['overall'] + false_positives['overall'],
                                             'relationships': {rel: true_negatives['relationships'].get(rel, 0) + false_positives['relationships'].get(rel, 0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
@@ -501,7 +490,7 @@ class FalsePositiveRate(Statistics):
     '''
 
     @override
-    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the False Positive Rate. This is done by calculating the amount of False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -520,7 +509,7 @@ class FalsePositiveRate(Statistics):
         return self.false_positives(truth, test)
 
     @override
-    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for the False Positive Rate. This is done by adding True Negatives and False Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -538,7 +527,7 @@ class FalsePositiveRate(Statistics):
         '''
         false_positives = self.false_positives(truth, test)
         true_negatives = self.true_negatives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': false_positives['overall'] + true_negatives['overall'],
+        out_dict: CountDict = {'overall': false_positives['overall'] + true_negatives['overall'],
                                             'relationships': {rel: false_positives['relationships'].get(rel, 0) + true_negatives['relationships'].get(rel, 0) for rel in self._get_predicate_union(truth, test)}}
         return out_dict
 
@@ -557,7 +546,7 @@ class FalseNegativeRate(Statistics):
     '''
 
     @override
-    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the False Negative Rate. This is done by calculating the amount of False Negatives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -576,7 +565,7 @@ class FalseNegativeRate(Statistics):
         return self.false_negatives(truth, test)
 
     @override
-    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> Statistics.CountDict:
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for the False Negative Rate. This is done by adding False Negatives and True Positives.
 
         This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
@@ -594,6 +583,6 @@ class FalseNegativeRate(Statistics):
         '''
         false_negatives = self.false_negatives(truth, test)
         true_positives = self.true_positives(truth, test)
-        out_dict: Statistics.CountDict = {'overall': false_negatives['overall'] + true_positives['overall'],
+        out_dict: CountDict = {'overall': false_negatives['overall'] + true_positives['overall'],
                                             'relationships': {rel: false_negatives['relationships'][rel] + true_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict

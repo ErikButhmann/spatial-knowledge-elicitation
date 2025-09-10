@@ -6,12 +6,12 @@ from typing import override
 import numpy as np
 import networkx as nx
 
-from src.evaluation.eval_report import EvalReport
-from src.evaluation.interfaces import ModelEvaluation
+from src.evaluation.eval_data_types import EvalReport
+from src.evaluation.interfaces import ModelComparison
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 
-class GraphSimilarity(ModelEvaluation, ABC):
-    '''Implementation of the ModelEvaluation interface. Provides a skeleton algorithm to calculate different graph similarities
+class GraphSimilarity(ModelComparison, ABC):
+    '''Implementation of the ModelComparison interface. Provides a skeleton algorithm to calculate different graph similarities
     like DeltaCon or Differences in Volume for each predicate of a TripleContainer and overall for the whole Container. For
     this purpose, subclasses have to implement how the calculation of the similarity between two Graphs work. In addition,
     this class provides a default implementation of how the aggregation of graph similarities for different relationships /
@@ -83,6 +83,12 @@ class GraphSimilarity(ModelEvaluation, ABC):
         '''
         # sum up all triples from both TripleContainers
         count_all_triples = len(tc1.get_model_triples()) + len(tc2.get_model_triples())
+        if count_all_triples == 0:
+            # this is the csae if we compare two triple lists which are both empty (i.e. they have no triples)
+            # these triple lists represent the same model and are therefore completely equal
+            # this is why we return an aggregated comparison value of 1
+            return 1
+
         agg_sim = 0.0
         for rel, sim in similarities.items():
             # using get-method to provide empty set if the relationship does not exist in one of the TripleContainers
@@ -108,7 +114,8 @@ class GraphSimilarity(ModelEvaluation, ABC):
                         for the comparison of both models in total. 'relationships' provides a dict that has a comparison-value for each relationship
                         (the keys in this dict). Often the overall-value will be the result of an aggregation of the single relationship-values.
                         Depending on the implementation the dict will contain all relationships / predicates from both input TripleContainers or
-                        only the relationships / predicates from tc1 (the true model).
+                        only the relationships / predicates from tc1 (the true model). 'eval_name' provides the name of the evaluation technique used for the
+                        associated results.
         '''
         # helper-function for creating a default empty graph
         def create_edgeless_digraph(entities: set[str]):
@@ -131,7 +138,7 @@ class GraphSimilarity(ModelEvaluation, ABC):
 
 
 class DeltaCon(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating the graph similarity metric DeltaCon via the compare_models() method.
+    '''Implementation of the ModelComparison interface. Allows calculating the graph similarity metric DeltaCon via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
     Higher values of the compare_models() method indicate a greater similarity.
     This implementation of DeltaCon is strongly inspired by the implementation of DeltaCon in the netrd-package
@@ -184,7 +191,7 @@ class DeltaCon(GraphSimilarity):
         L2 = nx.laplacian_matrix(g2, nodelist=sorted_nodes).toarray()
         D2 = L2 + A2
 
-        # calculating epsilon like stated in Koutra et al. 2013
+        # calculating epsilon like stated in Koutra et al. 2013 (table 1)
         # epsilon is a measure for the influence of neighboring nodes
         eps_1 = 1 / (1 + np.max(D1))
         eps_2 = 1 / (1 + np.max(D2))
@@ -205,7 +212,7 @@ class DeltaCon(GraphSimilarity):
 
 
 class EdgeCountDifference(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating the difference between the amount of edges
+    '''Implementation of the ModelComparison interface. Allows calculating the difference between the amount of edges
     via the compare_models() method. Overrides the default calculation of an overall value with summing up the count
     of edges from all graphs.
     Higher values of the compare_models() method indicate a lower similarity.
@@ -228,7 +235,10 @@ class EdgeCountDifference(GraphSimilarity):
             (float): the aggregation of the similarities, providing an overall measure for the comparison of both TripleContainers.
         '''
         if len(similarities) == 0:
-            return inf
+            # if the similarities dict is empty there are no relationships in either of the two input triplecontainers
+            # i.e. the triple containers are equal because they do not have any triples and therefore represent the same model
+            # equal models get the value 0 for this comparison method
+            return 0
         return sum(similarities.values())
 
     @override
@@ -248,7 +258,7 @@ class EdgeCountDifference(GraphSimilarity):
 
 
 class Jaccard(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating the Jaccard-Similarity via the compare_models() method.
+    '''Implementation of the ModelComparison interface. Allows calculating the Jaccard-Similarity via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
     Higher values of the compare_models() method indicate a greater similarity.
     '''
@@ -273,7 +283,7 @@ class Jaccard(GraphSimilarity):
 
 
 class Euclidean(GraphSimilarity):
-    '''Implementation of the ModelEvaluation interface. Allows calculating graph similarity values based on the euclidean distance of
+    '''Implementation of the ModelComparison interface. Allows calculating graph similarity values based on the euclidean distance of
     the adjacency matrices via the compare_models() method.
     Uses the default calculation of an overall value (weighted sum based on amount of triples).
     Higher values of the compare_models() method indicate a greater similarity.

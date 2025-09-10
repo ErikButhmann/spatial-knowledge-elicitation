@@ -1,7 +1,6 @@
 import pytest
 from pytest_lazy_fixtures import lf
 from copy import deepcopy
-from math import inf
 
 from networkx import DiGraph
 from networkx.utils import graphs_equal
@@ -37,6 +36,14 @@ def graph_edgeless() -> DiGraph:
     mygraph: DiGraph = DiGraph()
     mygraph.add_nodes_from({'A', 'C', 'B'})
     return mygraph
+
+@pytest.fixture
+def graph_nodeless() -> DiGraph:
+    '''graph without any nodes
+    '''
+    mygraph: DiGraph = DiGraph()
+    return mygraph
+
 
 @pytest.fixture
 def triple_list1() -> TripleList[Triple]:
@@ -98,6 +105,14 @@ def triple_list6() -> TripleList[BoolTriple]:
     return TripleList[BoolTriple](triples=[triple1, triple2, triple3, triple4, triple5, triple6, triple7])
 
 @pytest.fixture
+def triple_list7() -> TripleList[Triple]:
+    '''test empty triple list
+    '''
+    return TripleList[Triple](triples=[])
+
+
+
+@pytest.fixture
 def dist_dict_1() -> dict[str, float]:
     return {'within': 2, 'disjoint': 1}
 
@@ -127,49 +142,49 @@ def dist_dict_6() -> dict[str, float]:
                                           (lf('triple_list1'), lf('triple_list1'), lf('dist_dict_2'), 2),
                                           (lf('triple_list1'), lf('triple_list1'), lf('dist_dict_3'), 3),
                                           (lf('triple_list1'), lf('triple_list1'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list1'), lf('triple_list1'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list1'), lf('triple_list1'), lf('dist_dict_5'), 0),
                                           (lf('triple_list1'), lf('triple_list1'), lf('dist_dict_6'), 1),
                                           (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_1'), 3),
                                           (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_2'), 2),
                                           (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_3'), 3),
                                           (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_5'), 0),
                                           (lf('triple_list1'), lf('triple_list2'), lf('dist_dict_6'), 1),
                                           (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_1'), 3),
                                           (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_2'), 2),
                                           (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_3'), 3),
                                           (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_5'), 0),
                                           (lf('triple_list1'), lf('triple_list3'), lf('dist_dict_6'), 1),
                                           (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_1'), 3),
                                           (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_2'), 2),
                                           (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_3'), 3),
                                           (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_5'), 0),
                                           (lf('triple_list1'), lf('triple_list4'), lf('dist_dict_6'), 1),
                                           (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_1'), 3),
                                           (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_2'), 2),
                                           (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_3'), 3),
                                           (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_5'), 0),
                                           (lf('triple_list6'), lf('triple_list6'), lf('dist_dict_6'), 1),
                                           (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_1'), 3),
                                           (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_2'), 2),
                                           (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_3'), 3),
                                           (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_5'), 0),
                                           (lf('triple_list6'), lf('triple_list2'), lf('dist_dict_6'), 1),
                                           (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_1'), 3),
                                           (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_2'), 2),
                                           (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_3'), 3),
                                           (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_5'), 0),
                                           (lf('triple_list6'), lf('triple_list3'), lf('dist_dict_6'), 1),
                                           (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_1'), 3),
                                           (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_2'), 2),
                                           (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_3'), 3),
                                           (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_4'), 2),
-                                          (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_5'), inf),
+                                          (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_5'), 0),
                                           (lf('triple_list6'), lf('triple_list4'), lf('dist_dict_6'), 1)])
 def test_aggregate(tc1, tc2, dist, expected):
     my_ecd = EdgeCountDifference()
@@ -183,7 +198,10 @@ def test_aggregate(tc1, tc2, dist, expected):
                                             (lf('graph2'), lf('graph3'), 2),
                                             (lf('graph3'), lf('graph2'), 2),
                                             (lf('graph1'), lf('graph_edgeless'), 3),
-                                            (lf('graph_edgeless'), lf('graph1'), 3)])
+                                            (lf('graph_edgeless'), lf('graph1'), 3),
+                                            (lf('graph1'), lf('graph_nodeless'), 3),
+                                            (lf('graph2'), lf('graph_nodeless'), 4),
+                                            (lf('graph3'), lf('graph_nodeless'), 2)])
 def test_similarity(g1,g2,expected):
     my_ecd = EdgeCountDifference()
     assert my_ecd.similarity(g1, g2) == pytest.approx(expected)
@@ -200,7 +218,11 @@ def test_similarity(g1,g2,expected):
                                               (lf('triple_list2'), lf('triple_list6'), {'within': 2, 'disjoint': 1}),
                                               (lf('triple_list6'), lf('triple_list3'), {'within': 2, 'disjoint': 0, 'crosses': 2}),
                                               (lf('triple_list3'), lf('triple_list6'), {'within': 2, 'disjoint': 0, 'crosses': 2}),
-                                              (lf('triple_list4'), lf('triple_list6'), {'within': 2, 'disjoint': 3, 'crosses': 2})])
+                                              (lf('triple_list4'), lf('triple_list6'), {'within': 2, 'disjoint': 3, 'crosses': 2}),
+                                              (lf('triple_list1'), lf('triple_list7'), {'within': 2, 'disjoint': 3}),
+                                              (lf('triple_list2'), lf('triple_list7'), {'within': 4, 'disjoint': 2}),
+                                              (lf('triple_list3'), lf('triple_list7'), {'disjoint': 3, 'crosses': 2}),
+                                              (lf('triple_list7'), lf('triple_list7'), {})])
 def test_compare_models_relationships(tc1, tc2, expected):
     my_ecd = EdgeCountDifference()
     assert my_ecd.compare_models(tc1, tc2).relationships == pytest.approx(expected)
@@ -217,7 +239,11 @@ def test_compare_models_relationships(tc1, tc2, expected):
                                               (lf('triple_list2'), lf('triple_list6'), 3),
                                               (lf('triple_list6'), lf('triple_list3'), 4),
                                               (lf('triple_list3'), lf('triple_list6'), 4),
-                                              (lf('triple_list4'), lf('triple_list6'), 7)])
+                                              (lf('triple_list4'), lf('triple_list6'), 7),
+                                              (lf('triple_list1'), lf('triple_list7'), 5),
+                                              (lf('triple_list2'), lf('triple_list7'), 6),
+                                              (lf('triple_list3'), lf('triple_list7'), 5),
+                                              (lf('triple_list7'), lf('triple_list7'), 0)])
 def test_compare_models_overall(tc1, tc2, expected):
     my_ecd = EdgeCountDifference()
     assert my_ecd.compare_models(tc1, tc2).overall == pytest.approx(expected)

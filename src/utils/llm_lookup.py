@@ -25,7 +25,7 @@ LLM_LOOKUP = {
     'gemma-3-27b-it': {
         'api_name': 'gemma-3-27b-it',
         'concrete_model_name': 'gemma-3-27b-it',
-        'label_name': 'Gemma 3 27b Instruct'
+        'label_name': 'Gemma 3 27b'
     },
     'gpt-4.1-mini': {
         'api_name': 'gpt-4.1-mini-2025-04-14',

@@ -586,3 +586,58 @@ class FalseNegativeRate(Statistics):
         out_dict: CountDict = {'overall': false_negatives['overall'] + true_positives['overall'],
                                             'relationships': {rel: false_negatives['relationships'][rel] + true_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
         return out_dict
+
+
+class F1(Statistics):
+    '''Subclass of Statistics that implements the calculation of the F1-score (F-Measure). Implements the numerator and denominator method
+    for this purpose. F1-scores can be calculated by using the compare_models method.
+
+    The F1-Score represents the harmonic mean between precision and recall. I.e. F1= 2 * Precision * Recall / (Precision + Recall).
+    This can be transformed to: F1=2*TP / (2*TP + FP + FN).
+    Higher values describe good performances, lower values describe bad performances.
+
+    Reference:
+        Tharwat, Alaa (2021): Classification assessment methods. In: ACI 17 (1), S. 168–192. DOI: 10.1016/j.aci.2018.08.003.
+    '''
+
+    def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
+        '''Calculate the numerator for the F1-Score. This is done by doubling the true positives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the numerator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the
+                                            true model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        true_positives = self.true_positives(truth, test)
+        return {'overall': 2*true_positives['overall'], 'relationships': {rel: 2*true_positives['relationships'][rel] for rel in truth.get_model_predicates()}}
+
+    def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
+        '''Calculate the denominator for the F1-Score. This is done by doubling the true positive value and adding
+        false positives and false negatives.
+
+        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+
+        Args:
+            truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
+            test (TripleContainer[AbstractTriple]):   the model perceived as test. This model will be tested against the true model.
+
+        Returns:
+            dict[str, int|dict[str, int]]:  resulting values of the denominator calculation. The resulting dict has two entries: the 'overall'-key
+                                            provides a value for the comparison of both models in total. The 'relationships'-key provides
+                                            another dict that has a value for each relationship (the keys in this dict) of the union of the
+                                            true and test model. Often the overall-value will be the result of an aggregation of the single
+                                            relationship-values.
+        '''
+        true_positives = self.true_positives(truth, test)
+        false_positives = self.false_positives(truth, test)
+        false_negative = self.false_negatives(truth, test)
+        return {'overall': 2* true_positives['overall'] + false_positives['overall'] + false_negative['overall'],
+                'relationships': {rel: 2* true_positives['relationships'].get(rel,0) + false_positives['relationships'].get(rel,0) + false_negative['relationships'].get(rel,0) for rel in self._get_predicate_union(truth, test)}}

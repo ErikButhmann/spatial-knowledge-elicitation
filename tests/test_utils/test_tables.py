@@ -107,13 +107,13 @@ def expected_table_accuracy_precision_mean_overall() -> list[str]:
 @pytest.fixture
 def expected_table_accuracy_precision_stdev_overall() -> list[str]:
     return [
-        '\\begin{tabular}{llll} \n',
+        '\\begin{tabular}{llllll} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.012} & None \\\\\n',
-        ' & Qwen3 235b a22b & 0.285 & \\textbf{0.148} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.346 & 0.458 \\\\\n',
-        ' & Qwen3 235b a22b & 0.124 & 0.224 \\\\\n',
+        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{Accuracy} & \\multicolumn{2}{c}{Precision} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & $\\pm$ 0.012 & None & $\\pm$ None \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.968} & $\\pm$ 0.285 & 0.578 & $\\pm$ 0.148 \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.235 & $\\pm$ 0.346 & 0.987 & $\\pm$ 0.458 \\\\\n',
+        ' & Qwen3 235b a22b & 0.769 & $\\pm$ 0.124 & \\textbf{0.988} & $\\pm$ 0.224 \\\\\n',
         '\\bottomrule\n',
         '\\end{tabular}'
     ]
@@ -191,27 +191,23 @@ def eval_results_folder(tmp_path, prompt_llm_names, eval_results) -> Path:
 
 
 # tests
-@pytest.mark.parametrize('eval_tech,stat_meas,rela,expected', [([Accuracy], 'mean', 'overall', lf('expected_table_accuracy_mean_overall')),
-                                                               ([Accuracy, Precision], 'mean', 'overall', lf('expected_table_accuracy_precision_mean_overall')),
-                                                               ([Accuracy, Precision], 'std_dev', 'overall', lf('expected_table_accuracy_precision_stdev_overall')),
-                                                               ([Accuracy], 'mean', 'within', lf('expected_table_accuracy_mean_within')),
-                                                               ([Accuracy, Precision], 'mean', 'disjoint', lf('expected_table_accuracy_precision_mean_disjoint')),
-                                                               ([FalsePositiveRate], 'mean', 'overall', lf('expected_table_fpr_mean_overall')),
-                                                               ([FalsePositiveRate, Accuracy], 'mean', 'overall', lf('expected_table_fpr_accuracy_mean_overall'))])
-def test_create_rq1_table(eval_results_folder, eval_tech, stat_meas, rela, expected):
-    create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = eval_tech, statistical_measure=stat_meas, relationship=rela)
+@pytest.mark.parametrize('eval_tech,print_std_dev,rela,expected', [([Accuracy], False, 'overall', lf('expected_table_accuracy_mean_overall')),
+                                                               ([Accuracy, Precision], False, 'overall', lf('expected_table_accuracy_precision_mean_overall')),
+                                                               ([Accuracy, Precision], True, 'overall', lf('expected_table_accuracy_precision_stdev_overall')),
+                                                               ([Accuracy], False, 'within', lf('expected_table_accuracy_mean_within')),
+                                                               ([Accuracy, Precision], False, 'disjoint', lf('expected_table_accuracy_precision_mean_disjoint')),
+                                                               ([FalsePositiveRate], False, 'overall', lf('expected_table_fpr_mean_overall')),
+                                                               ([FalsePositiveRate, Accuracy], False, 'overall', lf('expected_table_fpr_accuracy_mean_overall'))])
+def test_create_rq1_table(eval_results_folder, eval_tech, print_std_dev, rela, expected):
+    create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
     with open(eval_results_folder / 'tmp_out.tex', mode='r') as f:
         file_lines = f.readlines()
     assert expected == file_lines
 
 def test_output_folder_exception(eval_results_folder):
     with pytest.raises(ValueError):
-        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out', eval_techniques = [Accuracy], statistical_measure='mean', relationship='overall')
-
-def test_statistical_measure_exception(eval_results_folder):
-    with pytest.raises(AttributeError):
-        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = [Accuracy], statistical_measure='something_wrong', relationship='overall')
+        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out', eval_techniques = [Accuracy], print_std_dev=False, relationship='overall')
 
 def test_relationship_exception(eval_results_folder):
     with pytest.raises(KeyError):
-        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = [Accuracy], statistical_measure='mean', relationship='something_wrong')
+        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = [Accuracy], print_std_dev=False, relationship='something_wrong')

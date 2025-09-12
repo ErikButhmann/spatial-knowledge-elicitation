@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Type, TypedDict
 from math import ceil
@@ -284,19 +285,31 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelComparison], y_axis: T
     plt.show()
 
 
-def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[ModelComparison], eval_technique_lower: Type[ModelComparison], relationship: str = 'overall') -> None:
+def draw_rq2_rq3_heatmap(root_folder: Path,
+                         rq: str,
+                         eval_technique_upper: Type[ModelComparison],
+                         eval_technique_lower: Type[ModelComparison],
+                         relationship: str = 'overall',
+                         prompts: list[str] = []) -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
 
     Args:
         root_folder (Path):                             path to the root folder where elicitation results and evaluation results are stored
         rq (str):                                       name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
-                                                        Depending on the choice other datasets will be plotted.
+                                                        Depending on the choice other datasets will be plotted. 'rq3' compare LLMs' responses
+                                                        with ech other, 'rq2' compares results for different prompt types.
         eval_technique_upper (Type[ModelComparison]):   the evaluation method which results should be plotted in the upper triangle of the matrix
         eval_technique_lower (Type[ModelComparison]):   the evaluation method which results should be plotted in the lower triangle of the matrix
         relationship (str):                             denotes the relation to build the table for. If not specified 'overall' is used as
                                                         a default resulting in a heatmap with the overall values.
+        prompts (list[str]):                            list of prompts to use in the visualization. Default is an empty list. This means that
+                                                        all prompts that exist in the given root-folder will be used. The prompt names must match
+                                                        the prompt names used during elicitation.
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
+    if len(prompts) != 0:
+        prompt_names = prompts
+        prompt_names.sort()
 
     # settings depending on research question
     if rq == 'rq2':
@@ -313,7 +326,8 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
     # gathering data
     # each llm name holds an array. Each row and each column holds values for the comparison values of the prompt types
     # prompt types are sorted alphabetically, therefore we have to take care that we insert data at the correct indeces in the array
-    data_dict: dict[str, np.ndarray] = {name: np.ones(shape=(index_count, index_count)) for name in subplot_names}
+    mean_dict: dict[str, np.ndarray] = {name: np.ones(shape=(index_count, index_count)) for name in subplot_names}
+    std_dev_dict: dict[str, np.ndarray] = {name: np.zeros(shape=(index_count, index_count)) for name in subplot_names}
     for name in subplot_names:
         current_path = root_folder / 'evaluation' / rq / name
         for file_path in current_path.iterdir():
@@ -340,9 +354,11 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
 
             # inserting value into array. We have to distinguish overall case or special relationship case
             if relationship == 'overall':
-                val = eval.mean.overall
+                mean_val = eval.mean.overall
+                std_dev_val = eval.std_dev.overall
             else:
-                val = eval.mean.relationships[relationship]
+                mean_val = eval.mean.relationships[relationship]
+                std_dev_val = eval.std_dev.relationships[relationship]
 
             # we have to check which eval technique the values come from to place the value in
             # the correct part of the matrix (upper or lower triangle)
@@ -354,9 +370,11 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
             if index1 < index2:
                 index1, index2 = index2, index1
             if eval.eval_name == eval_technique_upper.__name__:
-                data_dict[name][index2, index1] = val
+                mean_dict[name][index2, index1] = mean_val
+                std_dev_dict[name][index2, index1] = std_dev_val
             if eval.eval_name == eval_technique_lower.__name__:
-                data_dict[name][index1, index2] = val
+                mean_dict[name][index1, index2] = mean_val
+                std_dev_dict[name][index1, index2] = std_dev_val
 
 
     ## actual plotting
@@ -392,7 +410,7 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
         # creating masked array to prevent ones being colored
         # masked_array = np.ma.masked_where(data_dict[name] == 1.0, data_dict[name])
         # we need to save the returned image in im to be able to construct a colorbar later
-        im = current_axes.imshow(data_dict[name], cmap='Blues', norm=shared_norm)
+        im = current_axes.imshow(mean_dict[name], cmap='Blues', norm=shared_norm)
 
         # setting ticks and adding labels
         # if the subplot is not at the edges of the super-plot we do not draw ticks since there will
@@ -411,8 +429,15 @@ def draw_rq2_rq3_heatmap(root_folder: Path, rq: str, eval_technique_upper: Type[
         # setting numbers as text in cells
         for i in range(index_count):
             for j in range(index_count):
-                current_val = round(data_dict[name][i, j], 2)
-                current_axes.text(j, i, current_val, ha="center", va="center", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
+                current_mean_val = round(mean_dict[name][i, j], 2)
+                current_std_dev_val = round(std_dev_dict[name][i, j], 2)
+                # add plus minus symbol if u want
+                # std_dev_text = r'$\pm$ ' + str(current_std_dev_val)
+
+                # adding mean text labels in bold at top in cells
+                # adding std-dev in leight at bottom of cells
+                current_axes.text(j, i, current_mean_val, ha="center", va="bottom", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
+                current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='w', fontsize='small', weight='ultralight', path_effects=[withStroke(linewidth=2, foreground="black")])
 
         # adding llm or prompt name as subtitle
         if rq=='rq2':

@@ -49,37 +49,17 @@ def create_rq1_table(root_folder: Path,
             for eval in eval_technique_names:
                 eval_result = EvalSerialization.load(str(root_folder / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval + '_' + prompt_name + '_' + llm_name + '.json')))
                 if relationship == 'overall':
-                    mean_val = getattr(eval_result.mean, relationship)
-                    std_dev_val = getattr(eval_result.std_dev, relationship)
+                    mean_val = round_value(getattr(eval_result.mean, relationship), round_decimal)
+                    std_dev_val = round_value(getattr(eval_result.std_dev, relationship), round_decimal)
                 else:
                     # if the table is requested for a specific relation we first have to access the relationships mapping
-                    mean_val = eval_result.mean.relationships[relationship]
-                    std_dev_val = eval_result.std_dev.relationships[relationship]
-
-                # round values and take care for possible Nones
-                if mean_val is not None:
-                    mean_val = round(mean_val, round_decimal)
-                if std_dev_val is not None:
-                    std_dev_val = round(std_dev_val, round_decimal)
+                    mean_val = round_value(eval_result.mean.relationships[relationship], round_decimal)
+                    std_dev_val = round_value(eval_result.std_dev.relationships[relationship], round_decimal)
 
                 # append to value list
                 data_dict[eval].append((mean_val, std_dev_val))
     
     # get indexes with best values
-    def get_best_value_index(eval: str, value_list: list[tuple[float|None, float|None]]) -> list[int]:
-        '''helper function that provides a list with the indexes of the best mean values.
-        Note that for some evaluation methods the smallest value is the best value while for
-        other methods the largest value is the best if statistical measure is 'mean'.
-        If the statistical measure is 'std_dev' the smallest value is always the best.
-        '''
-        if eval.startswith('False'):
-            value_list_rep = [999 if val[0] is None else val[0] for val in value_list]
-            min_val = min(value_list_rep)
-            return [index for index, val in enumerate(value_list_rep) if val == min_val]
-        else:
-            value_list_rep = [-999 if val[0] is None else val[0] for val in value_list]
-            max_val = max(value_list_rep)
-            return [index for index, val in enumerate(value_list_rep) if val == max_val]
     best_value_index: dict[str, list[int]] = {eval:get_best_value_index(eval, value_list) for eval, value_list in data_dict.items()}
 
     ### create string with table
@@ -145,3 +125,181 @@ def create_rq1_table(root_folder: Path,
     ### write table to file
     with open(output_location, mode='w') as f:
         f.write(table)
+
+
+def create_consistency_table(root_folder: Path, 
+                            output_location: Path,
+                            print_std_dev: bool = True,
+                            round_decimal: int = 2,
+                            prompts: list[str] = []) -> None:
+    '''Creates a latex table that gives and overview of the consistency results. Therefore, it accesses
+    consistency results of the conditional violation metric. Prints mean valus and standard deviations by
+    default. Uses all relationships and the overall value.
+
+    Args:
+        root_folder (Path):                             path to the root folder where elicitation results
+                                                        and evaluation results are stored
+        output_location (Path):                         the output file to store the table. Must end with .tex
+        print_std_dev (bool):                           if standard deviation values should be printed in addition
+                                                        to the mean values for each relationship
+        round_decimal (int)                             decimal digit to round to
+        prompts (list[str]):                            list of prompts to use in the table. Default is an empty list.
+                                                        This means that all prompts that exist in the given root-folder
+                                                        will be used. The prompt names must match the prompt names used
+                                                        during elicitation.
+    '''
+    if not str(output_location.parts[-1]).endswith('.tex'):
+        raise ValueError('Output file for table must be a .tex file.')
+
+    # get names of prompts, llms, and eval-techniques
+    # prompt and llm names are sorted
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
+    if len(prompts) != 0:
+        prompt_names = prompts
+        prompt_names.sort()
+    
+    ## load the data from the eval results
+    # data_dict is a dictionary which holds a list of tuples for each relationship
+    # each tuple represents the mean and the standard deviation value. First entry is mean
+    # second entry is std_dev. The value pairs are ordered based on llm-order
+    data_dict: dict[str, list[tuple[float|None, float|None]]] = {}
+    for prompt_name in prompt_names:
+        for llm_name in llm_names:
+            eval_result = EvalSerialization.load(str(root_folder / 'evaluation' / 'consistency' / prompt_name / llm_name / ('ConditionalViolation_' + prompt_name + '_' + llm_name + '.json')))
+            
+            # adding overall values
+            overall_mean_val = round_value(eval_result.mean.overall, round_decimal)
+            overall_std_dev_val = round_value(eval_result.std_dev.overall, round_decimal)
+
+            if 'overall' not in data_dict.keys():
+                data_dict['overall'] = [(overall_mean_val, overall_std_dev_val)]
+            else:
+                data_dict['overall'].append((overall_mean_val, overall_std_dev_val))
+            
+            # adding relationship values
+            for rela_name in eval_result.mean.relationships:
+                rela_mean_val = round_value(eval_result.mean.relationships[rela_name], round_decimal)
+                rela_std_dev_val = round_value(eval_result.std_dev.relationships[rela_name], round_decimal)
+                if rela_name not in data_dict.keys():
+                    data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val)]
+                else:
+                    data_dict[rela_name].append((rela_mean_val, rela_std_dev_val))
+
+    # get indexes with best values
+    best_value_index: dict[str, list[int]] = {rela_name:get_best_value_index('ConditionalViolation', value_list) for rela_name, value_list in data_dict.items()}
+
+    ### create string with table
+    # in the result we want to have each llm name for each prompt type (if we use more than one prompt)
+    # therefore we multiply the llm names with the len of the prompt names list
+    # the length of the resulting list must be the same as each list length in the data dict since each entry
+    # in these lists corresponds to one llm
+    llm_names_table_entries = llm_names * len(prompt_names)
+    for rela, data_list in data_dict.items():
+        if not len(data_list) == len(llm_names_table_entries):
+            # maybe this case is impossible, but keeping it for security
+            raise AssertionError('Number of llm name rows {} does not match number of data rows {} for relationship {}'.format(len(llm_names_table_entries), len(data_list), rela))
+    
+    # creating list with names of relationships. These will be used as column headers
+    rela_names = ['overall']
+    data_dict_keys = set(data_dict.keys())
+    data_dict_keys.remove('overall')
+    rela_names.extend(sorted(data_dict_keys))
+
+    # first table rows
+    if print_std_dev:
+        # we have two cols for each metric (one mean and one std_dev)
+        col_count = 2+(2*len(rela_names))
+    else:
+        # only one col for each metric
+        col_count = 2+len(rela_names)
+    table = '\\begin{{tabular}}{{{}}} \n\\toprule \n'.format('l'*col_count)
+
+    # adding column headers. We have to use multicolumn if we want to show mean and std_dev
+    if print_std_dev:
+        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join(['\\multicolumn{2}{c}{' + rela_name + '}' for rela_name in rela_names]) + ' \\\\'
+    else:
+        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join([rela_name for rela_name in rela_names]) + ' \\\\'
+
+    for row, llm_name in enumerate(llm_names_table_entries):
+        row_entry = ''
+        if row % len(llm_names) == 0:
+            # inserting multirow to avoid repeats of prompty types
+            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{4em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
+        else:
+            row_entry += '\n'
+
+        # adding current llm_name
+        row_entry += ' & ' + LLM_LOOKUP[llm_name]['label_name'] + ' '
+
+        # adding evaluation result, adding bold if it is the best value
+        for rela_name in rela_names:
+            if row in best_value_index[rela_name]:
+                if print_std_dev:
+                    row_entry += '& \\textbf{{{mean}}} & $\\pm$ {std_dev} '.format(mean=data_dict[rela_name][row][0], std_dev=data_dict[rela_name][row][1])
+                else:
+                    row_entry += '& \\textbf{{{mean}}} '.format(mean=data_dict[rela_name][row][0])
+            else:
+                if print_std_dev:
+                    row_entry += '& {mean} & $\\pm$ {std_dev} '.format(mean=data_dict[rela_name][row][0], std_dev=data_dict[rela_name][row][1])
+                else:
+                    row_entry += '& {mean} '.format(mean=data_dict[rela_name][row][0])
+
+        # adding line ending
+        row_entry += '\\\\'
+
+        table = table + row_entry
+    
+    table += '\n\\bottomrule\n\\end{tabular}'
+
+
+    ### write table to file
+    with open(output_location, mode='w') as f:
+        f.write(table)
+
+
+def round_value(val: float|None, round_decimal: int) -> float|None:
+    '''Helper function for table creation. Reduces number of lines in table functions.
+    Rounds a given float to the specified decimal digit. Checks if the float is None first
+    and returns None if the float is None.
+
+    Args:
+        val (float): the value to round
+        round_decimal (int): the decimal digit to round to
+
+    Returns:
+        (float|None): the rounded float or None if the input float was None
+    '''
+    if val is None:
+        return val
+    else:
+        return round(val, round_decimal)
+
+
+def get_best_value_index(eval: str, value_list: list[tuple[float|None, float|None]]) -> list[int]:
+    '''helper function that provides a list with the indexes of the best mean values.
+    Note that for some evaluation methods the smallest value is the best value while for
+    other methods the largest value is the best if statistical measure is 'mean'.
+
+    Args:
+        eval (str):                                         name of the evaluation metric that calculated
+                                                            the values in value_list. This influences if
+                                                            small or high values are recognized as the best
+                                                            values (e.g. for metrics starting with 'False'
+                                                            the best values will be a small value)
+        value_list (list[tuple[float|None, float|None]]):   list of tuples. The first entry of the tuples
+                                                            is the mean value, the second entry is the standard
+                                                            deviation.
+
+    Returns:
+        (list[int]): list of integers. The integers are the indeces of the best values.
+                     Often this list might have a lenght of one since there is only one best value
+                     but for ties all indeces of the best values are returned
+    '''
+    if eval.startswith('False') or eval.startswith('ConditionalViolation'):
+        value_list_rep = [999 if val[0] is None else val[0] for val in value_list]
+        min_val = min(value_list_rep)
+        return [index for index, val in enumerate(value_list_rep) if val == min_val]
+    else:
+        value_list_rep = [-999 if val[0] is None else val[0] for val in value_list]
+        max_val = max(value_list_rep)
+        return [index for index, val in enumerate(value_list_rep) if val == max_val]

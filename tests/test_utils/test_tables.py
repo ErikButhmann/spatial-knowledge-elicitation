@@ -6,10 +6,10 @@ from pathlib import Path
 from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.statistics import Accuracy, FalsePositiveRate, Precision
 from src.serialization.result_serialization import EvalSerialization, ModelSource
-from src.utils.tables import create_rq1_table
+from src.utils.tables import create_rq1_table, create_consistency_table
 from src.utils.folder_system import create_folder_system
 
-# fixtures
+# general fixtures
 @pytest.fixture
 def prompt_llm_names() -> tuple[list[str], list[str]]:
     # prompts have strange names because create_rq1_table omits trailing characters to avoid
@@ -22,8 +22,10 @@ def dummy_model_source() -> ModelSource:
     '''
     return ModelSource(source_name='', prompt_type='')
 
+
+# rq1 table fixtures
 @pytest.fixture
-def eval_results(dummy_model_source) -> list[EvalSerialization]:
+def eval_results_rq1(dummy_model_source) -> list[EvalSerialization]:
     '''structure of EvalSerializations to save and load
     '''
     eval_acc_1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
@@ -175,7 +177,7 @@ def expected_table_fpr_accuracy_mean_overall() -> list[str]:
     ]
 
 @pytest.fixture
-def eval_results_folder(tmp_path, prompt_llm_names, eval_results) -> Path:
+def eval_results_folder_rq1(tmp_path, prompt_llm_names, eval_results_rq1) -> Path:
     '''saves needed eval results in needed path and returns it
     '''
     # creating folder structure
@@ -185,7 +187,7 @@ def eval_results_folder(tmp_path, prompt_llm_names, eval_results) -> Path:
     for prompt_name in prompt_llm_names[0]:
         for llm_name in prompt_llm_names[1]:
             for _ in range(3):
-                eval_results[i].save(str(tmp_path / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval_results[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
+                eval_results_rq1[i].save(str(tmp_path / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval_results_rq1[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
                 i +=1
     return tmp_path
 
@@ -198,16 +200,109 @@ def eval_results_folder(tmp_path, prompt_llm_names, eval_results) -> Path:
                                                                ([Accuracy, Precision], False, 'disjoint', lf('expected_table_accuracy_precision_mean_disjoint')),
                                                                ([FalsePositiveRate], False, 'overall', lf('expected_table_fpr_mean_overall')),
                                                                ([FalsePositiveRate, Accuracy], False, 'overall', lf('expected_table_fpr_accuracy_mean_overall'))])
-def test_create_rq1_table(eval_results_folder, eval_tech, print_std_dev, rela, expected):
-    create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
-    with open(eval_results_folder / 'tmp_out.tex', mode='r') as f:
+def test_create_rq1_table(eval_results_folder_rq1, eval_tech, print_std_dev, rela, expected):
+    create_rq1_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out.tex', eval_techniques = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
+    with open(eval_results_folder_rq1 / 'tmp_out.tex', mode='r') as f:
         file_lines = f.readlines()
     assert expected == file_lines
 
-def test_output_folder_exception(eval_results_folder):
+def test_output_folder_exception(eval_results_folder_rq1):
     with pytest.raises(ValueError):
-        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out', eval_techniques = [Accuracy], print_std_dev=False, relationship='overall')
+        create_rq1_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out', eval_techniques = [Accuracy], print_std_dev=False, relationship='overall')
 
-def test_relationship_exception(eval_results_folder):
+def test_relationship_exception(eval_results_folder_rq1):
     with pytest.raises(KeyError):
-        create_rq1_table(root_folder = eval_results_folder, output_location = eval_results_folder / 'tmp_out.tex', eval_techniques = [Accuracy], print_std_dev=False, relationship='something_wrong')
+        create_rq1_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out.tex', eval_techniques = [Accuracy], print_std_dev=False, relationship='something_wrong')
+
+
+# consistency table fixtures
+@pytest.fixture
+def eval_results_consistency(dummy_model_source) -> list[EvalSerialization]:
+    '''structure of EvalSerializations to save and load
+    '''
+    eval1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='ConditionalViolation', overall=0.0123, relationships={'symmetry': 0.4356, 'invers': 0.11111}), 
+                              mean=EvalReport(eval_name='ConditionalViolation', overall=0.7758, relationships={'symmetry': 0.8888, 'invers': 0.5334}),
+                              pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
+    eval2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'symmetry': None, 'invers': None}), 
+                              mean=EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'symmetry': 0.2114, 'invers': 0.3121}),
+                              pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
+    eval3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='ConditionalViolation', overall=0.234, relationships={'symmetry': 0.8457, 'invers': 0.0247}), 
+                              mean=EvalReport(eval_name='ConditionalViolation', overall=0.487, relationships={'symmetry': 0.4457, 'invers': 0.3648}),
+                              pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
+    eval4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='ConditionalViolation', overall=0.2854, relationships={'symmetry': 0.2316, 'invers': 0.1458}), 
+                              mean=EvalReport(eval_name='ConditionalViolation', overall=0.968, relationships={'symmetry': 0.6478, 'invers': 0.5214}),
+                              pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
+    return [eval1, eval2, eval3, eval4]
+
+@pytest.fixture
+def expected_table_consistency() -> list[str]:
+    return [
+        '\\begin{tabular}{llllllll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{overall} & \\multicolumn{2}{c}{invers} & \\multicolumn{2}{c}{symmetry} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & $\\pm$ 0.012 & 0.533 & $\\pm$ 0.111 & 0.889 & $\\pm$ 0.436 \\\\\n',
+        ' & Qwen3 235b a22b & None & $\\pm$ None & \\textbf{0.312} & $\\pm$ None & \\textbf{0.211} & $\\pm$ None \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & $\\pm$ 0.234 & 0.365 & $\\pm$ 0.025 & 0.446 & $\\pm$ 0.846 \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 & $\\pm$ 0.285 & 0.521 & $\\pm$ 0.146 & 0.648 & $\\pm$ 0.232 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def expected_table_consistency_no_std_dev() -> list[str]:
+    return [
+        '\\begin{tabular}{lllll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & 0.533 & 0.889 \\\\\n',
+        ' & Qwen3 235b a22b & None & \\textbf{0.312} & \\textbf{0.211} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & 0.365 & 0.446 \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 & 0.521 & 0.648 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def expected_table_consistency_one_prompt() -> list[str]:
+    return [
+        '\\begin{tabular}{llllllll} \n',
+        '\\toprule \n',
+        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{overall} & \\multicolumn{2}{c}{invers} & \\multicolumn{2}{c}{symmetry} \\\\\\midrule\n',
+        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} & $\\pm$ 0.012 & 0.533 & $\\pm$ 0.111 & 0.889 & $\\pm$ 0.436 \\\\\n',
+        ' & Qwen3 235b a22b & None & $\\pm$ None & \\textbf{0.312} & $\\pm$ None & \\textbf{0.211} & $\\pm$ None \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabular}'
+    ]
+
+@pytest.fixture
+def eval_results_folder_consistency(tmp_path, prompt_llm_names, eval_results_consistency) -> Path:
+    '''saves needed eval results in needed path and returns it
+    '''
+    # creating folder structure
+    create_folder_system(tmp_path, prompt_llm_names[0], prompt_llm_names[1])
+    # saving eval serializations
+    i=0
+    for prompt_name in prompt_llm_names[0]:
+        for llm_name in prompt_llm_names[1]:
+            eval_results_consistency[i].save(str(tmp_path / 'evaluation' / 'consistency' / prompt_name / llm_name / (eval_results_consistency[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
+            i +=1
+    return tmp_path
+
+
+# tests
+@pytest.mark.parametrize('print_std_dev,prompts,expected', [(True, [], lf('expected_table_consistency')),
+                                                            (False, [], lf('expected_table_consistency_no_std_dev')),
+                                                            (True, ['prompt1Prompt'], lf('expected_table_consistency_one_prompt'))])
+def test_create_consistency_table(eval_results_folder_consistency, print_std_dev, prompts, expected):
+    create_consistency_table(root_folder = eval_results_folder_consistency, output_location = eval_results_folder_consistency / 'tmp_out.tex', print_std_dev=print_std_dev, round_decimal=3, prompts=prompts)
+    with open(eval_results_folder_consistency / 'tmp_out.tex', mode='r') as f:
+        file_lines = f.readlines()
+    assert expected == file_lines
+
+def test_consistency_output_folder_exception(eval_results_folder_consistency):
+    with pytest.raises(ValueError):
+        create_consistency_table(root_folder = eval_results_folder_consistency, output_location = eval_results_folder_consistency / 'tmp_out')

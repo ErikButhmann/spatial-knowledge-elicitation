@@ -407,7 +407,7 @@ def triple_list1_bool() -> TripleList[BoolTriple]:
 @pytest.fixture
 def triple_list2_bool() -> TripleList[BoolTriple]:
     '''same as triple_list2 but uses BoolTriples with some triples marked as false.
-    Should provide same results as triple_list1 since false Triples are not counted.
+    Should provide same results as triple_list2 since false Triples are not counted.
     '''
     triple1 = BoolTriple(triple=Triple(subject='A', predicate='within', object='B'), truthful=True)
     triple2 = BoolTriple(triple=Triple(subject='B', predicate='within', object='A'), truthful=True)
@@ -430,10 +430,12 @@ def elicitation_results1(triple_list1, triple_list2, triple_list3, triple_list4)
 @pytest.fixture
 def expected_eval_result1() -> dict[str, list[EvalReport]]:
     eval_name = 'DeltaCon'
-    return {'listA_listB': [EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.5443167563, relationships={'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017})]}
+    return {'listA_listA':[EvalReport(eval_name=eval_name, overall=0.4855776295, relationships={'within': 0.4790703096, 'disjoint': 0.4933864134})],
+            'listA_listB':[EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.5443167563, relationships={'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017})],
+            'listB_listB':[EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})]}
 
 @pytest.fixture
 def elicitation_results2(triple_list1, triple_list2, triple_list3, triple_list4) -> dict[str, list[TripleListSerialization[Triple]]]:
@@ -448,7 +450,8 @@ def elicitation_results2(triple_list1, triple_list2, triple_list3, triple_list4)
 @pytest.fixture
 def expected_eval_result2() -> dict[str, list[EvalReport]]:
     eval_name = 'DeltaCon'
-    return {'listA_listB': [
+    return {'listA_listA': [EvalReport(eval_name=eval_name, overall=0.4855776295, relationships={'within': 0.4790703096, 'disjoint': 0.4933864134})],
+            'listA_listB': [
                             EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=0.5443167563, relationships={'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
@@ -458,11 +461,13 @@ def expected_eval_result2() -> dict[str, list[EvalReport]]:
                             EvalReport(eval_name=eval_name, overall=0.8280592374,relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}), 
                             EvalReport(eval_name=eval_name, overall=1, relationships={'within': 1, 'disjoint': 1}),
                             EvalReport(eval_name=eval_name, overall=0.4952477317,relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})],
+            'listB_listB': [EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})],
             'listB_listC': [
                             EvalReport(eval_name=eval_name, overall=0.4952477317,relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=1, relationships={'disjoint': 1, 'crosses': 1}),
                             EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})]}
+                            EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})],
+            'listC_listC': [EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})]}
 
 @pytest.fixture
 def elicitation_results3(triple_list1, triple_list2, triple_list3) -> dict[str, list[TripleListSerialization[Triple]]]:
@@ -474,8 +479,10 @@ def elicitation_results3(triple_list1, triple_list2, triple_list3) -> dict[str, 
 @pytest.fixture
 def expected_eval_result3() -> dict[str, list[EvalReport]]:
     eval_name = 'DeltaCon'
-    return {'listA_listB': [EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})]}
+    return {'listA_listA': [EvalReport(eval_name=eval_name, overall=0.4855776295, relationships={'within': 0.4790703096, 'disjoint': 0.4933864134})],
+            'listA_listB': [EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
+                            EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})],
+            'listB_listB': []}
 
 @pytest.fixture
 def elicitation_results4(triple_list1_bool, triple_list2_bool, triple_list3, triple_list4) -> dict[str, list[TripleListSerialization[AbstractTriple]]]:
@@ -488,10 +495,12 @@ def elicitation_results4(triple_list1_bool, triple_list2_bool, triple_list3, tri
 @pytest.fixture
 def expected_eval_result4() -> dict[str, list[EvalReport]]:
     eval_name = 'DeltaCon'
-    return {'listA_listB': [EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
+    return {'listA_listA': [EvalReport(eval_name=eval_name, overall=0.4855776295, relationships={'within': 0.4790703096, 'disjoint': 0.4933864134})],
+            'listA_listB': [EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=0.5443167563, relationships={'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017})]}
+                            EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017})],
+            'listB_listB':[EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})]}
 
 @pytest.fixture
 def elicitation_results5(triple_list1_bool, triple_list2_bool, triple_list3, triple_list4) -> dict[str, list[TripleListSerialization[AbstractTriple]]]:
@@ -506,7 +515,8 @@ def elicitation_results5(triple_list1_bool, triple_list2_bool, triple_list3, tri
 @pytest.fixture
 def expected_eval_result5() -> dict[str, list[EvalReport]]:
     eval_name = 'DeltaCon'
-    return {'listA_listB': [
+    return {'listA_listA': [EvalReport(eval_name=eval_name, overall=0.4855776295, relationships={'within': 0.4790703096, 'disjoint': 0.4933864134})],
+            'listA_listB': [
                             EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=0.5443167563, relationships={'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
@@ -516,11 +526,13 @@ def expected_eval_result5() -> dict[str, list[EvalReport]]:
                             EvalReport(eval_name=eval_name, overall=0.8280592374,relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}), 
                             EvalReport(eval_name=eval_name, overall=1, relationships={'within': 1, 'disjoint': 1}),
                             EvalReport(eval_name=eval_name, overall=0.4952477317,relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})],
+            'listB_listB':[EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})],
             'listB_listC': [
                             EvalReport(eval_name=eval_name, overall=0.4952477317,relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
                             EvalReport(eval_name=eval_name, overall=1, relationships={'disjoint': 1, 'crosses': 1}),
                             EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017}),
-                            EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})]}
+                            EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})],
+            'listC_listC': [EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})]}
 
 @pytest.fixture
 def elicitation_results_exception1(triple_list1, triple_list2) -> dict[str, list[TripleListSerialization[Triple]]]:

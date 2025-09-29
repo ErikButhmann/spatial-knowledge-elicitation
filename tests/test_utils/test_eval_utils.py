@@ -535,10 +535,26 @@ def expected_eval_result5() -> dict[str, list[EvalReport]]:
             'listC_listC': [EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017})]}
 
 @pytest.fixture
-def elicitation_results_exception1(triple_list1, triple_list2) -> dict[str, list[TripleListSerialization[Triple]]]:
+def elicitation_results6(triple_list1, triple_list2, triple_list3, triple_list4) -> dict[str, list[TripleListSerialization[Triple]]]:
     model_source = ModelSource(source_name='my_llm', prompt_type='my_prompt')
     return {'listA': [TripleListSerialization[Triple](model_source=model_source, model_triples=triple_list1),
-                      TripleListSerialization[Triple](model_source=model_source, model_triples=triple_list2)]}
+                      TripleListSerialization[Triple](model_source=model_source, model_triples=triple_list2),
+                      TripleListSerialization[Triple](model_source=model_source, model_triples=triple_list3),
+                      TripleListSerialization[Triple](model_source=model_source, model_triples=triple_list4)]}
+
+@pytest.fixture
+def expected_eval_result6() -> dict[str, list[EvalReport]]:
+    eval_name = 'DeltaCon'
+    return {'listA_listA':[EvalReport(eval_name=eval_name, overall=0.4855776295, relationships={'within': 0.4790703096, 'disjoint': 0.4933864134}),
+                           EvalReport(eval_name=eval_name, overall=0.8280592374, relationships={'within': 0.570148017, 'disjoint': 1, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.5443167563, relationships={'within': 0.570148017, 'disjoint': 0.5098750753, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.4952477317, relationships={'within': 0.460124237, 'disjoint': 0.4933864134, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.515136127, relationships={'within': 0.460124237, 'disjoint': 0.570148017, 'crosses': 0.570148017}),
+                           EvalReport(eval_name=eval_name, overall=0.7899464608, relationships={'crosses': 1, 'disjoint': 0.5098750753})]}
+
+@pytest.fixture
+def elicitation_results_exception1() -> dict[str, list[TripleListSerialization[Triple]]]:
+    return {}
 
 @pytest.fixture
 def elicitation_results_exception2(triple_list1, triple_list2) -> dict[str, list[TripleListSerialization[Triple]]]:
@@ -553,7 +569,8 @@ def elicitation_results_exception2(triple_list1, triple_list2) -> dict[str, list
                         (lf('elicitation_results2'), lf('expected_eval_result2')),
                         (lf('elicitation_results3'), lf('expected_eval_result3')),
                         (lf('elicitation_results4'), lf('expected_eval_result4')),
-                        (lf('elicitation_results5'), lf('expected_eval_result5'))
+                        (lf('elicitation_results5'), lf('expected_eval_result5')),
+                        (lf('elicitation_results6'), lf('expected_eval_result6'))
                         ])
 def test_cross_compare_keys(input, expected):
     my_deltacon = DeltaCon()
@@ -566,7 +583,8 @@ def test_cross_compare_keys(input, expected):
                         (lf('elicitation_results2'), lf('expected_eval_result2')),
                         (lf('elicitation_results3'), lf('expected_eval_result3')),
                         (lf('elicitation_results4'), lf('expected_eval_result4')),
-                        (lf('elicitation_results5'), lf('expected_eval_result5'))
+                        (lf('elicitation_results5'), lf('expected_eval_result5')),
+                        (lf('elicitation_results6'), lf('expected_eval_result6'))
                         ])
 def test_cross_compare_list_length(input, expected):
     my_deltacon = DeltaCon()
@@ -580,7 +598,8 @@ def test_cross_compare_list_length(input, expected):
                         (lf('elicitation_results2'), lf('expected_eval_result2')),
                         (lf('elicitation_results3'), lf('expected_eval_result3')),
                         (lf('elicitation_results4'), lf('expected_eval_result4')),
-                        (lf('elicitation_results5'), lf('expected_eval_result5'))
+                        (lf('elicitation_results5'), lf('expected_eval_result5')),
+                        (lf('elicitation_results6'), lf('expected_eval_result6'))
                         ])
 def test_cross_compare_overall(input, expected):
     my_deltacon = DeltaCon()
@@ -595,7 +614,8 @@ def test_cross_compare_overall(input, expected):
                         (lf('elicitation_results2'), lf('expected_eval_result2')),
                         (lf('elicitation_results3'), lf('expected_eval_result3')),
                         (lf('elicitation_results4'), lf('expected_eval_result4')),
-                        (lf('elicitation_results5'), lf('expected_eval_result5'))
+                        (lf('elicitation_results5'), lf('expected_eval_result5')),
+                        (lf('elicitation_results6'), lf('expected_eval_result6'))
                         ])
 def test_cross_compare_relationships(input, expected):
     my_deltacon = DeltaCon()

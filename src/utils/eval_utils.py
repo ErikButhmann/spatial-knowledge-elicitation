@@ -161,14 +161,16 @@ def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[Ab
                  'key2_key3': [eval(triples3, triples5), eval(triples3, triples6), eval(triples4, triples5), eval(triples4, triples6)]}
 
     Args:
-        elicitation_results (dict[str, Sequence[TripleListSerialization[AbstractTriple]]]): 
+        elicitation_results (dict[str, Sequence[TripleListSerialization[AbstractTriple]]]): dictionary. Keys should be some specifier of the
+                                                                                            triple lists' source. Values have to be lists of
+                                                                                            Triple Lists.
 
     Returns:
         (dict[str, list[EvalReport]]):  dictionary which keys are the combination of each two keys in the input dict and which values
                                         are lists with the comparison results between each two TripleLists of the compared keys.
     '''
-    if len(elicitation_results.keys()) < 2:
-        raise ValueError('Not enough elicitation results to perform cross compare. Need at least two keys in input dictionary but saw only' + str(len(elicitation_results.keys())))
+    if len(elicitation_results.keys()) < 1:
+        raise ValueError('No elicitation results to perform cross compare. Need at least one key in input dictionary.')
     for key, value_list in elicitation_results.items():
         if len(value_list) == 0:
             raise ValueError('Cannot perform cross compare. List with elicitation results for key ' + str(key) + ' does not have entries.')

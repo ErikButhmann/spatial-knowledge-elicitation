@@ -176,11 +176,20 @@ def cross_compare(elicitation_results: dict[str, list[TripleListSerialization[Ab
     comp_dict: dict[str, list[EvalReport]] = dict()
     for name1, triple_serial_list1 in elicitation_results.items():
         for name2, triple_serial_list2 in elicitation_results.items():
-            if (name1 == name2) or (name2 + '_' + name1 in comp_dict.keys()):
+            if (name2 + '_' + name1 in comp_dict.keys()):
                 # comparisons made with ModelComparison are symmetrical, i.e. comparing the same entries again in
                 # different order does not make sense. Therefore, skipping to next iteration if entries have been compared already
                 continue
-            # compare every run result from the first entry with every run result from the second entry
-            # results in a dictionary with lists of EvalReports
-            comp_dict[name1+ '_' +name2] = [comp_technique.compare_models(triples1.model_triples, triples2.model_triples) for triples1 in triple_serial_list1 for triples2 in triple_serial_list2]
+            elif name1 == name2:
+                # compare run results from same source against each other
+                # do not compare the same run result with itself
+                self_compare_list = []
+                for i, elic_result in enumerate(triple_serial_list1):
+                    for j in range(i+1, len(triple_serial_list2)):
+                        self_compare_list.append(comp_technique.compare_models(elic_result.model_triples, triple_serial_list2[j].model_triples))
+                comp_dict[name1+ '_' +name2] = self_compare_list
+            else:
+                # compare every run result from the first entry with every run result from the second entry
+                # results in a dictionary with lists of EvalReports
+                comp_dict[name1+ '_' +name2] = [comp_technique.compare_models(triples1.model_triples, triples2.model_triples) for triples1 in triple_serial_list1 for triples2 in triple_serial_list2]
     return comp_dict

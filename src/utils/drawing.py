@@ -289,6 +289,7 @@ def draw_rq2_rq3_heatmap(root_folder: Path,
                          rq: str,
                          eval_technique_upper: Type[ModelComparison],
                          eval_technique_lower: Type[ModelComparison],
+                         diagonal: str = 'upper',
                          relationship: str = 'overall',
                          prompts: list[str] = []) -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
@@ -300,6 +301,10 @@ def draw_rq2_rq3_heatmap(root_folder: Path,
                                                         with ech other, 'rq2' compares results for different prompt types.
         eval_technique_upper (Type[ModelComparison]):   the evaluation method which results should be plotted in the upper triangle of the matrix
         eval_technique_lower (Type[ModelComparison]):   the evaluation method which results should be plotted in the lower triangle of the matrix
+        diagonal (str):                                 controls wether the diagonal entries are values from the upper or lower eval technique.
+                                                        Two values are allowed: 'upper' and 'lower', if 'upper' is used diagonal values will be
+                                                        filled with the results from the eval techniques used for the upper half of the raster.
+                                                        Vice-versa for 'lower'.
         relationship (str):                             denotes the relation to build the table for. If not specified 'overall' is used as
                                                         a default resulting in a heatmap with the overall values.
         prompts (list[str]):                            list of prompts to use in the visualization. Default is an empty list. This means that
@@ -322,6 +327,10 @@ def draw_rq2_rq3_heatmap(root_folder: Path,
         share_y = True
     else:
         raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
+
+    # checking correct input
+    if diagonal not in ['upper', 'lower']:
+        raise ValueError("Parameter diagonal must be one of 'upper' or 'lower', saw: " + diagonal)
 
     # gathering data
     # each llm name holds an array. Each row and each column holds values for the comparison values of the prompt types
@@ -370,11 +379,25 @@ def draw_rq2_rq3_heatmap(root_folder: Path,
             if index1 < index2:
                 index1, index2 = index2, index1
             if eval.eval_name == eval_technique_upper.__name__:
-                mean_dict[name][index2, index1] = mean_val
-                std_dev_dict[name][index2, index1] = std_dev_val
+                if index1 == index2:
+                    if diagonal == 'upper':
+                        # filling diagonal
+                        mean_dict[name][index2, index1] = mean_val
+                        std_dev_dict[name][index2, index1] = std_dev_val
+                else:
+                    # filling upper triangle
+                    mean_dict[name][index2, index1] = mean_val
+                    std_dev_dict[name][index2, index1] = std_dev_val
             if eval.eval_name == eval_technique_lower.__name__:
-                mean_dict[name][index1, index2] = mean_val
-                std_dev_dict[name][index1, index2] = std_dev_val
+                if index1 == index2:
+                    if diagonal == 'lower':
+                        # filling diagonal
+                        mean_dict[name][index1, index2] = mean_val
+                        std_dev_dict[name][index1, index2] = std_dev_val
+                else:
+                    # filling lower triangle
+                    mean_dict[name][index1, index2] = mean_val
+                    std_dev_dict[name][index1, index2] = std_dev_val
 
 
     ## actual plotting

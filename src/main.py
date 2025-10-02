@@ -152,7 +152,7 @@ def evaluate_binary_classification(result_folder: str,
                                        prompt_type1 = ground_truth.model_source.prompt_type,
                                        source_name2 = response_serial_list[0].model_source.source_name,
                                        prompt_type2 = response_serial_list[0].model_source.prompt_type,
-                                       save_dir = p / 'evaluation' / 'rq1' / prompt_name / llm_name,
+                                       save_dir = p / 'evaluation' / 'bin_class' / prompt_name / llm_name,
                                        save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
 
 
@@ -196,7 +196,7 @@ def evaluate_graph_comparison_promptvprompt(result_folder: str,
                                 prompt_type1 = comp_name.split(sep='_', maxsplit=1)[0],
                                 source_name2 = llm_name,
                                 prompt_type2 = comp_name.split(sep='_', maxsplit=1)[1],
-                                save_dir = p / 'evaluation' / 'rq2' / llm_name,
+                                save_dir = p / 'evaluation' / 'graph_comp_promptVprompt' / llm_name,
                                 save_file_name = technique.__class__.__name__ + '_' + comp_name + '_' + llm_name + '.json')
 
 
@@ -240,7 +240,7 @@ def evaluate_graph_comparison_LLMvLLM(result_folder: str,
                                 prompt_type1 = prompt_name,
                                 source_name2 = comp_name.split(sep='_', maxsplit=1)[1],
                                 prompt_type2 = prompt_name,
-                                save_dir = p / 'evaluation' / 'rq3' / prompt_name,
+                                save_dir = p / 'evaluation' / 'graph_comp_llmVllm' / prompt_name,
                                 save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + comp_name + '.json')
 
 

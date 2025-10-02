@@ -19,7 +19,7 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
                 ...
             ...
         |-evaluation
-            |-rq1
+            |-bin_class
                 |-prompt1
                     |-llm1
                     |-llm2
@@ -27,11 +27,11 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
                 |-prompt2
                     ...
                 ...
-            |-rq2
+            |-graph_comp_promptVprompt
                 |-llm1
                 |-llm2
                 ...
-            |-rq3
+            |-graph_comp_llmVllm
                 |-prompt1
                 |-prompt2
                 ...
@@ -61,9 +61,9 @@ def create_folder_system(root: str, prompts: Iterable[str], llms: Iterable[str])
     r = Path(root)
     end_folders = []
     end_folders.extend([r / 'elicitation' / prompt / llm for llm in llms for prompt in prompts])
-    end_folders.extend([r / 'evaluation' / 'rq1' / prompt / llm for llm in llms for prompt in prompts])
-    end_folders.extend([r / 'evaluation' / 'rq2' / llm for llm in llms])
-    end_folders.extend([r / 'evaluation' / 'rq3' / prompt for prompt in prompts])
+    end_folders.extend([r / 'evaluation' / 'bin_class' / prompt / llm for llm in llms for prompt in prompts])
+    end_folders.extend([r / 'evaluation' / 'graph_comp_promptVprompt' / llm for llm in llms])
+    end_folders.extend([r / 'evaluation' / 'graph_comp_llmVllm' / prompt for prompt in prompts])
     end_folders.extend([r / 'evaluation' / 'consistency' / prompt / llm for llm in llms for prompt in prompts])
     end_folders.append(r / 'ground_truth')
     for f in end_folders:

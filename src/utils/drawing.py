@@ -172,8 +172,8 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         for llm_name in llm_names:
 
             # getting data from stored eval results
-            file_path_x = root_folder / 'evaluation' / 'rq1' / prompt_name / llm_name / (x_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
-            file_path_y = root_folder / 'evaluation' / 'rq1' / prompt_name / llm_name / (y_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
+            file_path_x = root_folder / 'evaluation' / 'bin_class' / prompt_name / llm_name / (x_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
+            file_path_y = root_folder / 'evaluation' / 'bin_class' / prompt_name / llm_name / (y_axis.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
             eval_result_x = EvalSerialization.load(str(file_path_x))
             eval_result_y = EvalSerialization.load(str(file_path_y))
 
@@ -285,7 +285,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
 
 
 def draw_graph_comparison_heatmap(root_folder: Path,
-                         rq: str,
+                         mode: str,
                          eval_technique_upper: Type[ModelComparison],
                          eval_technique_lower: Type[ModelComparison],
                          diagonal: str = 'upper',
@@ -295,9 +295,10 @@ def draw_graph_comparison_heatmap(root_folder: Path,
 
     Args:
         root_folder (Path):                             path to the root folder where elicitation results and evaluation results are stored
-        rq (str):                                       name of the research question to create the plot for. Must be 'rq2' or 'rq3'.
-                                                        Depending on the choice other datasets will be plotted. 'rq3' compare LLMs' responses
-                                                        with ech other, 'rq2' compares results for different prompt types.
+        mode (str):                                     mode to create the plot for. Must be 'graph_comp_promptVprompt' or 'graph_comp_llmVllm'.
+                                                        Depending on the choice other datasets will be plotted. 'graph_comp_llmVllm' compare LLMs'
+                                                        responses for the same prompt type with ech other, 'graph_comp_promptVprompt' compares results
+                                                        for different prompt types.
         eval_technique_upper (Type[ModelComparison]):   the evaluation method which results should be plotted in the upper triangle of the matrix
         eval_technique_lower (Type[ModelComparison]):   the evaluation method which results should be plotted in the lower triangle of the matrix
         diagonal (str):                                 controls wether the diagonal entries are values from the upper or lower eval technique.
@@ -316,16 +317,16 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         prompt_names.sort()
 
     # settings depending on research question
-    if rq == 'rq2':
+    if mode == 'graph_comp_promptVprompt':
         subplot_names = llm_names
         index_count = len(prompt_names)
         share_y = False
-    elif rq == 'rq3':
+    elif mode == 'graph_comp_llmVllm':
         subplot_names = prompt_names
         index_count = len(llm_names)
         share_y = True
     else:
-        raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
+        raise ValueError('Parameter mode must be one of graph_comp_promptVprompt or graph_comp_llmVllm, saw: ' + mode)
 
     # checking correct input
     if diagonal not in ['upper', 'lower']:
@@ -337,7 +338,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
     mean_dict: dict[str, np.ndarray] = {name: np.ones(shape=(index_count, index_count)) for name in subplot_names}
     std_dev_dict: dict[str, np.ndarray] = {name: np.zeros(shape=(index_count, index_count)) for name in subplot_names}
     for name in subplot_names:
-        current_path = root_folder / 'evaluation' / rq / name
+        current_path = root_folder / 'evaluation' / mode / name
         for file_path in current_path.iterdir():
 
             if not (file_path.is_file() and (file_path.parts[-1].startswith(eval_technique_upper.__name__) or file_path.parts[-1].startswith(eval_technique_lower.__name__))):
@@ -345,19 +346,19 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                 continue
 
             eval = EvalSerialization.load(str(file_path))
-            if rq == 'rq2' and eval.model_source1.source_name != eval.model_source2.source_name:
+            if mode == 'graph_comp_promptVprompt' and eval.model_source1.source_name != eval.model_source2.source_name:
                 # safety check to ensure data comes from the same LLM
-                raise ValueError('Encountered evalserialization for RQ2 with different LLM-sources: ' + eval.model_source1.source_name + ', ' + eval.model_source2.source_name)
+                raise ValueError('Encountered evalserialization for graph_comp_promptVprompt with different LLM-sources: ' + eval.model_source1.source_name + ', ' + eval.model_source2.source_name)
 
             # getting positions for value insertion in array
-            if rq == 'rq2':
+            if mode == 'graph_comp_promptVprompt':
                 index1 = prompt_names.index(eval.model_source1.prompt_type)
                 index2 = prompt_names.index(eval.model_source2.prompt_type)
-            elif rq == 'rq3':
+            elif mode == 'graph_comp_llmVllm':
                 index1 = llm_names.index(eval.model_source1.source_name)
                 index2 = llm_names.index(eval.model_source2.source_name)
             else:
-                raise ValueError('Parameter rq must be one of RQ2 or RQ3, saw: ' + rq)
+                raise ValueError('Parameter mode must be one of graph_comp_promptVprompt or graph_comp_llmVllm, saw: ' + mode)
 
 
             # inserting value into array. We have to distinguish overall case or special relationship case
@@ -417,10 +418,10 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         ax = np.array([axs])
 
     # creating label names
-    if rq=='rq2':
+    if mode=='graph_comp_promptVprompt':
         # removing the trailing 'Prompt' from prompt type names. this saves space in the resulting figure
         labels = [prompt_name[:-6] for prompt_name in prompt_names]
-    elif rq=='rq3':
+    elif mode=='graph_comp_llmVllm':
         labels = [LLM_LOOKUP[llm_name]['label_name'] for llm_name in llm_names]
 
     # creating shared normalization for all images and colorbar
@@ -462,14 +463,14 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                 current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='w', fontsize='small', weight='ultralight', path_effects=[withStroke(linewidth=2, foreground="black")])
 
         # adding llm or prompt name as subtitle
-        if rq=='rq2':
-            # for rq2 we use the label names of the LLMs
+        if mode=='graph_comp_promptVprompt':
+            # for graph_comp_promptVprompt results we use the label names of the LLMs
             current_axes.set_title(LLM_LOOKUP[name]['label_name'])
         else:
             current_axes.set_title(name)
 
     # title for whole figure
-    fig.suptitle(rq.upper() + ': Mean ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
+    fig.suptitle('Mean ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])

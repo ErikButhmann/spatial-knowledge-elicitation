@@ -7,14 +7,14 @@ from src.utils.folder_system import get_llm_and_prompt_names
 from src.utils.llm_lookup import LLM_LOOKUP
 
 
-def create_rq1_table(root_folder: Path, 
+def create_binary_classification_table(root_folder: Path, 
                      output_location: Path,
                      eval_techniques: list[Type[ModelComparison]],
                      print_std_dev: bool = True,
                      relationship: str = 'overall',
                      round_decimal: int = 2) -> None:
-    '''Creates a latex table that gives and overview of the results of rq1. Output file (a tex-file) can be
-    specified to include it in a tex-project automatically
+    '''Creates a latex table that gives and overview of the results of the binary classification metrics.
+    Output file (a tex-file) can be specified to include it in a tex-project automatically
 
     Args:
         root_folder (Path):                             path to the root folder where elicitation results

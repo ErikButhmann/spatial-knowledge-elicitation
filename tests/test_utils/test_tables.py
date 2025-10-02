@@ -6,7 +6,7 @@ from pathlib import Path
 from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.binary_classification import Accuracy, FalsePositiveRate, Precision
 from src.serialization.result_serialization import EvalSerialization, ModelSource
-from src.utils.tables import create_rq1_table, create_consistency_table
+from src.utils.tables import create_binary_classification_table, create_consistency_table
 from src.utils.folder_system import create_folder_system
 
 # general fixtures
@@ -25,7 +25,7 @@ def dummy_model_source() -> ModelSource:
 
 # rq1 table fixtures
 @pytest.fixture
-def eval_results_rq1(dummy_model_source) -> list[EvalSerialization]:
+def eval_results_binary_classification(dummy_model_source) -> list[EvalSerialization]:
     '''structure of EvalSerializations to save and load
     '''
     eval_acc_1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
@@ -177,7 +177,7 @@ def expected_table_fpr_accuracy_mean_overall() -> list[str]:
     ]
 
 @pytest.fixture
-def eval_results_folder_rq1(tmp_path, prompt_llm_names, eval_results_rq1) -> Path:
+def eval_results_folder_rq1(tmp_path, prompt_llm_names, eval_results_binary_classification) -> Path:
     '''saves needed eval results in needed path and returns it
     '''
     # creating folder structure
@@ -187,7 +187,7 @@ def eval_results_folder_rq1(tmp_path, prompt_llm_names, eval_results_rq1) -> Pat
     for prompt_name in prompt_llm_names[0]:
         for llm_name in prompt_llm_names[1]:
             for _ in range(3):
-                eval_results_rq1[i].save(str(tmp_path / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval_results_rq1[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
+                eval_results_binary_classification[i].save(str(tmp_path / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval_results_binary_classification[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
                 i +=1
     return tmp_path
 
@@ -200,19 +200,19 @@ def eval_results_folder_rq1(tmp_path, prompt_llm_names, eval_results_rq1) -> Pat
                                                                ([Accuracy, Precision], False, 'disjoint', lf('expected_table_accuracy_precision_mean_disjoint')),
                                                                ([FalsePositiveRate], False, 'overall', lf('expected_table_fpr_mean_overall')),
                                                                ([FalsePositiveRate, Accuracy], False, 'overall', lf('expected_table_fpr_accuracy_mean_overall'))])
-def test_create_rq1_table(eval_results_folder_rq1, eval_tech, print_std_dev, rela, expected):
-    create_rq1_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out.tex', eval_techniques = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
+def test_create_binary_classification_table(eval_results_folder_rq1, eval_tech, print_std_dev, rela, expected):
+    create_binary_classification_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out.tex', eval_techniques = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
     with open(eval_results_folder_rq1 / 'tmp_out.tex', mode='r') as f:
         file_lines = f.readlines()
     assert expected == file_lines
 
 def test_output_folder_exception(eval_results_folder_rq1):
     with pytest.raises(ValueError):
-        create_rq1_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out', eval_techniques = [Accuracy], print_std_dev=False, relationship='overall')
+        create_binary_classification_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out', eval_techniques = [Accuracy], print_std_dev=False, relationship='overall')
 
 def test_relationship_exception(eval_results_folder_rq1):
     with pytest.raises(KeyError):
-        create_rq1_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out.tex', eval_techniques = [Accuracy], print_std_dev=False, relationship='something_wrong')
+        create_binary_classification_table(root_folder = eval_results_folder_rq1, output_location = eval_results_folder_rq1 / 'tmp_out.tex', eval_techniques = [Accuracy], print_std_dev=False, relationship='something_wrong')
 
 
 # consistency table fixtures

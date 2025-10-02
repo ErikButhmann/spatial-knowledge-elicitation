@@ -1,4 +1,3 @@
-from collections.abc import Iterable
 from pathlib import Path
 from typing import Type, TypedDict
 from math import ceil
@@ -127,10 +126,10 @@ def get_formatted_title(title: str) -> str:
         return 'Relationship "' + title.capitalize() + '"'
 
 
-def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelComparison], y_axis: Type[ModelComparison],
-                     color_map: dict[str, str] = {},
-                     marker_map: dict[str, str] = {},
-                     plot_relationships: bool = False) -> None:
+def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComparison], y_axis: Type[ModelComparison],
+                                       color_map: dict[str, str] = {},
+                                       marker_map: dict[str, str] = {},
+                                       plot_relationships: bool = False) -> None:
     '''Creates a scatter-plot to visualize results of first research question.
 
     Args:
@@ -278,14 +277,14 @@ def draw_rq1_scatter(root_folder: Path, x_axis: Type[ModelComparison], y_axis: T
     fig.legend(handles=legend_colors, loc='outside upper right', title='LLMs', fancybox=False, frameon=False, ncols=2)
 
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
-    fig.suptitle('RQ1: Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
+    fig.suptitle('Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
     fig.supxlabel(x_axis.__name__, fontsize='medium')
     fig.supylabel(y_axis.__name__, fontsize='medium')
 
     plt.show()
 
 
-def draw_rq2_rq3_heatmap(root_folder: Path,
+def draw_graph_comparison_heatmap(root_folder: Path,
                          rq: str,
                          eval_technique_upper: Type[ModelComparison],
                          eval_technique_lower: Type[ModelComparison],

@@ -4,7 +4,7 @@ from pytest_lazy_fixtures import lf
 from pathlib import Path
 
 from src.evaluation.eval_data_types import EvalReport
-from src.evaluation.statistics import Accuracy, FalsePositiveRate, Precision
+from src.evaluation.binary_classification import Accuracy, FalsePositiveRate, Precision
 from src.serialization.result_serialization import EvalSerialization, ModelSource
 from src.utils.tables import create_rq1_table, create_consistency_table
 from src.utils.folder_system import create_folder_system

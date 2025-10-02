@@ -2,7 +2,7 @@ import pytest
 from pytest_lazy_fixtures import lf
 
 from src.evaluation.eval_data_types import EvalReport, CountDict
-from src.evaluation.statistics import F1
+from src.evaluation.binary_classification import F1
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
 

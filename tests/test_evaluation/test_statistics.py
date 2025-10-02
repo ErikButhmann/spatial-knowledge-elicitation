@@ -3,7 +3,7 @@ from pytest_lazy_fixtures import lf
 
 from typing import override
 
-from src.evaluation.statistics import BinaryClassification
+from src.evaluation.binary_classification import BinaryClassification
 from src.evaluation.eval_data_types import CountDict
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 from src.triple_structure.triple import BoolTriple, Triple

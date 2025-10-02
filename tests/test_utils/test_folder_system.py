@@ -66,7 +66,7 @@ def test_create_folder_system_sub_folders_eval(tmp_path, prompts, llms, expected
 def test_create_folder_system_sub_folders_rq1(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
-    root = tmp_path / 'evaluation' / 'rq1'
+    root = tmp_path / 'evaluation' / 'bin_class'
     assert len(list(root.iterdir())) == expected
 
 @pytest.mark.parametrize('prompts,llms,expected', [(['prompt1', 'prompt2'], ['llm1', 'llm2'], 2),
@@ -76,7 +76,7 @@ def test_create_folder_system_sub_folders_rq1(tmp_path, prompts, llms, expected)
 def test_create_folder_system_sub_sub_folders_rq1(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
-    root = tmp_path / 'evaluation' / 'rq1' / 'prompt1'
+    root = tmp_path / 'evaluation' / 'bin_class' / 'prompt1'
     assert len(list(root.iterdir())) == expected
 
 @pytest.mark.parametrize('prompts,llms,expected', [(['prompt1', 'prompt2'], ['llm1', 'llm2'], 2),
@@ -86,7 +86,7 @@ def test_create_folder_system_sub_sub_folders_rq1(tmp_path, prompts, llms, expec
 def test_create_folder_system_sub_folders_rq2(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
-    root = tmp_path / 'evaluation' / 'rq2'
+    root = tmp_path / 'evaluation' / 'graph_comp_promptVprompt'
     assert len(list(root.iterdir())) == expected
 
 @pytest.mark.parametrize('prompts,llms,expected', [(['prompt1', 'prompt2'], ['llm1', 'llm2'], 2),
@@ -96,7 +96,7 @@ def test_create_folder_system_sub_folders_rq2(tmp_path, prompts, llms, expected)
 def test_create_folder_system_sub_folders_rq3(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
-    root = tmp_path / 'evaluation' / 'rq3'
+    root = tmp_path / 'evaluation' / 'graph_comp_llmVllm'
     assert len(list(root.iterdir())) == expected
 
 ##############################################################

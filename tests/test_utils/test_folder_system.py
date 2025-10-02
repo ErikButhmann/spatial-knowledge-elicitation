@@ -63,7 +63,7 @@ def test_create_folder_system_sub_folders_eval(tmp_path, prompts, llms, expected
                                                    (['prompt1'], ['llm1'], 1),
                                                    (['prompt1', 'prompt2'], ['llm1'], 2),
                                                    (['prompt1'], ['llm1', 'llm2'], 1)])
-def test_create_folder_system_sub_folders_rq1(tmp_path, prompts, llms, expected):
+def test_create_folder_system_sub_folders_bin_class(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
     root = tmp_path / 'evaluation' / 'bin_class'
@@ -73,7 +73,7 @@ def test_create_folder_system_sub_folders_rq1(tmp_path, prompts, llms, expected)
                                                    (['prompt1'], ['llm1'], 1),
                                                    (['prompt1', 'prompt2'], ['llm1'], 1),
                                                    (['prompt1'], ['llm1', 'llm2'], 2)])
-def test_create_folder_system_sub_sub_folders_rq1(tmp_path, prompts, llms, expected):
+def test_create_folder_system_sub_sub_folders_bin_class(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
     root = tmp_path / 'evaluation' / 'bin_class' / 'prompt1'
@@ -83,7 +83,7 @@ def test_create_folder_system_sub_sub_folders_rq1(tmp_path, prompts, llms, expec
                                                    (['prompt1'], ['llm1'], 1),
                                                    (['prompt1', 'prompt2'], ['llm1'], 1),
                                                    (['prompt1'], ['llm1', 'llm2'], 2)])
-def test_create_folder_system_sub_folders_rq2(tmp_path, prompts, llms, expected):
+def test_create_folder_system_sub_folders_graph_comp_prompt(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
     root = tmp_path / 'evaluation' / 'graph_comp_promptVprompt'
@@ -93,7 +93,7 @@ def test_create_folder_system_sub_folders_rq2(tmp_path, prompts, llms, expected)
                                                    (['prompt1'], ['llm1'], 1),
                                                    (['prompt1', 'prompt2'], ['llm1'], 2),
                                                    (['prompt1'], ['llm1', 'llm2'], 1)])
-def test_create_folder_system_sub_folders_rq3(tmp_path, prompts, llms, expected):
+def test_create_folder_system_sub_folders_graph_comp_llm(tmp_path, prompts, llms, expected):
     root = str(tmp_path)
     create_folder_system(root=root, prompts=prompts, llms=llms)
     root = tmp_path / 'evaluation' / 'graph_comp_llmVllm'

@@ -47,7 +47,7 @@ def create_binary_classification_table(root_folder: Path,
     for prompt_name in prompt_names:
         for llm_name in llm_names:
             for eval in eval_technique_names:
-                eval_result = EvalSerialization.load(str(root_folder / 'evaluation' / 'rq1' / prompt_name / llm_name / (eval + '_' + prompt_name + '_' + llm_name + '.json')))
+                eval_result = EvalSerialization.load(str(root_folder / 'evaluation' / 'bin_class' / prompt_name / llm_name / (eval + '_' + prompt_name + '_' + llm_name + '.json')))
                 if relationship == 'overall':
                     mean_val = round_value(getattr(eval_result.mean, relationship), round_decimal)
                     std_dev_val = round_value(getattr(eval_result.std_dev, relationship), round_decimal)

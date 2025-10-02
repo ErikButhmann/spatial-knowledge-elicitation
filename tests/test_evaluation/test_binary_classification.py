@@ -3,15 +3,15 @@ from pytest_lazy_fixtures import lf
 
 from typing import override
 
-from src.evaluation.statistics import Statistics
+from src.evaluation.binary_classification import BinaryClassification
 from src.evaluation.eval_data_types import CountDict
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
 
-class ConcreteStatistics(Statistics):
-    '''Concrete Subclass of Statistics. Needed to test methods of Statistics that are not abstract. There are no meaningful implementations
-    of the abstract methods in this Subclass either, but this class can be instantiated and therefore we can use it foor testing Statistics.
+class ConcreteBinaryClassification(BinaryClassification):
+    '''Concrete Subclass of BinaryClassification. Needed to test methods of BinaryClassification that are not abstract. There are no meaningful implementations
+    of the abstract methods in this Subclass either, but this class can be instantiated and therefore we can use it foor testing BinaryClassification.
     '''
 
     @override
@@ -401,8 +401,8 @@ def predicates_exception_triple_list() -> TripleList[Triple]:
                                            (lf('input_triple_list17'), lf('expected_triple_list17')),
                                            (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_true_positives(true_triple_list, test, expected):
-    my_statistics = ConcreteStatistics()
-    assert my_statistics.true_positives(true_triple_list, test)== expected['true_positive']
+    my_bin_class = ConcreteBinaryClassification()
+    assert my_bin_class.true_positives(true_triple_list, test)== expected['true_positive']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -423,8 +423,8 @@ def test_true_positives(true_triple_list, test, expected):
                                            (lf('input_triple_list17'), lf('expected_triple_list17')),
                                            (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_true_negatives(true_triple_list, test, expected):
-    my_statistics = ConcreteStatistics()
-    assert my_statistics.true_negatives(true_triple_list, test)== expected['true_negative']
+    my_bin_class = ConcreteBinaryClassification()
+    assert my_bin_class.true_negatives(true_triple_list, test)== expected['true_negative']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -445,8 +445,8 @@ def test_true_negatives(true_triple_list, test, expected):
                                            (lf('input_triple_list17'), lf('expected_triple_list17')),
                                            (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_false_positives(true_triple_list, test, expected):
-    my_statistics = ConcreteStatistics()
-    assert my_statistics.false_positives(true_triple_list, test)== expected['false_positive']
+    my_bin_class = ConcreteBinaryClassification()
+    assert my_bin_class.false_positives(true_triple_list, test)== expected['false_positive']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -467,8 +467,8 @@ def test_false_positives(true_triple_list, test, expected):
                                            (lf('input_triple_list17'), lf('expected_triple_list17')),
                                            (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_false_negatives(true_triple_list, test, expected):
-    my_statistics = ConcreteStatistics()
-    assert my_statistics.false_negatives(true_triple_list, test)== expected['false_negative']
+    my_bin_class = ConcreteBinaryClassification()
+    assert my_bin_class.false_negatives(true_triple_list, test)== expected['false_negative']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
                                            (lf('input_triple_list2'), lf('expected_triple_list2')),
@@ -489,8 +489,8 @@ def test_false_negatives(true_triple_list, test, expected):
                                            (lf('input_triple_list17'), lf('expected_triple_list17')),
                                            (lf('input_triple_list18'), lf('expected_triple_list18'))])
 def test_get_predicate_union(true_triple_list, test, expected):
-    my_statistics = ConcreteStatistics()
-    assert my_statistics._get_predicate_union(true_triple_list, test) == expected['predicate_union']
+    my_bin_class = ConcreteBinaryClassification()
+    assert my_bin_class._get_predicate_union(true_triple_list, test) == expected['predicate_union']
 
 @pytest.mark.xfail
 @pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
@@ -498,9 +498,9 @@ def test_true_positives_exception(true_triple_list, test):
     '''functions do not throw exceptions anymore if test has more entities or predicates than truth. Instead these
     are handled as FPs.
     '''
-    my_statistics = ConcreteStatistics()
+    my_bin_class = ConcreteBinaryClassification()
     with pytest.raises(ValueError):
-        my_statistics.true_positives(true_triple_list, test)
+        my_bin_class.true_positives(true_triple_list, test)
 
 @pytest.mark.xfail
 @pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
@@ -508,9 +508,9 @@ def test_true_negatives_exception(true_triple_list, test):
     '''functions do not throw exceptions anymore if test has more entities or predicates than truth. Instead these
     are handled as FPs.
     '''
-    my_statistics = ConcreteStatistics()
+    my_bin_class = ConcreteBinaryClassification()
     with pytest.raises(ValueError):
-        my_statistics.true_negatives(true_triple_list, test)
+        my_bin_class.true_negatives(true_triple_list, test)
 
 @pytest.mark.xfail
 @pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
@@ -518,9 +518,9 @@ def test_false_positives_exception(true_triple_list, test):
     '''functions do not throw exceptions anymore if test has more entities or predicates than truth. Instead these
     are handled as FPs.
     '''
-    my_statistics = ConcreteStatistics()
+    my_bin_class = ConcreteBinaryClassification()
     with pytest.raises(ValueError):
-        my_statistics.false_positives(true_triple_list, test)
+        my_bin_class.false_positives(true_triple_list, test)
 
 @pytest.mark.xfail
 @pytest.mark.parametrize('test', [(lf('entities_exception_triple_list')), (lf('predicates_exception_triple_list'))])
@@ -528,6 +528,6 @@ def test_false_negatives_exception(true_triple_list, test):
     '''functions do not throw exceptions anymore if test has more entities or predicates than truth. Instead these
     are handled as FPs.
     '''
-    my_statistics = ConcreteStatistics()
+    my_bin_class = ConcreteBinaryClassification()
     with pytest.raises(ValueError):
-        my_statistics.false_negatives(true_triple_list, test)
+        my_bin_class.false_negatives(true_triple_list, test)

@@ -117,9 +117,10 @@ def elicitate_spatial_relationship_knowledge(
                 serializer.save(str(current_folder / str('run' + str(i+1) + '.json')))
 
 
-def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
-                                                eval_techniques: list[Type[ModelComparison]]) -> None:
-    '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses against a ground truth.
+def evaluate_binary_classification(result_folder: str,
+                                    eval_techniques: list[Type[ModelComparison]]) -> None:
+    '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses against a ground truth using
+    binary classification metrics.
 
     Args:
         result_folder (str):                            the absolute path to a folder which contains a subfolder structure created
@@ -155,8 +156,8 @@ def evaluate_spatial_relationship_knowledge_rq1(result_folder: str,
                                        save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + llm_name + '.json')
 
 
-def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
-                                                eval_techniques: list[Type[ModelComparison]]) -> None:
+def evaluate_graph_comparison_promptvprompt(result_folder: str,
+                                            eval_techniques: list[Type[ModelComparison]]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by comparing the llms' responses
     to different elicitation techniques (prompt types) against each other.
 
@@ -199,8 +200,8 @@ def evaluate_spatial_relationship_knowledge_rq2(result_folder: str,
                                 save_file_name = technique.__class__.__name__ + '_' + comp_name + '_' + llm_name + '.json')
 
 
-def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
-                                                eval_techniques: list[Type[ModelComparison]]) -> None:
+def evaluate_graph_comparison_LLMvLLM(result_folder: str,
+                                    eval_techniques: list[Type[ModelComparison]]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by comparing the responses of different
     llms to the same prompt.
 
@@ -243,11 +244,11 @@ def evaluate_spatial_relationship_knowledge_rq3(result_folder: str,
                                 save_file_name = technique.__class__.__name__ + '_' + prompt_name + '_' + comp_name + '.json')
 
 
-def evaluate_spatial_relationship_knowledge_consistency(result_folder: str,
-                                                        eval_techniques: list[Type[ConstraintConsistency]],
-                                                        symmetric_relations: Iterable[str] = ['disjoint', 'touches'],
-                                                        transitive_relations: Iterable[str] = ['within', 'contains'],
-                                                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains')]) -> None:
+def evaluate_consistency(result_folder: str,
+                        eval_techniques: list[Type[ConstraintConsistency]],
+                        symmetric_relations: Iterable[str] = ['disjoint', 'touches'],
+                        transitive_relations: Iterable[str] = ['within', 'contains'],
+                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains')]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by assessing the consistency of each LLM's response.
 
     Args:

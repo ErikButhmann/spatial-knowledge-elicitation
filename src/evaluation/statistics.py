@@ -7,8 +7,8 @@ from src.triple_structure.interfaces import TripleContainer, AbstractTriple
 from src.utils.eval_utils import divide
 
 
-class Statistics(ModelComparison, ABC):
-    '''Implementation of the ModelComparison interface. Provides a skeleton algorithm to calculate different statistical metrics
+class BinaryClassification(ModelComparison, ABC):
+    '''Implementation of the ModelComparison interface. Provides a skeleton algorithm to calculate different binary classification metrics
     like accuracy or precision. For this purpose, subclasses have to implement the numerator and the denominator of such
     a calculation. Therefore, this class provides methods to get counts of true positives, true negatives, false positives, and
     false negatives.
@@ -180,7 +180,7 @@ class Statistics(ModelComparison, ABC):
 
     @abstractmethod
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
-        '''Calculate the numerator for a statistical metric.
+        '''Calculate the numerator for a binary classification metric.
 
         This method is part of a Template Method. Subclasses must implement this method to flesh out the actual algorithm.
 
@@ -198,7 +198,7 @@ class Statistics(ModelComparison, ABC):
 
     @abstractmethod
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
-        '''Calculate the denominator for a statistical metric.
+        '''Calculate the denominator for a binary classification metric.
 
         This method is part of a Template Method. Subclasses must implement this method to flesh out the actual algorithm.
 
@@ -246,8 +246,8 @@ class Statistics(ModelComparison, ABC):
         return EvalReport(eval_name=self.__class__.__name__, overall=overall_value, relationships=rel_dict)
 
 
-class Accuracy(Statistics):
-    '''Subclass of Statistics that implements the calculation of Accuracy. Implements the numerator and denominator method
+class Accuracy(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of Accuracy. Implements the numerator and denominator method
     for this purpose. Accuracy-values can be calculated by using the compare_models method.
 
     Accuracy is defined as the ratio between the correct classified samples (Triples in our case) and the total amount of
@@ -263,7 +263,7 @@ class Accuracy(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for Accuracy. This is done by adding True Positives and True Negatives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -286,7 +286,7 @@ class Accuracy(Statistics):
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for Accuracy. This is done by calculating the amount of all possible combinations.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -308,8 +308,8 @@ class Accuracy(Statistics):
         return out_dict
 
 
-class Precision(Statistics):
-    '''Subclass of Statistics that implements the calculation of Precision (or Positive Prediction Value - PPV). Implements
+class Precision(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of Precision (or Positive Prediction Value - PPV). Implements
     the numerator and denominator method for this purpose. Precision-values can be calculated by using the compare_models method.
 
     Precision is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
@@ -325,7 +325,7 @@ class Precision(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for Precision. This is done by calculating the amount of True Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -344,7 +344,7 @@ class Precision(Statistics):
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for Precision. This is done by adding True Positives and False Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -364,8 +364,8 @@ class Precision(Statistics):
         return out_dict
 
 
-class Recall(Statistics):
-    '''Subclass of Statistics that implements the calculation of Recall (True Positive Rate - TPR, hit rate, sensitivity). Implements the
+class Recall(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of Recall (True Positive Rate - TPR, hit rate, sensitivity). Implements the
     numerator and denominator method for this purpose. Recall-values can be calculated by using the compare_models method.
 
     Recall is defined as the ratio between the correct classified positive samples (Triples that belong to ground truth and are returned by
@@ -380,7 +380,7 @@ class Recall(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for Recall. This is done by calculating the amount of True Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -399,7 +399,7 @@ class Recall(Statistics):
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for Recall. This is done by adding True Positives and False Negatives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -419,8 +419,8 @@ class Recall(Statistics):
         return out_dict
 
 
-class TrueNegativeRate(Statistics):
-    '''Subclass of Statistics that implements the calculation of the True Negative Rate (specificity, inverse recall). Implements the
+class TrueNegativeRate(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of the True Negative Rate (specificity, inverse recall). Implements the
     numerator and denominator method for this purpose. True Negative Rate-values can be calculated by using the compare_models method.
 
     The True Negative Rate is defined as the ratio between the correct classified negative samples (Triples that do not belong to ground truth and
@@ -436,7 +436,7 @@ class TrueNegativeRate(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the True Negative Rate. This is done by calculating the amount of True Negatives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -455,7 +455,7 @@ class TrueNegativeRate(Statistics):
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for the True Negative Rate. This is done by adding True Negatives and False Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -475,8 +475,8 @@ class TrueNegativeRate(Statistics):
         return out_dict
 
 
-class FalsePositiveRate(Statistics):
-    '''Subclass of Statistics that implements the calculation of the False Positive Rate (false alarm rate - FAR, Fallout). Implements the
+class FalsePositiveRate(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of the False Positive Rate (false alarm rate - FAR, Fallout). Implements the
     numerator and denominator method for this purpose. False Positive Rate-values can be calculated by using the compare_models method.
 
     The False Positive Rate is defined as the ratio between the incorrectly classified negative samples (Triples that do not belong to
@@ -493,7 +493,7 @@ class FalsePositiveRate(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the False Positive Rate. This is done by calculating the amount of False Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -512,7 +512,7 @@ class FalsePositiveRate(Statistics):
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for the False Positive Rate. This is done by adding True Negatives and False Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -532,8 +532,8 @@ class FalsePositiveRate(Statistics):
         return out_dict
 
 
-class FalseNegativeRate(Statistics):
-    '''Subclass of Statistics that implements the calculation of the False Negative Rate (miss rate). Implements the numerator and denominator method
+class FalseNegativeRate(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of the False Negative Rate (miss rate). Implements the numerator and denominator method
     for this purpose. False Negative Rate-values can be calculated by using the compare_models method.
 
     The False Negative Rate is defined as the ratio between the incorrectly classified positive samples (Triples that do belong to
@@ -549,7 +549,7 @@ class FalseNegativeRate(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the False Negative Rate. This is done by calculating the amount of False Negatives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -568,7 +568,7 @@ class FalseNegativeRate(Statistics):
     def denominator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the denominator for the False Negative Rate. This is done by adding False Negatives and True Positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -588,8 +588,8 @@ class FalseNegativeRate(Statistics):
         return out_dict
 
 
-class F1(Statistics):
-    '''Subclass of Statistics that implements the calculation of the F1-score (F-Measure). Implements the numerator and denominator method
+class F1(BinaryClassification):
+    '''Subclass of BinaryClassification that implements the calculation of the F1-score (F-Measure). Implements the numerator and denominator method
     for this purpose. F1-scores can be calculated by using the compare_models method.
 
     The F1-Score represents the harmonic mean between precision and recall. I.e. F1= 2 * Precision * Recall / (Precision + Recall).
@@ -603,7 +603,7 @@ class F1(Statistics):
     def numerator[T1: AbstractTriple, T2: AbstractTriple](self, truth: TripleContainer[T1], test: TripleContainer[T2]) -> CountDict:
         '''Calculate the numerator for the F1-Score. This is done by doubling the true positives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.
@@ -623,7 +623,7 @@ class F1(Statistics):
         '''Calculate the denominator for the F1-Score. This is done by doubling the true positive value and adding
         false positives and false negatives.
 
-        This method is part of a Template Method. Its skeleton algorithm is defined in the Statistics-Superclass.
+        This method is part of a Template Method. Its skeleton algorithm is defined in the BinaryClassification-Superclass.
 
         Args:
             truth (TripleContainer[AbstractTriple]):  the model perceived as true. This model will be used to evaluate the test-model.

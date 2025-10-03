@@ -1,5 +1,5 @@
 from pathlib import Path
-from statistics import mean, stdev
+from statistics import mean, stdev, median
 
 from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.interfaces import ModelComparison
@@ -23,29 +23,30 @@ def divide(num:int|float, denom:int|float) -> float|None:
         return None
 
 
-def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport, EvalReport]:
-    '''Calculates the mean and population standard deviation for a list of EvalReports. The calculations
+def calc_statistics(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalReport, EvalReport, EvalReport]:
+    '''Calculates the mean, median, and population standard deviation for a list of EvalReports. The calculations
     are performed for the overall-values and each relationship value separately. For some evaluation techniques
     some values could be None. These are ignored. If there are only None values for the overall values or the
     relationship values the corresponding mean and standard deviation values will be None. If there is only one
-    not None value this is the mean and the standard deviation will be 0. This function also returns a count of
-    the found None values.
+    not None value this is the mean and median and the standard deviation will be 0. This function also returns a
+    count of the found None values.
 
     Args:
-        eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
-                                            evaluation technique.
+        eval_reports (list[EvalReport]):                            a list of EvalReports containing evaluation results for
+                                                                    the same evaluation technique.
     Returns:
-        tuple[EvalReport, EvalReport, EvalReport]:  three EvalReports. The first one contains the mean values, the second one
-                                                    contains the population standard deviation values and the third one contains
-                                                    the count of Nones found for overall and each relationship.
+        (tuple[EvalReport, EvalReport, EvalReport, EvalReport]):    four EvalReports. The first one contains the mean values,
+                                                                    the second one contains the population standard deviation
+                                                                    values, the third one contains the median values, and the
+                                                                    last one the count of Nones found for overall and each relationship.
     '''
     if len(eval_reports) < 1:
-        raise ValueError('No EvalReports to calculate mean and standard deviation for')
+        raise ValueError('No EvalReports to calculate statistics deviation for')
     if len({eval_report.eval_name for eval_report in eval_reports}) > 1:
         raise ValueError('Input evaluations did not use the same evaluation techniques')
     rela_name_sets = {frozenset(eval_report.relationships.keys()) for eval_report in eval_reports}
     if len(rela_name_sets) > 1:
-        print('Calc Mean and Stdev: Input evaluations are for different relationships. Got: ' + str(rela_name_sets))
+        print('Calc statistics: Input evaluations are for different relationships. Got: ' + str(rela_name_sets))
 
     # creating set with all relationship names from the input eval reports
     relationship_names: set[str] = set()
@@ -76,35 +77,43 @@ def calc_mean_and_stdev(eval_reports: list[EvalReport]) -> tuple[EvalReport, Eva
     if len(overall_list) > 1:
         overall_mean = mean(overall_list)
         overall_stdev = stdev(overall_list,overall_mean)
+        overall_median = median(overall_list)
     elif len(overall_list) == 1:
         overall_mean = overall_list[0]
         overall_stdev = 0
+        overall_median = overall_list[0]
     else:
         overall_mean = None
         overall_stdev = None
+        overall_median = None
 
     # single relationship values
     relationship_mean: dict[str, float | None] = {}
     relationship_stdev: dict[str, float | None] = {}
+    relationship_median: dict[str, float | None] = {}
     for rel, value_list in relationship_dict.items():
         if len(value_list) > 1:
             relationship_mean[rel] = mean(value_list)
             relationship_stdev[rel] = stdev(value_list, relationship_mean[rel])
+            relationship_median[rel] = median(value_list)
         elif len(value_list) == 1:
             relationship_mean[rel] = value_list[0]
             relationship_stdev[rel] = 0
+            relationship_median[rel] = value_list[0]
         else:
             relationship_mean[rel] = None
             relationship_stdev[rel] = None
+            relationship_median[rel] = None
 
     mean_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_mean, relationships=relationship_mean)
     stdev_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_stdev, relationships=relationship_stdev)
+    median_values = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_median, relationships=relationship_median)
     count_none = EvalReport(eval_name=eval_reports[0].eval_name, overall=overall_none_count, relationships=relationship_none_count)
 
-    return (mean_values, stdev_values, count_none)
+    return (mean_values, stdev_values, median_values, count_none)
 
 
-def mean_and_stdev(
+def calc_and_save_statistics(
         eval_reports: list[EvalReport],
         source_name1: str,
         prompt_type1: str,
@@ -113,8 +122,8 @@ def mean_and_stdev(
         save_dir: Path,
         save_file_name: str
 ) -> None:
-    '''Calculates the mean and standard deviation over the values in the provided EvalReports. Saves the results
-    as an EvalSerialization in the provided directory under the provided file-name.
+    '''Calculates the mean, median and standard deviation over the values in the provided EvalReports.
+    Saves the results as an EvalSerialization in the provided directory under the provided file-name.
 
     Args:
         eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
@@ -136,13 +145,14 @@ def mean_and_stdev(
                                             will be added. If the provided string contains a different ending it will be
                                             replaced with '.json'.
     '''
-    mean, deviation, count_none = calc_mean_and_stdev(eval_reports)
+    mean, deviation, median, count_none = calc_statistics(eval_reports)
     source1 = ModelSource(source_name=source_name1, prompt_type=prompt_type1)
     source2 = ModelSource(source_name=source_name2, prompt_type=prompt_type2)
     seria = EvalSerialization(model_source1=source1,
                               model_source2=source2,
                               std_dev=deviation,
                               mean=mean,
+                              median=median,
                               pop=len(eval_reports),
                               count_None=count_none)
     # removing any file-ending and replacing it with .json

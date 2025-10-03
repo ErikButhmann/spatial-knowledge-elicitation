@@ -153,6 +153,10 @@ class EvalSerialization(AbstractSerialization):
                                         run more than once with different responses of the same
                                         model source. This field should hold the values of the
                                         mean for these runs.
+        median (EvalReport):            median of the evaluation results. Often an evaluation is
+                                        run more than once with different responses of the same
+                                        model source. This field should hold the values of the
+                                        median for these runs.
         pop (int):                      number of evaluation runs used for the calculation of
                                         the mean and the standard deviation
         count_None (EvalReport):        count of Nones which occured during calculation of mean and 
@@ -173,6 +177,7 @@ class EvalSerialization(AbstractSerialization):
     model_source2: ModelSource = Field(frozen=True)
     std_dev: EvalReport = Field(frozen=True)
     mean: EvalReport = Field(frozen=True)
+    median: EvalReport = Field(frozen=True)
     pop: int = Field(frozen=True)
     count_None: EvalReport = Field(frozen=True)
     eval_name: str = Field(frozen=True, default_factory=lambda data: data['mean'].eval_name)

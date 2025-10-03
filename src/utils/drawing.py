@@ -127,6 +127,7 @@ def get_formatted_title(title: str) -> str:
 
 
 def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComparison], y_axis: Type[ModelComparison],
+                                       statisticial_measure: str = 'mean',
                                        color_map: dict[str, str] = {},
                                        marker_map: dict[str, str] = {},
                                        plot_relationships: bool = False) -> None:
@@ -139,6 +140,8 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
                                         on the x-axis
         y_axis (Type[ModelComparison]): the evaluation method which results should be plotted
                                         on the y-axis
+        statisticial_measure (str):     the statistical measure to display. Must be one of 'mean'
+                                        or 'median'.
         color_map (dict[str, str]):     a dictionary that maps llm-names to color-strings that
                                         can be interpreted by matplotlib. If this is an empty
                                         dict (which is the default) a color mapping will be created
@@ -179,10 +182,11 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
 
             # storing retrieved data in data dict which will be used for plotting
             # using relationships mapping and adding overall-value to it for easier use
-            x_dict = dict(eval_result_x.mean.relationships)
-            x_dict['overall'] = eval_result_x.mean.overall
-            y_dict = dict(eval_result_y.mean.relationships)
-            y_dict['overall'] = eval_result_y.mean.overall
+            # usage of getattr allows access at mean or median depending on statisticial_measure parameter
+            x_dict = dict(getattr(eval_result_x, statisticial_measure).relationships)
+            x_dict['overall'] = getattr(eval_result_x, statisticial_measure).overall
+            y_dict = dict(getattr(eval_result_y, statisticial_measure).relationships)
+            y_dict['overall'] = getattr(eval_result_y, statisticial_measure).overall
             data_dict['x'].append(x_dict)
             data_dict['y'].append(y_dict)
             data_dict['llm'].append(llm_name)
@@ -277,7 +281,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
     fig.legend(handles=legend_colors, loc='outside upper right', title='LLMs', fancybox=False, frameon=False, ncols=2)
 
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
-    fig.suptitle('Mean ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
+    fig.suptitle(statisticial_measure.capitalize() + ' ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
     fig.supxlabel(x_axis.__name__, fontsize='medium')
     fig.supylabel(y_axis.__name__, fontsize='medium')
 
@@ -289,6 +293,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                          eval_technique_upper: Type[ModelComparison],
                          eval_technique_lower: Type[ModelComparison],
                          diagonal: str = 'upper',
+                         statisticial_measure: str = 'mean',
                          relationship: str = 'overall',
                          prompts: list[str] = []) -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
@@ -305,6 +310,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                                                         Two values are allowed: 'upper' and 'lower', if 'upper' is used diagonal values will be
                                                         filled with the results from the eval techniques used for the upper half of the raster.
                                                         Vice-versa for 'lower'.
+        statisticial_measure (str):                     the statistical measure to display. Must be one of 'mean' or 'median'.
         relationship (str):                             denotes the relation to build the table for. If not specified 'overall' is used as
                                                         a default resulting in a heatmap with the overall values.
         prompts (list[str]):                            list of prompts to use in the visualization. Default is an empty list. This means that
@@ -362,11 +368,12 @@ def draw_graph_comparison_heatmap(root_folder: Path,
 
 
             # inserting value into array. We have to distinguish overall case or special relationship case
+            # getattr allows flexible usage of mean or median
             if relationship == 'overall':
-                mean_val = eval.mean.overall
+                mean_median_val = getattr(eval, statisticial_measure).overall
                 std_dev_val = eval.std_dev.overall
             else:
-                mean_val = eval.mean.relationships[relationship]
+                mean_median_val = getattr(eval, statisticial_measure).relationships[relationship]
                 std_dev_val = eval.std_dev.relationships[relationship]
 
             # we have to check which eval technique the values come from to place the value in
@@ -382,21 +389,21 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                 if index1 == index2:
                     if diagonal == 'upper':
                         # filling diagonal
-                        mean_dict[name][index2, index1] = mean_val
+                        mean_dict[name][index2, index1] = mean_median_val
                         std_dev_dict[name][index2, index1] = std_dev_val
                 else:
                     # filling upper triangle
-                    mean_dict[name][index2, index1] = mean_val
+                    mean_dict[name][index2, index1] = mean_median_val
                     std_dev_dict[name][index2, index1] = std_dev_val
             if eval.eval_name == eval_technique_lower.__name__:
                 if index1 == index2:
                     if diagonal == 'lower':
                         # filling diagonal
-                        mean_dict[name][index1, index2] = mean_val
+                        mean_dict[name][index1, index2] = mean_median_val
                         std_dev_dict[name][index1, index2] = std_dev_val
                 else:
                     # filling lower triangle
-                    mean_dict[name][index1, index2] = mean_val
+                    mean_dict[name][index1, index2] = mean_median_val
                     std_dev_dict[name][index1, index2] = std_dev_val
 
 
@@ -457,7 +464,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                 # add plus minus symbol if u want
                 # std_dev_text = r'$\pm$ ' + str(current_std_dev_val)
 
-                # adding mean text labels in bold at top in cells
+                # adding mean or median text labels in bold at top in cells
                 # adding std-dev in leight at bottom of cells
                 current_axes.text(j, i, current_mean_val, ha="center", va="bottom", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
                 current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='w', fontsize='small', weight='ultralight', path_effects=[withStroke(linewidth=2, foreground="black")])
@@ -470,11 +477,11 @@ def draw_graph_comparison_heatmap(root_folder: Path,
             current_axes.set_title(name)
 
     # title for whole figure
-    fig.suptitle('Mean ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
+    fig.suptitle(statisticial_measure.capitalize() + ' ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])
-    cbar.ax.set_ylabel(ylabel='Similarity (Mean ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom')
+    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     plt.show()

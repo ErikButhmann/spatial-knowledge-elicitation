@@ -31,50 +31,62 @@ def eval_results_binary_classification(dummy_model_source) -> list[EvalSerializa
     eval_acc_1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Accuracy', overall=0.0123, relationships={'within': 0.4356, 'disjoint': 0.11111}), 
                               mean=EvalReport(eval_name='Accuracy', overall=0.7758, relationships={'within': 0.8888, 'disjoint': 0.5334}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.8232, relationships={'within': 0.979, 'disjoint': 0.9648}),
                               pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_prec_1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Precision', overall=None, relationships={'within': None, 'disjoint': None}), 
                               mean=EvalReport(eval_name='Precision', overall=None, relationships={'within': 0.2114, 'disjoint': 0.3121}),
+                              median=EvalReport(eval_name='Precision', overall=None, relationships={'within': 0.5687, 'disjoint': 0.2412}),
                               pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_fpr_1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='FalsePositiveRate', overall=0.234, relationships={'within': 0.8457, 'disjoint': 0.0247}), 
                               mean=EvalReport(eval_name='FalsePositiveRate', overall=0.487, relationships={'within': 0.4457, 'disjoint': 0.3648}),
+                              median=EvalReport(eval_name='FalsePositiveRate', overall=0.6322, relationships={'within': 0.1288, 'disjoint': 0.1863}),
                               pop=2, count_None=EvalReport(eval_name='FalsePositiveRate', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_acc_2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Accuracy', overall=0.2854, relationships={'within': 0.2315, 'disjoint': 0.1458}), 
                               mean=EvalReport(eval_name='Accuracy', overall=0.968, relationships={'within': 0.6478, 'disjoint': 0.5214}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.4222, relationships={'within': 0.4677, 'disjoint': 0.5333}),
                               pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_prec_2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Precision', overall=0.148, relationships={'within': 0.1234, 'disjoint': 0.0897}), 
                               mean=EvalReport(eval_name='Precision', overall=0.5784, relationships={'within': 0.2345, 'disjoint': 0.9878}),
+                              median=EvalReport(eval_name='Precision', overall=0.8733, relationships={'within': 0.4322, 'disjoint': 0.0453}),
                               pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_fpr_2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='FalsePositiveRate', overall=0.1258, relationships={'within': 0.1234, 'disjoint': 0.0124}), 
                               mean=EvalReport(eval_name='FalsePositiveRate', overall=0.7841, relationships={'within': 0.01237, 'disjoint': 0.3478}),
+                              median=EvalReport(eval_name='FalsePositiveRate', overall=0.6522, relationships={'within': 0.3766, 'disjoint': 0.9322}),
                               pop=2, count_None=EvalReport(eval_name='FalsePositiveRate', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_acc_3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Accuracy', overall=0.3458, relationships={'within': 0.5427, 'disjoint': 0.0213}), 
                               mean=EvalReport(eval_name='Accuracy', overall=0.2354, relationships={'within': 0.7854, 'disjoint': 0.25}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.1833, relationships={'within': 0.7643, 'disjoint': 0.25}),
                               pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_prec_3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Precision', overall=0.458, relationships={'within': 0.5687, 'disjoint': 0.9687}), 
                               mean=EvalReport(eval_name='Precision', overall=0.9874, relationships={'within': 0.8974, 'disjoint': 0.9684}),
+                              median=EvalReport(eval_name='Precision', overall=0.766, relationships={'within': 0.3322, 'disjoint': 0.6433}),
                               pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_fpr_3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='FalsePositiveRate', overall=0.6874, relationships={'within': 0.3254, 'disjoint': 0.00234}), 
                               mean=EvalReport(eval_name='FalsePositiveRate', overall=0.05784, relationships={'within': 0.08964, 'disjoint': 0.85}),
+                              median=EvalReport(eval_name='FalsePositiveRate', overall=0.1444, relationships={'within': 0.0688, 'disjoint': 0.0223}),
                               pop=2, count_None=EvalReport(eval_name='FalsePositiveRate', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_acc_4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Accuracy', overall=0.12384, relationships={'within': 0.7854, 'disjoint': 0.1254}), 
                               mean=EvalReport(eval_name='Accuracy', overall=0.7686, relationships={'within': 0.4327, 'disjoint': 0.86964}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.4333, relationships={'within': 0.6544, 'disjoint': 0.9843}),
                               pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_prec_4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='Precision', overall=0.2238, relationships={'within': 0.0124, 'disjoint': 0.1529}), 
                               mean=EvalReport(eval_name='Precision', overall=0.9877, relationships={'within': 0.4568, 'disjoint': 0.8769}),
+                              median=EvalReport(eval_name='Precision', overall=0.543, relationships={'within': 0.1297, 'disjoint': 0.7666}),
                               pop=2, count_None=EvalReport(eval_name='Precision', overall=0, relationships={'within': 0, 'disjoint': 0}))
     eval_fpr_4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='FalsePositiveRate', overall=0.02547, relationships={'within': 0.698, 'disjoint': 0.1457}), 
                               mean=EvalReport(eval_name='FalsePositiveRate', overall=0.7849, relationships={'within': 0.0355, 'disjoint': 0.01489}),
+                              median=EvalReport(eval_name='FalsePositiveRate', overall=0.4549, relationships={'within': 0.0221, 'disjoint': 0.346}),
                               pop=2, count_None=EvalReport(eval_name='FalsePositiveRate', overall=0, relationships={'within': 0, 'disjoint': 0}))
     return [eval_acc_1, eval_prec_1, eval_fpr_1, eval_acc_2, eval_prec_2, eval_fpr_2, eval_acc_3, eval_prec_3, eval_fpr_3, eval_acc_4, eval_prec_4, eval_fpr_4]
 
@@ -223,18 +235,22 @@ def eval_results_consistency(dummy_model_source) -> list[EvalSerialization]:
     eval1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='ConditionalViolation', overall=0.0123, relationships={'symmetry': 0.4356, 'invers': 0.11111}), 
                               mean=EvalReport(eval_name='ConditionalViolation', overall=0.7758, relationships={'symmetry': 0.8888, 'invers': 0.5334}),
+                              median=EvalReport(eval_name='ConditionalViolation', overall=0.8232, relationships={'within': 0.979, 'disjoint': 0.9648}),
                               pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
     eval2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'symmetry': None, 'invers': None}), 
                               mean=EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'symmetry': 0.2114, 'invers': 0.3121}),
+                              median=EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'within': 0.5687, 'disjoint': 0.2412}),
                               pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
     eval3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='ConditionalViolation', overall=0.234, relationships={'symmetry': 0.8457, 'invers': 0.0247}), 
                               mean=EvalReport(eval_name='ConditionalViolation', overall=0.487, relationships={'symmetry': 0.4457, 'invers': 0.3648}),
+                              median=EvalReport(eval_name='ConditionalViolation', overall=0.6322, relationships={'within': 0.1288, 'disjoint': 0.1863}),
                               pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
     eval4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
                               std_dev=EvalReport(eval_name='ConditionalViolation', overall=0.2854, relationships={'symmetry': 0.2316, 'invers': 0.1458}), 
                               mean=EvalReport(eval_name='ConditionalViolation', overall=0.968, relationships={'symmetry': 0.6478, 'invers': 0.5214}),
+                              median=EvalReport(eval_name='ConditionalViolation', overall=0.4222, relationships={'within': 0.4677, 'disjoint': 0.5333}),
                               pop=2, count_None=EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'symmetry': 0, 'invers': 0}))
     return [eval1, eval2, eval3, eval4]
 

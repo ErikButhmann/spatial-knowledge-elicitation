@@ -15,7 +15,7 @@ from src.evaluation.interfaces import ModelComparison
 from src.serialization.result_serialization import ModelSource, TripleListSerialization
 from src.triple_structure.triple_list import TripleList
 from src.utils.folder_system import create_folder_system, load_serialization_list, get_llm_and_prompt_names
-from src.utils.eval_utils import mean_and_stdev, cross_compare
+from src.utils.eval_utils import calc_and_save_statistics, cross_compare
 from src.utils.llm_lookup import LLM_LOOKUP
 
 
@@ -147,7 +147,7 @@ def evaluate_binary_classification(result_folder: str,
                         # getting names of llm and prompt, calculating mean and standard deviation and saving it
                         prompt_name = str(prompt_folder.parts[-1])
                         llm_name = str(llm_folder.parts[-1])
-                        mean_and_stdev(eval_reports = eval_results,
+                        calc_and_save_statistics(eval_reports = eval_results,
                                        source_name1 = ground_truth.model_source.source_name,
                                        prompt_type1 = ground_truth.model_source.prompt_type,
                                        source_name2 = response_serial_list[0].model_source.source_name,
@@ -190,8 +190,8 @@ def evaluate_graph_comparison_promptvprompt(result_folder: str,
 
             # calculating mean and standard deviation for each comparison and saving it
             for comp_name, comp_list in comp_dict.items():
-                print('\nCalculating mean and stdev of ' + eval_technique.__name__ + ' for ' + llm_name + ', ' + comp_name)
-                mean_and_stdev(eval_reports = comp_list,
+                print('\nCalculating statistics of ' + eval_technique.__name__ + ' for ' + llm_name + ', ' + comp_name)
+                calc_and_save_statistics(eval_reports = comp_list,
                                 source_name1 = llm_name,
                                 prompt_type1 = comp_name.split(sep='_', maxsplit=1)[0],
                                 source_name2 = llm_name,
@@ -234,8 +234,8 @@ def evaluate_graph_comparison_LLMvLLM(result_folder: str,
 
             # calculating mean and standard deviation for each comparison and saving
             for comp_name, comp_list in comp_dict.items():
-                print('\nCalculating mean and stdev of ' + eval_technique.__name__ + ' for ' + prompt_name + ', ' + comp_name)
-                mean_and_stdev(eval_reports = comp_list,
+                print('\nCalculating statistics of ' + eval_technique.__name__ + ' for ' + prompt_name + ', ' + comp_name)
+                calc_and_save_statistics(eval_reports = comp_list,
                                 source_name1 = comp_name.split(sep='_', maxsplit=1)[0],
                                 prompt_type1 = prompt_name,
                                 source_name2 = comp_name.split(sep='_', maxsplit=1)[1],
@@ -279,7 +279,7 @@ def evaluate_consistency(result_folder: str,
                         # getting names of llm and prompt, calculating mean and standard deviation and saving it
                         prompt_name = str(prompt_folder.parts[-1])
                         llm_name = str(llm_folder.parts[-1])
-                        mean_and_stdev(eval_reports = eval_results,
+                        calc_and_save_statistics(eval_reports = eval_results,
                                        source_name1 = response_serial_list[0].model_source.source_name,
                                        prompt_type1 = response_serial_list[0].model_source.prompt_type,
                                        source_name2 = '',

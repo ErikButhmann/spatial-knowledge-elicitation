@@ -41,12 +41,12 @@ def calc_statistics(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalRep
                                                                     last one the count of Nones found for overall and each relationship.
     '''
     if len(eval_reports) < 1:
-        raise ValueError('No EvalReports to calculate mean and standard deviation for')
+        raise ValueError('No EvalReports to calculate statistics deviation for')
     if len({eval_report.eval_name for eval_report in eval_reports}) > 1:
         raise ValueError('Input evaluations did not use the same evaluation techniques')
     rela_name_sets = {frozenset(eval_report.relationships.keys()) for eval_report in eval_reports}
     if len(rela_name_sets) > 1:
-        print('Calc Mean and Stdev: Input evaluations are for different relationships. Got: ' + str(rela_name_sets))
+        print('Calc statistics: Input evaluations are for different relationships. Got: ' + str(rela_name_sets))
 
     # creating set with all relationship names from the input eval reports
     relationship_names: set[str] = set()
@@ -113,7 +113,7 @@ def calc_statistics(eval_reports: list[EvalReport]) -> tuple[EvalReport, EvalRep
     return (mean_values, stdev_values, median_values, count_none)
 
 
-def mean_and_stdev(
+def calc_and_save_statistics(
         eval_reports: list[EvalReport],
         source_name1: str,
         prompt_type1: str,

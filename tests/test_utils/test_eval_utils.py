@@ -7,7 +7,7 @@ from src.serialization.result_serialization import EvalSerialization, ModelSourc
 from src.triple_structure.interfaces import AbstractTriple
 from src.triple_structure.triple import BoolTriple, Triple
 from src.triple_structure.triple_list import TripleList
-from src.utils.eval_utils import calc_statistics, mean_and_stdev, cross_compare, divide
+from src.utils.eval_utils import calc_statistics, calc_and_save_statistics, cross_compare, divide
 
 
 ###### divide #######################################
@@ -314,7 +314,7 @@ def test_calc_statistics_exception(input):
 ##################################################################
 
 
-###### mean_and_stdev #######################################
+###### calc_and_save_statistics #######################################
 
 @pytest.fixture
 def model_source1() -> ModelSource:
@@ -332,7 +332,7 @@ def model_source2() -> ModelSource:
     (lf('eval_report_list5'), lf('expected_mean5'), lf('expected_std5'), lf('expected_median5'), lf('expected_none5')),
     (lf('eval_report_list6'), lf('expected_mean6'), lf('expected_std6'), lf('expected_median6'), lf('expected_none6'))
 ])
-def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_median, expected_none, model_source1, model_source2, tmp_path):
+def test_calc_and_save_statistics(eval_list, expected_mean, expected_std, expected_median, expected_none, model_source1, model_source2, tmp_path):
     comp_seria = EvalSerialization(model_source1=model_source1,
                              model_source2=model_source2,
                              std_dev=expected_std,
@@ -341,7 +341,7 @@ def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_median,
                              pop=len(eval_list),
                              count_None=expected_none)
     temp_file_name = 'tmp_file.json'
-    mean_and_stdev(eval_reports=eval_list,
+    calc_and_save_statistics(eval_reports=eval_list,
                    source_name1=model_source1.source_name,
                    prompt_type1=model_source1.prompt_type,
                    source_name2=model_source2.source_name,
@@ -364,7 +364,7 @@ def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_median,
     assert loaded_serial.eval_name == comp_seria.eval_name
 
 @pytest.mark.parametrize('file_ending', [(''), ('.txt')])
-def test_mean_and_stdev_file_ending(file_ending, tmp_path, eval_report_list1, model_source1, model_source2, expected_mean1, expected_std1, expected_median1, expected_none1):
+def test_calc_and_save_statistics_file_ending(file_ending, tmp_path, eval_report_list1, model_source1, model_source2, expected_mean1, expected_std1, expected_median1, expected_none1):
     comp_seria = EvalSerialization(model_source1=model_source1,
                              model_source2=model_source2,
                              std_dev=expected_std1,
@@ -375,7 +375,7 @@ def test_mean_and_stdev_file_ending(file_ending, tmp_path, eval_report_list1, mo
 
     temp_file_name = 'my_file_name' + file_ending
 
-    mean_and_stdev(eval_reports=eval_report_list1,
+    calc_and_save_statistics(eval_reports=eval_report_list1,
                    source_name1=model_source1.source_name,
                    prompt_type1=model_source1.prompt_type,
                    source_name2=model_source2.source_name,

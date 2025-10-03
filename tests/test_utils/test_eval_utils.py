@@ -324,19 +324,20 @@ def model_source1() -> ModelSource:
 def model_source2() -> ModelSource:
     return ModelSource(source_name='llm2', prompt_type='prompt2')
 
-@pytest.mark.parametrize('eval_list,expected_mean,expected_std,expected_none', [
-    (lf('eval_report_list1'), lf('expected_mean1'), lf('expected_std1'), lf('expected_none1')),
-    (lf('eval_report_list2'), lf('expected_mean2'), lf('expected_std2'), lf('expected_none2')),
-    (lf('eval_report_list3'), lf('expected_mean3'), lf('expected_std3'), lf('expected_none3')),
-    (lf('eval_report_list4'), lf('expected_mean4'), lf('expected_std4'), lf('expected_none4')),
-    (lf('eval_report_list5'), lf('expected_mean5'), lf('expected_std5'), lf('expected_none5')),
-    (lf('eval_report_list6'), lf('expected_mean6'), lf('expected_std6'), lf('expected_none6'))
+@pytest.mark.parametrize('eval_list,expected_mean,expected_std,expected_median,expected_none', [
+    (lf('eval_report_list1'), lf('expected_mean1'), lf('expected_std1'), lf('expected_median1'), lf('expected_none1')),
+    (lf('eval_report_list2'), lf('expected_mean2'), lf('expected_std2'), lf('expected_median2'), lf('expected_none2')),
+    (lf('eval_report_list3'), lf('expected_mean3'), lf('expected_std3'), lf('expected_median3'), lf('expected_none3')),
+    (lf('eval_report_list4'), lf('expected_mean4'), lf('expected_std4'), lf('expected_median4'), lf('expected_none4')),
+    (lf('eval_report_list5'), lf('expected_mean5'), lf('expected_std5'), lf('expected_median5'), lf('expected_none5')),
+    (lf('eval_report_list6'), lf('expected_mean6'), lf('expected_std6'), lf('expected_median6'), lf('expected_none6'))
 ])
-def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_none, model_source1, model_source2, tmp_path):
+def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_median, expected_none, model_source1, model_source2, tmp_path):
     comp_seria = EvalSerialization(model_source1=model_source1,
                              model_source2=model_source2,
                              std_dev=expected_std,
                              mean=expected_mean,
+                             median=expected_median,
                              pop=len(eval_list),
                              count_None=expected_none)
     temp_file_name = 'tmp_file.json'
@@ -352,8 +353,10 @@ def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_none, m
 
     assert loaded_serial.mean.overall == pytest.approx(comp_seria.mean.overall)
     assert loaded_serial.std_dev.overall == pytest.approx(comp_seria.std_dev.overall)
+    assert loaded_serial.median.overall == pytest.approx(comp_seria.median.overall)
     assert loaded_serial.mean.relationships == pytest.approx(comp_seria.mean.relationships)
     assert loaded_serial.std_dev.relationships == pytest.approx(comp_seria.std_dev.relationships)
+    assert loaded_serial.median.relationships == pytest.approx(comp_seria.median.relationships)
     assert loaded_serial.count_None == pytest.approx(comp_seria.count_None)
     assert loaded_serial.model_source1 == comp_seria.model_source1
     assert loaded_serial.model_source2 == comp_seria.model_source2
@@ -361,11 +364,12 @@ def test_mean_and_stdev(eval_list, expected_mean, expected_std, expected_none, m
     assert loaded_serial.eval_name == comp_seria.eval_name
 
 @pytest.mark.parametrize('file_ending', [(''), ('.txt')])
-def test_mean_and_stdev_file_ending(file_ending, tmp_path, eval_report_list1, model_source1, model_source2, expected_mean1, expected_std1, expected_none1):
+def test_mean_and_stdev_file_ending(file_ending, tmp_path, eval_report_list1, model_source1, model_source2, expected_mean1, expected_std1, expected_median1, expected_none1):
     comp_seria = EvalSerialization(model_source1=model_source1,
                              model_source2=model_source2,
                              std_dev=expected_std1,
                              mean=expected_mean1,
+                             median=expected_median1,
                              pop=len(eval_report_list1),
                              count_None=expected_none1)
 

@@ -122,8 +122,8 @@ def mean_and_stdev(
         save_dir: Path,
         save_file_name: str
 ) -> None:
-    '''Calculates the mean and standard deviation over the values in the provided EvalReports. Saves the results
-    as an EvalSerialization in the provided directory under the provided file-name.
+    '''Calculates the mean, median and standard deviation over the values in the provided EvalReports.
+    Saves the results as an EvalSerialization in the provided directory under the provided file-name.
 
     Args:
         eval_reports (list[EvalReport]):    a list of EvalReports containing evaluation results for the same
@@ -152,6 +152,7 @@ def mean_and_stdev(
                               model_source2=source2,
                               std_dev=deviation,
                               mean=mean,
+                              median=median,
                               pop=len(eval_reports),
                               count_None=count_none)
     # removing any file-ending and replacing it with .json

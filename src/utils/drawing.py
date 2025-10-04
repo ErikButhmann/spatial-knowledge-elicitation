@@ -497,6 +497,13 @@ def draw_token_usage_boxplot(case_studies: list[Path], token_type: str = 'all_to
                                     'all_tokens'.
     '''
 
+    # ensuring all case studies use the same prompt names
+    prompt_names, llm_names = get_llm_and_prompt_names(case_studies[0] / 'elicitation')
+    for i in range(1, len(case_studies)):
+        current_prompt_names, current_llm_names = get_llm_and_prompt_names(case_studies[i] / 'elicitation')
+        if prompt_names != current_prompt_names:
+            raise ValueError('Case studies do not use the same prompt names!')
+
     # data structure for the data
     # for each case study there is a dict that contains the prompt names as keys
     # and lists of integers (the token usage) as values
@@ -519,18 +526,30 @@ def draw_token_usage_boxplot(case_studies: list[Path], token_type: str = 'all_to
                     data_dict[case_study.parts[-1]][prompt].append(getattr(run_result_seria.token_usage, token_type))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(len(data_dict.keys()), 1, layout='constrained')
+    fig, axs = plt.subplots(len(data_dict.keys()), 1, layout='constrained', sharex=True)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
         ax = axs.flatten()
     else:
         ax = np.array([axs])
+
+    # transforming data structure into list of lists that is 
     for case_study_index, case_study in enumerate(data_dict.keys()):
         box_plot_list: list[list[int|None]] =[]
-        for prompt_index, prompt in enumerate(data_dict[case_study]):
+        for prompt in sorted(data_dict[case_study].keys()):
             box_plot_list.append(data_dict[case_study][prompt])
+
+        # actual boxplot
         ax[case_study_index].boxplot(box_plot_list)
+        ax[case_study_index].set_title(case_study.capitalize())
+        ax[case_study_index].set_ylabel('Number of Tokens')
+        ax[case_study_index].set_xticks([1,2,3])
+        ax[case_study_index].set_xticklabels(sorted(data_dict[case_study].keys()))
+
+        # disable x-ticks if subplot is not at bottom
+        if not case_study_index == len(case_studies) -1:
+            ax[case_study_index].tick_params(axis='x', which='both', bottom=False)
 
     plt.show()
 

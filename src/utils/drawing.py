@@ -15,8 +15,9 @@ from matplotlib.patheffects import withStroke
 import numpy as np
 
 from src.evaluation.interfaces import ModelComparison
-from src.serialization.result_serialization import EvalSerialization
+from src.serialization.result_serialization import EvalSerialization, TripleListSerialization
 from src.triple_structure.interfaces import AbstractTriple, TripleContainer
+from src.triple_structure.triple import Triple
 from src.utils.folder_system import get_llm_and_prompt_names
 from src.utils.llm_lookup import LLM_LOOKUP
 
@@ -485,3 +486,50 @@ def draw_graph_comparison_heatmap(root_folder: Path,
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     plt.show()
+
+
+def draw_token_usage_boxplot(case_studies: list[Path]) -> None:
+    '''Creates a boxplot that visualizes the token usage per prompt type and case study.
+
+    Args:
+        case_studies (list[Path]):  list of paths that contain a folder structure with elicitation results.
+    '''
+
+    # data structure for the data
+    # for each case study there is a dict that contains the prompt names as keys
+    # and lists of integers (the token usage) as values
+    data_dict: dict[str, dict[str,list[int|None]]] = {}
+
+    # retrieving data
+    for case_study in case_studies:
+        prompt_names, llm_names = get_llm_and_prompt_names(case_study / 'elicitation')
+        # adding case study as key to data dict if it does not exist
+        if case_study not in data_dict.keys():
+            data_dict[case_study.parts[-1]] = {}
+        for prompt in prompt_names:
+            # adding prompt name as key to data dict if it does not exist
+            if prompt not in data_dict[case_study.parts[-1]].keys():
+                data_dict[case_study.parts[-1]][prompt] = []
+            for llm in llm_names:
+                for run_result_path in (case_study / 'elicitation' / prompt / llm).iterdir():
+                    # iterating over actual run results
+                    run_result_seria = TripleListSerialization[Triple].load(str(run_result_path))
+                    data_dict[case_study.parts[-1]][prompt].append(run_result_seria.token_usage.all_tokens)
+
+    # creating figure with subplots
+    fig, axs = plt.subplots(len(data_dict.keys()), 1, layout='constrained')
+
+    # if there is only one subplot, axs will be an Axes object otherwise an ndarray
+    if type(axs) == np.ndarray:
+        ax = axs.flatten()
+    else:
+        ax = np.array([axs])
+    for case_study_index, case_study in enumerate(data_dict.keys()):
+        box_plot_list: list[list[int|None]] =[]
+        for prompt_index, prompt in enumerate(data_dict[case_study]):
+            box_plot_list.append(data_dict[case_study][prompt])
+        ax[case_study_index].boxplot(box_plot_list)
+
+    plt.show()
+
+

@@ -488,11 +488,13 @@ def draw_graph_comparison_heatmap(root_folder: Path,
     plt.show()
 
 
-def draw_token_usage_boxplot(case_studies: list[Path]) -> None:
+def draw_token_usage_boxplot(case_studies: list[Path], token_type: str = 'all_tokens') -> None:
     '''Creates a boxplot that visualizes the token usage per prompt type and case study.
 
     Args:
         case_studies (list[Path]):  list of paths that contain a folder structure with elicitation results.
+        token_type (str):           token type to evaluate. Must be one of 'input_tokens', 'output_tokens', or
+                                    'all_tokens'.
     '''
 
     # data structure for the data
@@ -514,7 +516,7 @@ def draw_token_usage_boxplot(case_studies: list[Path]) -> None:
                 for run_result_path in (case_study / 'elicitation' / prompt / llm).iterdir():
                     # iterating over actual run results
                     run_result_seria = TripleListSerialization[Triple].load(str(run_result_path))
-                    data_dict[case_study.parts[-1]][prompt].append(run_result_seria.token_usage.all_tokens)
+                    data_dict[case_study.parts[-1]][prompt].append(getattr(run_result_seria.token_usage, token_type))
 
     # creating figure with subplots
     fig, axs = plt.subplots(len(data_dict.keys()), 1, layout='constrained')

@@ -44,25 +44,45 @@ class LlmApi(LlmConnector):
         Returns:
             TripleList[Triple]: the response of the LLM. For this implementation it is a TripleList with Triples.
         '''
+
+        ##### OPENAI #####
         if model.startswith('gpt'):
             # openai gpt api
             if model.startswith('gpt-5'):
+                # gpt 5 uses responses api
                 if model.endswith('nt'):
                     # 'nt' stands for 'no-thinking'
                     # no thinking is not possible with gpt5 but we can put it at a minimum
-                    response = self._client_openai.beta.chat.completions.parse(
-                                    model=model[:-3], # need truncation of string since no-thinking is an internal name, unknown to the api
-                                    messages=prompt.get_prompt_message(),
-                                    response_format=TripleList[Triple],
-                                    reasoning_effort='minimal'
-                                )
+                    response = self._client_openai.responses.parse(
+                        model=model[:-3], # need truncation of string since no-thinking is an internal name, unknown to the api
+                        instructions=str(prompt.get_prompt_message()[0]["content"]), #type:ignore
+                        input=str(prompt.get_prompt_message()[1]["content"]), #type:ignore
+                        text_format=TripleList[Triple],
+                        reasoning={"effort": "minimal"}
+                    )
                 else:
-                    response = self._client_openai.beta.chat.completions.parse(
-                                    model=model,
-                                    messages=prompt.get_prompt_message(),
-                                    response_format=TripleList[Triple],
-                                    reasoning_effort='low'
-                                )
+                    response = self._client_openai.responses.parse(
+                        model=model,
+                        instructions=str(prompt.get_prompt_message()[0]["content"]), #type:ignore
+                        input=str(prompt.get_prompt_message()[1]["content"]), #type:ignore
+                        text_format=TripleList[Triple],
+                        reasoning={"effort": "low"}
+                    )
+
+                # since gpt 5 uses the responses api, we cannot fall back to the data gathering from the
+                # ChatCompletions object below. We have to deal with the responses object here
+                # gathering token usage for apis and models using chat completions
+                token_usage = TokenUsage(input_tokens=response.usage.input_tokens, # type: ignore
+                                        output_tokens=response.usage.output_tokens, # type: ignore
+                                        all_tokens=response.usage.total_tokens) # type: ignore
+
+                # printing the token usage
+                print('Input Tokens: ' + str(token_usage.input_tokens))
+                print('Output Tokens: ' + str(token_usage.output_tokens))
+                print('Total Tokens: ' + str(token_usage.all_tokens))
+
+                return (response.output_parsed, token_usage)
+
             else:
                 response = self._client_openai.beta.chat.completions.parse(
                                     model=model,
@@ -72,6 +92,7 @@ class LlmApi(LlmConnector):
                                 )
 
 
+        ##### GOOGLE #####
         elif model.startswith('gemini'):
             # google gemini api
             if model.endswith('nt'):
@@ -113,6 +134,7 @@ class LlmApi(LlmConnector):
             return (temp_response.parsed, token_usage)
 
 
+        ##### ANTHROPIC #####
         elif model.startswith('claude'):
             # anthropic using langchain
             claude_llm = ChatAnthropic(model_name=model, temperature=0, api_key=os.getenv("ANTHROPIC_API_KEY"), max_tokens=40000) #type: ignore
@@ -132,6 +154,8 @@ class LlmApi(LlmConnector):
             print('Total Tokens: ' + str(token_usage.all_tokens)) # type: ignore
             return (response['parsed'], token_usage)
 
+
+        ##### SAIA #####
         else:
             # saia api
             if model.startswith('qwen'):
@@ -150,7 +174,8 @@ class LlmApi(LlmConnector):
                             temperature=0
                         )
 
-        # gathering token usage
+
+        # gathering token usage for apis and models using chat completions
         token_usage = TokenUsage(input_tokens=response.usage.prompt_tokens, # type: ignore
                                 output_tokens=response.usage.completion_tokens, # type: ignore
                                 all_tokens=response.usage.total_tokens) # type: ignore

@@ -276,6 +276,11 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         # if the current axes is for a relationship we print 'Relationship "rela_name"'
         ax[j].set_title(get_formatted_title(title))
 
+    # disabling axis of empty subplots
+    empty_subplots = len(ax) - len(subplot_titles)
+    for i in range(empty_subplots):
+        ax[-(i+1)].axis('off')
+
     # legend creation
     legend_colors: list[Artist] = []
     for key, val in color_map.items():
@@ -481,6 +486,11 @@ def draw_graph_comparison_heatmap(root_folder: Path,
             current_axes.set_title(LLM_LOOKUP[name]['label_name'])
         else:
             current_axes.set_title(name)
+
+    # disabling axis of empty subplots
+    empty_subplots = len(ax) - len(subplot_names)
+    for i in range(empty_subplots):
+        ax[-(i+1)].axis('off')
 
     # title for whole figure
     fig.suptitle(statisticial_measure.capitalize() + ' ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')

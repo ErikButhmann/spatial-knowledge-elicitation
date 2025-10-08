@@ -90,7 +90,12 @@ def get_color_map(vals: list[str]) -> dict[str, str]:
         dict[str, str]: a dictionary with with the values of the input vals als keys and
                         color-strings usable by matplotlib as values
     '''
+    # matplotlib defaul color circle: https://matplotlib.org/stable/users/explain/colors/colors.html#sphx-glr-users-explain-colors-colors-py
     colors = ['tab:red', 'tab:orange', 'tab:green', 'tab:olive', 'tab:blue', 'tab:purple', 'tab:gray', 'tab:brown', 'tab:pink']
+
+    # color-brewer: print friendly, LCD-friendly (maybe) not color-blind friendly (but this is the best one can get with 6 classes)
+    # colors = ['#1b9e77','#d95f02','#7570b3','#e7298a','#66a61e','#e6ab02']
+
     if len(vals) > len(colors):
         raise ValueError('Not enough colors defined to create color map')
     return {val: colors[i] for i, val in enumerate(vals)}

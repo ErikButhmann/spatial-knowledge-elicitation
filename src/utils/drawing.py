@@ -136,7 +136,10 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
                                        statisticial_measure: str = 'mean',
                                        color_map: dict[str, str] = {},
                                        marker_map: dict[str, str] = {},
-                                       plot_relationships: bool = False) -> None:
+                                       plot_relationships: bool = False,
+                                       draw_mode: str = 'show',
+                                       output_file: Path = Path('.binary_class_scatter.png'),
+                                       figsize: tuple[float, float] = (5.316, 6)) -> None:
     '''Creates a scatter-plot to visualize results of first research question.
 
     Args:
@@ -158,6 +161,11 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
                                         automatically
         plot_relationships (bool):      whether to plot relationships in addition to the overall value.
                                         If True the resulting plot will consist of several scatter plots.
+        draw_mode (str):                Whether to show ('show') the figure in a window or to save it to
+                                        file ('save').
+        output_file (Path):             File to save the in figure. Default is a file in the current
+                                        directory. Ignored if draw_mode is 'plot'.
+        figsize (tuple[float, float]):  width and height in inches
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
 
@@ -217,7 +225,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         rows = int(ceil(len(subplot_titles)/cols))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=True)
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=True, figsize=figsize, dpi=600)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -296,17 +304,25 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
     fig.supxlabel(x_axis.__name__, fontsize='medium')
     fig.supylabel(y_axis.__name__, fontsize='medium')
 
-    plt.show()
+    if draw_mode == 'show':
+        plt.show()
+    elif draw_mode == 'save':
+        plt.savefig(fname=output_file, bbox_inches='tight')
+    else:
+        raise ValueError('Unknown value for parameter mode. Expected show or save but saw: ' + draw_mode)
 
 
 def draw_graph_comparison_heatmap(root_folder: Path,
-                         mode: str,
-                         eval_technique_upper: Type[ModelComparison],
-                         eval_technique_lower: Type[ModelComparison],
-                         diagonal: str = 'upper',
-                         statisticial_measure: str = 'mean',
-                         relationship: str = 'overall',
-                         prompts: list[str] = []) -> None:
+                                    mode: str,
+                                    eval_technique_upper: Type[ModelComparison],
+                                    eval_technique_lower: Type[ModelComparison],
+                                    diagonal: str = 'upper',
+                                    statisticial_measure: str = 'mean',
+                                    relationship: str = 'overall',
+                                    prompts: list[str] = [],
+                                    draw_mode: str = 'show',
+                                    output_file: Path = Path('.graph_comparison_heatmap.png'),
+                                    figsize: tuple[float, float] = (5.316, 10.532)) -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
 
     Args:
@@ -327,6 +343,10 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         prompts (list[str]):                            list of prompts to use in the visualization. Default is an empty list. This means that
                                                         all prompts that exist in the given root-folder will be used. The prompt names must match
                                                         the prompt names used during elicitation.
+        draw_mode (str):                                Whether to show ('show') the figure in a window or to save it to file ('save').
+        output_file (Path):                             File to save the in figure. Default is a file in the current directory. Ignored if
+                                                        draw_mode is 'plot'.
+        figsize (tuple[float, float])                   width and height in inches.
     '''
     prompt_names, llm_names = get_llm_and_prompt_names(root_folder / 'elicitation')
     if len(prompts) != 0:
@@ -427,7 +447,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         cols = int(ceil(len(subplot_names)/rows))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=share_y)
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=share_y, figsize=figsize, dpi=600)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -500,16 +520,29 @@ def draw_graph_comparison_heatmap(root_folder: Path,
     cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
-    plt.show()
+    if draw_mode == 'show':
+        plt.show()
+    elif draw_mode == 'save':
+        plt.savefig(fname=output_file, bbox_inches='tight')
+    else:
+        raise ValueError('Unknown value for parameter mode. Expected show or save but saw: ' + draw_mode)
 
 
-def draw_token_usage_boxplot(case_studies: list[Path], token_type: str = 'all_tokens') -> None:
+def draw_token_usage_boxplot(case_studies: list[Path],
+                            token_type: str = 'all_tokens',
+                            draw_mode: str = 'show',
+                            output_file: Path = Path('.token_usage_boxplot.png'),
+                            figsize: tuple[float, float] = (5.316, 10.532)) -> None:
     '''Creates a boxplot that visualizes the token usage per prompt type and case study.
 
     Args:
-        case_studies (list[Path]):  list of paths that contain a folder structure with elicitation results.
-        token_type (str):           token type to evaluate. Must be one of 'input_tokens', 'output_tokens', or
-                                    'all_tokens'.
+        case_studies (list[Path]):      list of paths that contain a folder structure with elicitation results.
+        token_type (str):               token type to evaluate. Must be one of 'input_tokens', 'output_tokens', or
+                                        'all_tokens'.
+        draw_mode (str):                Whether to show ('show') the figure in a window or to save it to file ('save').
+        output_file (Path):             File to save the in figure. Default is a file in the current directory. Ignored if
+                                        draw_mode is 'plot'.
+        figsize (tuple[float, float]):  width and height in inches.
     '''
 
     # ensuring all case studies use the same prompt names
@@ -541,7 +574,7 @@ def draw_token_usage_boxplot(case_studies: list[Path], token_type: str = 'all_to
                     data_dict[case_study.parts[-1]][prompt].append(getattr(run_result_seria.token_usage, token_type))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(len(data_dict.keys()), 1, layout='constrained', sharex=True)
+    fig, axs = plt.subplots(len(data_dict.keys()), 1, layout='constrained', sharex=True, figsize=figsize, dpi=600)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -566,6 +599,9 @@ def draw_token_usage_boxplot(case_studies: list[Path], token_type: str = 'all_to
         if not case_study_index == len(case_studies) -1:
             ax[case_study_index].tick_params(axis='x', which='both', bottom=False)
 
-    plt.show()
-
-
+    if draw_mode == 'show':
+        plt.show()
+    elif draw_mode == 'save':
+        plt.savefig(fname=output_file, bbox_inches='tight')
+    else:
+        raise ValueError('Unknown value for parameter mode. Expected show or save but saw: ' + draw_mode)

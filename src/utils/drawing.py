@@ -11,6 +11,7 @@ import matplotlib.lines as mlines
 from matplotlib.ticker import NullLocator
 from matplotlib.colors import Normalize
 from matplotlib.patheffects import withStroke
+from matplotlib.font_manager import FontProperties
 
 import numpy as np
 
@@ -225,7 +226,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         rows = int(ceil(len(subplot_titles)/cols))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharex=True, sharey=True, figsize=figsize, dpi=600)
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=True, figsize=figsize, dpi=600)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -258,7 +259,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
             else:
                 # adding the x and y values for the current relationship (title) and the current combination
                 # of llm and prompt type (i)
-                ax[j].scatter(x_val, y_val, c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=70, clip_on=False, alpha=0.75) # type: ignore
+                ax[j].scatter(x_val, y_val, c=color_map[data_dict['llm'][i]], marker=marker_map[data_dict['prompt'][i]], s=20, clip_on=False, alpha=0.75) # type: ignore
         
         # general axes styling
         # ax[j].set_xlabel(x_axis.__name__)
@@ -267,11 +268,12 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         # axis
         ax[j].set_xlim(0, 1)
         ax[j].set_ylim(0, 1)
-        ax[j].set_xticks([i/10 for i in range(0, 11, 2)])
+        ax[j].set_xticks([i/10 for i in range(0, 11, 2)], [str(i/10) for i in range(0, 11, 2)], fontname='LMRoman8', fontsize=8)
         ax[j].set_xticks([i/10 for i in range(1, 11, 2)], minor=True)
-        ax[j].set_yticks([i/10 for i in range(0, 11, 2)])
+        ax[j].set_yticks([i/10 for i in range(0, 11, 2)], [str(i/10) for i in range(0, 11, 2)], fontname='LMRoman8', fontsize=8)
         ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
         ax[j].set_axisbelow(True)
+        ax[j].set_xlabel(x_axis.__name__, fontname='LMRoman8', fontsize=8)
 
         # diagonal line if we draw TPR against FPR or TNR against FNR
         if (x_axis.__name__ == 'FalsePositiveRate' and y_axis.__name__ == 'Recall') or x_axis.__name__ == 'FalseNegativeRate' and y_axis.__name__ == 'TrueNegativeRate':
@@ -282,7 +284,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         ax[j].spines[['top', 'right']].set_visible(False)
 
         # if the current axes is for a relationship we print 'Relationship "rela_name"'
-        ax[j].set_title(get_formatted_title(title))
+        ax[j].set_title(get_formatted_title(title), fontname='LMRoman10', fontsize=10)
 
     # disabling axis of empty subplots
     empty_subplots = len(ax) - len(subplot_titles)
@@ -296,13 +298,13 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
     legend_markers: list[Artist] = []
     for key, val in marker_map.items():
         legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
-    fig.legend(handles=legend_markers, loc='outside upper left', title='Prompt Types', fancybox=False, frameon=False)
-    fig.legend(handles=legend_colors, loc='outside upper right', title='LLMs', fancybox=False, frameon=False, ncols=2)
+    fig.legend(handles=legend_markers, loc='outside lower left', title='Prompt Types', fancybox=False, frameon=False, prop=FontProperties(family='LMRoman8', size=8), title_fontproperties=FontProperties(family='LMRoman10', size=10))
+    fig.legend(handles=legend_colors, loc='outside lower right', title='LLMs', fancybox=False, frameon=False, ncols=2, prop=FontProperties(family='LMRoman8', size=8), title_fontproperties=FontProperties(family='LMRoman10', size=10))
 
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
-    fig.suptitle(statisticial_measure.capitalize() + ' ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
-    fig.supxlabel(x_axis.__name__, fontsize='medium')
-    fig.supylabel(y_axis.__name__, fontsize='medium')
+    #fig.suptitle(statisticial_measure.capitalize() + ' ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
+    # fig.supxlabel(x_axis.__name__, fontname='LMRoman8', fontsize=8)
+    fig.supylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
 
     if draw_mode == 'show':
         plt.show()
@@ -322,7 +324,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                                     prompts: list[str] = [],
                                     draw_mode: str = 'show',
                                     output_file: Path = Path('.graph_comparison_heatmap.png'),
-                                    figsize: tuple[float, float] = (5.316, 10.532)) -> None:
+                                    figsize: tuple[float, float] = (5.316, 6)) -> None:
     '''Creates a heatmap plot to visualize results of second and third research questions.
 
     Args:
@@ -441,8 +443,8 @@ def draw_graph_comparison_heatmap(root_folder: Path,
     ## actual plotting
     # adjusting row and col count for subplots
     rows = 0
-    cols = 4
-    while cols > 3:
+    cols = 2
+    while cols > 1:
         rows +=1
         cols = int(ceil(len(subplot_names)/rows))
 
@@ -476,13 +478,13 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         # setting ticks and adding labels
         # if the subplot is not at the edges of the super-plot we do not draw ticks since there will
         # not be any labels because of the sharex and sharey
-        if subplot_number//rows >= rows-1:
-            current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor")
+        if subplot_number//rows >= rows-1 or (cols==1 and subplot_number == rows-1):
+            current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor", fontname='LMRoman8', fontsize=8)
         else:
             # deactivating ticks if subplot is not in the bottom row
             current_axes.tick_params(axis='x', which='both', bottom=False)
         if (not share_y) or subplot_number%cols == 0:
-            current_axes.set_yticks(range(index_count), labels=labels)
+            current_axes.set_yticks(range(index_count), labels=labels, fontname='LMRoman8', fontsize=8)
         else:
             # deactivating ticks if subplot is not in the left column
             current_axes.tick_params(axis='y', which='both', left=False)
@@ -497,15 +499,17 @@ def draw_graph_comparison_heatmap(root_folder: Path,
 
                 # adding mean or median text labels in bold at top in cells
                 # adding std-dev in leight at bottom of cells
-                current_axes.text(j, i, current_mean_val, ha="center", va="bottom", color='w', fontsize='small', weight='bold', path_effects=[withStroke(linewidth=2, foreground="black")])
-                current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='w', fontsize='small', weight='ultralight', path_effects=[withStroke(linewidth=2, foreground="black")])
+                # , weight='bold', path_effects=[withStroke(linewidth=1, foreground="black")]
+                # , weight='ultralight', path_effects=[withStroke(linewidth=1, foreground="black")]
+                current_axes.text(j, i, current_mean_val, ha="center", va="bottom", color='black', fontname='LMRoman6', fontsize=6)
+                current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='black', fontname='LMRoman6', fontsize=6)
 
         # adding llm or prompt name as subtitle
         if mode=='graph_comp_promptVprompt':
             # for graph_comp_promptVprompt results we use the label names of the LLMs
-            current_axes.set_title(LLM_LOOKUP[name]['label_name'])
+            current_axes.set_title(LLM_LOOKUP[name]['label_name'], fontname='LMRoman10', fontsize=10)
         else:
-            current_axes.set_title(name)
+            current_axes.set_title(name, fontname='LMRoman10', fontsize=10)
 
     # disabling axis of empty subplots
     empty_subplots = len(ax) - len(subplot_names)
@@ -513,11 +517,12 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         ax[-(i+1)].axis('off')
 
     # title for whole figure
-    fig.suptitle(statisticial_measure.capitalize() + ' ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
+    #fig.suptitle(statisticial_measure.capitalize() + ' ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
 
     # colorbar for whole image
-    cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.8, ticks=[i/10 for i in range(0,11)])
-    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom')
+    cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.5, ticks=[i/10 for i in range(0,11)], label=[str(i/10) for i in range(0,11)])
+    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom', fontname='LMRoman8', fontsize=8)
+    cbar.ax.tick_params(labelsize=8, labelfontfamily='LMRoman8')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     if draw_mode == 'show':
@@ -532,7 +537,7 @@ def draw_token_usage_boxplot(case_studies: list[Path],
                             token_type: str = 'all_tokens',
                             draw_mode: str = 'show',
                             output_file: Path = Path('.token_usage_boxplot.png'),
-                            figsize: tuple[float, float] = (5.316, 10.532)) -> None:
+                            figsize: tuple[float, float] = (5.316, 6)) -> None:
     '''Creates a boxplot that visualizes the token usage per prompt type and case study.
 
     Args:
@@ -590,10 +595,11 @@ def draw_token_usage_boxplot(case_studies: list[Path],
 
         # actual boxplot
         ax[case_study_index].boxplot(box_plot_list)
-        ax[case_study_index].set_title(case_study.capitalize())
-        ax[case_study_index].set_ylabel('Number of Tokens')
+        ax[case_study_index].set_title(case_study.capitalize(), fontname='LMRoman10', fontsize=10)
+        ax[case_study_index].set_ylabel('Number of Tokens', fontname='LMRoman8', fontsize=8)
         ax[case_study_index].set_xticks([1,2,3])
-        ax[case_study_index].set_xticklabels(sorted(data_dict[case_study].keys()))
+        ax[case_study_index].set_xticklabels(sorted(data_dict[case_study].keys()), fontname='LMRoman8', fontsize=8)
+        ax[case_study_index].tick_params(axis='both', which='major', labelsize=8, labelfontfamily='LMRoman8')
 
         # disable x-ticks if subplot is not at bottom
         if not case_study_index == len(case_studies) -1:

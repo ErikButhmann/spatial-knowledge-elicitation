@@ -248,7 +248,7 @@ def evaluate_consistency(result_folder: str,
                         eval_techniques: list[Type[ConstraintConsistency]],
                         symmetric_relations: Iterable[str] = ['disjoint', 'touches', 'crosses'],
                         transitive_relations: Iterable[str] = ['within', 'contains'],
-                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains')]) -> None:
+                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains'), ('contains', 'within')]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by assessing the consistency of each LLM's response.
 
     Args:

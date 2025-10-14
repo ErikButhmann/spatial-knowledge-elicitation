@@ -90,9 +90,6 @@ class ConstraintConsistency(ModelConsistency, ABC):
             for entity_pair in entity_pairs_A:
                 if not (entity_pair[1], entity_pair[0]) in entity_pairs_B:
                     violations +=1
-            for entity_pair in entity_pairs_B:
-                if not (entity_pair[1], entity_pair[0]) in entity_pairs_A:
-                    violations +=1
             invers_violations[inverse_relation_pair[0] + ' ' + inverse_relation_pair[1] + ' (inverse)'] = violations
         return invers_violations
 
@@ -262,7 +259,7 @@ class ConditionalViolation(ConstraintConsistency):
         # if we interprete all triples of the respective relationships as part of D, we have to take their number as denominator
         # names of keys here must match names of keys in super-class' violations dict (potential problem)
         symmetry_denom = {symm_rela + ' (symmetry)': len(model.get_model_triples_by_predicate().get(symm_rela, set())) for symm_rela in self.symmetric_relations}
-        invers_denom = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': len(model.get_model_triples_by_predicate().get(rela_pair[0], set())) + len(model.get_model_triples_by_predicate().get(rela_pair[1], set())) for rela_pair in self.inverse_relations}
+        invers_denom = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': len(model.get_model_triples_by_predicate().get(rela_pair[0], set())) for rela_pair in self.inverse_relations}
 
         # combining all dicts together
         out_dict = {}

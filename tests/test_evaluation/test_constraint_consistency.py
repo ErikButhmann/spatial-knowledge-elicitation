@@ -36,7 +36,7 @@ def input_triple_list1() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list1() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs = {'within': {('Dresden', 'Germany'), ('Berlin', 'Germany')}, 'disjoint': {('Dresden', 'Berlin'), ('Berlin', 'Dresden')}, 'contains': {('Germany', 'Dresden'), ('Germany', 'Berlin')}}
-    violations_dict = {'symmetry': {'disjoint (symmetry)': 0, 'touches (symmetry)': 0}, 'inverse': {'within contains (inverse)': 0}, 'transitive':{ 'within (transitive)': 0, 'contains (transitive)': 0}}
+    violations_dict = {'symmetry': {'disjoint (symmetry)': 0, 'touches (symmetry)': 0}, 'inverse': {'within contains (inverse)': 0, 'contains within (inverse)': 0}, 'transitive':{ 'within (transitive)': 0, 'contains (transitive)': 0}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 @pytest.fixture
@@ -52,7 +52,7 @@ def input_triple_list2() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list2() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs = {'within': {('Dresden', 'Germany'), ('Berlin', 'Germany')}, 'disjoint': {('Dresden', 'Berlin')}, 'contains': {('Germany', 'Dresden')}}
-    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 1}, 'transitive':{ 'within (transitive)': 0, 'contains (transitive)': 0}}
+    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 1, 'contains within (inverse)': 0}, 'transitive':{ 'within (transitive)': 0, 'contains (transitive)': 0}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 @pytest.fixture
@@ -69,7 +69,7 @@ def input_triple_list3() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list3() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs = {'within': {('Dresden', 'Germany'), ('Dresden', 'Saxony'), ('Saxony', 'Germany'), ('Thuringia', 'Germany'), ('Erfurt', 'Thuringia')}, 'disjoint':set(), 'contains': set()}
-    violations_dict = {'symmetry':{'disjoint (symmetry)': 0, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 5}, 'transitive': {'within (transitive)': 1, 'contains (transitive)': 0}}
+    violations_dict = {'symmetry':{'disjoint (symmetry)': 0, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 5, 'contains within (inverse)': 0}, 'transitive': {'within (transitive)': 1, 'contains (transitive)': 0}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 
@@ -82,7 +82,7 @@ def input_triple_list4() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list4() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs: dict[str,set[tuple[str, str]]] = {'within': set(), 'disjoint': set(), 'contains': set()}
-    violations_dict = {'symmetry': {'disjoint (symmetry)': 0, 'touches (symmetry)': 0}, 'inverse': {'within contains (inverse)': 0}, 'transitive':{ 'within (transitive)': 0, 'contains (transitive)': 0}}
+    violations_dict = {'symmetry': {'disjoint (symmetry)': 0, 'touches (symmetry)': 0}, 'inverse': {'within contains (inverse)': 0, 'contains within (inverse)': 0}, 'transitive':{ 'within (transitive)': 0, 'contains (transitive)': 0}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 
@@ -100,7 +100,7 @@ def input_triple_list5() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list5() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs = {'within': {('Dresden', 'Germany'), ('Berlin', 'Germany'), ('Germany', 'Europe')}, 'disjoint': {('Dresden', 'Berlin')}, 'contains': {('Germany', 'Dresden')}}
-    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 2}, 'transitive': {'within (transitive)': 2, 'contains (transitive)': 0}}
+    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 2, 'contains within (inverse)': 0}, 'transitive': {'within (transitive)': 2, 'contains (transitive)': 0}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 
@@ -117,7 +117,7 @@ def input_triple_list6() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list6() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs = {'within': {('Berlin', 'Germany'), ('Germany', 'Europe')}, 'disjoint': {('Dresden', 'Berlin')}, 'contains': {('Germany', 'Dresden')}}
-    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 3},'transitive':{ 'within (transitive)': 1, 'contains (transitive)': 0}}
+    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 0}, 'inverse':{'within contains (inverse)': 2, 'contains within (inverse)': 1},'transitive':{ 'within (transitive)': 1, 'contains (transitive)': 0}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 
@@ -137,7 +137,7 @@ def input_triple_list7() -> TripleList[Triple]:
 @pytest.fixture
 def expected_triple_list7() -> dict[str, dict[str,set[tuple[str, str]]] | dict[str, dict[str, int]]]:
     entity_pairs = {'within': {('Berlin', 'Germany'), ('Germany', 'Europe')}, 'disjoint': {('Dresden', 'Berlin')}, 'contains': {('Europe', 'Germany'), ('Germany', 'Berlin')}, 'touches': {('Dresden', 'Berlin')}}
-    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 1}, 'inverse':{'within contains (inverse)': 0},'transitive':{ 'within (transitive)': 1, 'contains (transitive)': 1}}
+    violations_dict = {'symmetry':{'disjoint (symmetry)': 1, 'touches (symmetry)': 1}, 'inverse':{'within contains (inverse)': 0, 'contains within (inverse)': 0},'transitive':{ 'within (transitive)': 1, 'contains (transitive)': 1}}
     return {'entity_pairs': entity_pairs, 'violations_dict': violations_dict}
 
 # tests
@@ -151,7 +151,7 @@ def expected_triple_list7() -> dict[str, dict[str,set[tuple[str, str]]] | dict[s
 def test_get_entity_pairs(test, expected):
     my_constraint_consistency = ConcreteConstraintConsistency(symmetric_relations=['disjoint', 'touches'],
                                                               transitive_relations=['within', 'contains'],
-                                                              inverse_relations=[('within', 'contains')])
+                                                              inverse_relations=[('within', 'contains'), ('contains', 'within')])
     for relation in expected['entity_pairs'].keys():
         assert my_constraint_consistency._get_entity_pairs(test, relation) == expected['entity_pairs'][relation]
 
@@ -174,7 +174,7 @@ def test_count_symmetric_violations(test, expected):
                                            (lf('input_triple_list6'), lf('expected_triple_list6')),
                                            (lf('input_triple_list7'), lf('expected_triple_list7'))])
 def test_count_inverse_violations(test, expected):
-    my_constraint_consistency = ConcreteConstraintConsistency(inverse_relations=[('within', 'contains')])
+    my_constraint_consistency = ConcreteConstraintConsistency(inverse_relations=[('within', 'contains'), ('contains', 'within')])
     assert my_constraint_consistency.count_inverse_violations(test) == expected['violations_dict']['inverse']
 
 @pytest.mark.parametrize('test,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),

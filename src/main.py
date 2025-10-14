@@ -246,7 +246,7 @@ def evaluate_graph_comparison_LLMvLLM(result_folder: str,
 
 def evaluate_consistency(result_folder: str,
                         eval_techniques: list[Type[ConstraintConsistency]],
-                        symmetric_relations: Iterable[str] = ['disjoint', 'touches'],
+                        symmetric_relations: Iterable[str] = ['disjoint', 'touches', 'crosses'],
                         transitive_relations: Iterable[str] = ['within', 'contains'],
                         inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains')]) -> None:
     '''Evaluate the results of a spatial relationship elicitation by assessing the consistency of each LLM's response.

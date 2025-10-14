@@ -24,13 +24,13 @@ def input_triple_list1() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict1() -> dict[str, int]:
-    return {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0}
+    return {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
 
 @pytest.fixture
 def expected_triple_list1() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0}
-    denominator = {'disjoint (symmetry)': 2, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 2, 'within (transitive)': 0, 'contains (transitive)': 0}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'disjoint (symmetry)': 0, 'touches (symmetry)': None, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': None, 'contains (transitive)': None})
+    numerator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    denominator = {'disjoint (symmetry)': 2, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 2, 'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 2, 'touches (excl)': 0}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=0, relationships={'disjoint (symmetry)': 0, 'touches (symmetry)': None, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': None, 'contains (transitive)': None, 'disjoint (excl)': 0, 'touches (excl)': None})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 
@@ -46,13 +46,13 @@ def input_triple_list2() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict2() -> dict[str, int]:
-    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 1, 'contains within (inverse)': 0,'within (transitive)': 0, 'contains (transitive)': 0}
+    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 1, 'contains within (inverse)': 0,'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
 
 @pytest.fixture
 def expected_triple_list2() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 1, 'contains within (inverse)': 0,'within (transitive)': 0, 'contains (transitive)': 0}
-    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1,'within (transitive)': 0, 'contains (transitive)': 0}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=0.5, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': None, 'within contains (inverse)': 1/2, 'contains within (inverse)': 0, 'within (transitive)': None, 'contains (transitive)': None})
+    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 1, 'contains within (inverse)': 0,'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1,'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 1, 'touches (excl)': 0}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=2/5, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': None, 'within contains (inverse)': 1/2, 'contains within (inverse)': 0, 'within (transitive)': None, 'contains (transitive)': None, 'disjoint (excl)': 0, 'touches (excl)': None})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 
@@ -69,13 +69,13 @@ def input_triple_list3() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict3() -> dict[str, int]:
-    return {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 5, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 0}
+    return {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 5, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
 
 @pytest.fixture
 def expected_triple_list3() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 5, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 0}
-    denominator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 5, 'contains within (inverse)': 0, 'within (transitive)': 2, 'contains (transitive)': 0}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=6/7, relationships={'disjoint (symmetry)': None, 'touches (symmetry)': None, 'within contains (inverse)': 1, 'contains within (inverse)': None,'within (transitive)': 0.5, 'contains (transitive)': None})
+    numerator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 5, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    denominator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 5, 'contains within (inverse)': 0, 'within (transitive)': 2, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=6/7, relationships={'disjoint (symmetry)': None, 'touches (symmetry)': None, 'within contains (inverse)': 1, 'contains within (inverse)': None,'within (transitive)': 0.5, 'contains (transitive)': None, 'disjoint (excl)': None, 'touches (excl)': None})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 
@@ -87,13 +87,13 @@ def input_triple_list4() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict4() -> dict[str, int]:
-    return {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0,'within (transitive)': 0, 'contains (transitive)': 0}
+    return {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0,'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
 
 @pytest.fixture
 def expected_triple_list4() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0}
-    denominator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'disjoint (symmetry)': None, 'touches (symmetry)': None, 'within contains (inverse)': None, 'contains within (inverse)': None, 'within (transitive)': None, 'contains (transitive)': None})
+    numerator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    denominator = {'disjoint (symmetry)': 0, 'touches (symmetry)': 0, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 0, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=None, relationships={'disjoint (symmetry)': None, 'touches (symmetry)': None, 'within contains (inverse)': None, 'contains within (inverse)': None, 'within (transitive)': None, 'contains (transitive)': None, 'disjoint (excl)': None, 'touches (excl)': None})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 
@@ -110,13 +110,13 @@ def input_triple_list5() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict5() -> dict[str, int]:
-    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 0,'within (transitive)': 2, 'contains (transitive)': 0}
+    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 0,'within (transitive)': 2, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
 
 @pytest.fixture
 def expected_triple_list5() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 0, 'within (transitive)': 2, 'contains (transitive)': 0}
-    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 3, 'contains within (inverse)': 1,'within (transitive)': 2, 'contains (transitive)': 0}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=5/7, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': None, 'within contains (inverse)': 2/3, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': None})
+    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 0, 'within (transitive)': 2, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 3, 'contains within (inverse)': 1,'within (transitive)': 2, 'contains (transitive)': 0, 'disjoint (excl)': 1, 'touches (excl)': 0}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=5/8, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': None, 'within contains (inverse)': 2/3, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': None, 'disjoint (excl)': 0, 'touches (excl)': None})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 
@@ -132,13 +132,13 @@ def input_triple_list6() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict6() -> dict[str, int]:
-    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1,'within (transitive)': 1, 'contains (transitive)': 0}
+    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1,'within (transitive)': 1, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
 
 @pytest.fixture
 def expected_triple_list6() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1, 'within (transitive)': 1, 'contains (transitive)': 0}
-    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1,'within (transitive)': 1, 'contains (transitive)': 0}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=1, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': None, 'within contains (inverse)': 1, 'contains within (inverse)': 1, 'within (transitive)': 1, 'contains (transitive)': None})
+    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1, 'within (transitive)': 1, 'contains (transitive)': 0, 'disjoint (excl)': 0, 'touches (excl)': 0}
+    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 0, 'within contains (inverse)': 2, 'contains within (inverse)': 1,'within (transitive)': 1, 'contains (transitive)': 0, 'disjoint (excl)': 1, 'touches (excl)': 0}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=5/6, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': None, 'within contains (inverse)': 1, 'contains within (inverse)': 1, 'within (transitive)': 1, 'contains (transitive)': None, 'disjoint (excl)': 0, 'touches (excl)': None})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 
@@ -157,13 +157,13 @@ def input_triple_list7() -> TripleList[Triple]:
 
 @pytest.fixture
 def violations_dict7() -> dict[str, int]:
-    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 1}
+    return {'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 1, 'disjoint (excl)': 1, 'touches (excl)': 1}
 
 @pytest.fixture
 def expected_triple_list7() -> dict[str, EvalReport | dict[str, int]]:
-    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 1}
-    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 2, 'contains within (inverse)': 2,'within (transitive)': 1, 'contains (transitive)': 1}
-    consistency = EvalReport(eval_name='ConditionalViolation', overall=4/8, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 1})
+    numerator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 1, 'disjoint (excl)': 1, 'touches (excl)': 1}
+    denominator = {'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 2, 'contains within (inverse)': 2,'within (transitive)': 1, 'contains (transitive)': 1, 'disjoint (excl)': 1, 'touches (excl)': 1}
+    consistency = EvalReport(eval_name='ConditionalViolation', overall=6/10, relationships={'disjoint (symmetry)': 1, 'touches (symmetry)': 1, 'within contains (inverse)': 0, 'contains within (inverse)': 0, 'within (transitive)': 1, 'contains (transitive)': 1, 'disjoint (excl)': 1, 'touches (excl)': 1})
     return {'numerator': numerator, 'denominator': denominator, 'consistency': consistency}
 
 # tests
@@ -175,7 +175,10 @@ def expected_triple_list7() -> dict[str, EvalReport | dict[str, int]]:
                                                                 (lf('input_triple_list6'), lf('violations_dict6'), lf('expected_triple_list6')),
                                                                 (lf('input_triple_list7'), lf('violations_dict7'), lf('expected_triple_list7'))])
 def test_numerator(test_triple, test_violations, expected):
-    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'], inverse_relations=[('within', 'contains'), ('contains', 'within')], transitive_relations=['within', 'contains'])
+    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'],
+                                                    inverse_relations=[('within', 'contains'), ('contains', 'within')],
+                                                    transitive_relations=['within', 'contains'],
+                                                    exclusive_relations=['disjoint', 'touches'])
     assert my_conditional_violation.numerator(test_violations, test_triple) == expected['numerator']
 
 @pytest.mark.parametrize('test_triple,test_violations,expected', [(lf('input_triple_list1'), lf('violations_dict1'), lf('expected_triple_list1')),
@@ -186,7 +189,10 @@ def test_numerator(test_triple, test_violations, expected):
                                                                 (lf('input_triple_list6'), lf('violations_dict6'), lf('expected_triple_list6')),
                                                                 (lf('input_triple_list7'), lf('violations_dict7'), lf('expected_triple_list7'))])
 def test_denominator(test_triple, test_violations, expected):
-    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'], inverse_relations=[('within', 'contains'), ('contains', 'within')], transitive_relations=['within', 'contains'])
+    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'],
+                                                    inverse_relations=[('within', 'contains'), ('contains', 'within')],
+                                                    transitive_relations=['within', 'contains'],
+                                                    exclusive_relations=['disjoint', 'touches'])
     assert my_conditional_violation.denominator(test_violations, test_triple) == expected['denominator']
 
 @pytest.mark.parametrize('test_triple,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
@@ -197,7 +203,10 @@ def test_denominator(test_triple, test_violations, expected):
                                                     (lf('input_triple_list6'), lf('expected_triple_list6')),
                                                     (lf('input_triple_list7'), lf('expected_triple_list7'))])
 def test_calc_consistency_overall(test_triple, expected):
-    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'], inverse_relations=[('within', 'contains'), ('contains', 'within')], transitive_relations=['within', 'contains'])
+    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'],
+                                                    inverse_relations=[('within', 'contains'), ('contains', 'within')],
+                                                    transitive_relations=['within', 'contains'],
+                                                    exclusive_relations=['disjoint', 'touches'])
     assert my_conditional_violation.calc_consistency(test_triple).overall == pytest.approx(expected['consistency'].overall)
 
 @pytest.mark.parametrize('test_triple,expected', [(lf('input_triple_list1'), lf('expected_triple_list1')),
@@ -208,5 +217,8 @@ def test_calc_consistency_overall(test_triple, expected):
                                                     (lf('input_triple_list6'), lf('expected_triple_list6')),
                                                     (lf('input_triple_list7'), lf('expected_triple_list7'))])
 def test_calc_consistency_relationships(test_triple, expected):
-    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'], inverse_relations=[('within', 'contains'), ('contains', 'within')], transitive_relations=['within', 'contains'])
+    my_conditional_violation = ConditionalViolation(symmetric_relations=['disjoint', 'touches'],
+                                                    inverse_relations=[('within', 'contains'), ('contains', 'within')],
+                                                    transitive_relations=['within', 'contains'],
+                                                    exclusive_relations=['disjoint', 'touches'])
     assert my_conditional_violation.calc_consistency(test_triple).relationships == pytest.approx(expected['consistency'].relationships)

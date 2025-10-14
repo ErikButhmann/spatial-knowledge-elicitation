@@ -20,6 +20,11 @@ class ConstraintConsistency(ModelConsistency, ABC):
         2019 Conference on Empirical Methods in Natural Language Processing and 9th International Joint Conference on Natural
         Language Processing. Hong Kong, China, 03.11.-07.11.2019. Association for Computational Linguistics. Stroudsburg, PA, USA:
         Association for Computational Linguistics (ACL), S. 3924–3935.
+
+    Gu, Yuling; Dalvi Mishra, Bhavana; Clark, Peter (2023): Do language models have coherent mental models of everyday things? In: Anna
+        Rogers, Jordan Boyd-Graber und Naoaki Okazaki (Hg.): Proceedings of the 61st Annual Meeting of the Association for Computational
+        Linguistics (Volume 1: Long Papers). 61st Annual Meeting of the Association for Computational Linguistics. Toronto, Canada, 09.07-
+        14.07.2023. Stroudsburg, PA, USA: Association for Computational Linguistics (ACL), S. 1892–1913.
     '''
 
     def __init__(self, symmetric_relations: Iterable[str] = [],
@@ -210,6 +215,11 @@ class ConstraintConsistency(ModelConsistency, ABC):
         Language Processing. Hong Kong, China, 03.11.-07.11.2019. Association for Computational Linguistics. Stroudsburg, PA, USA:
         Association for Computational Linguistics (ACL), S. 3924–3935.
 
+        Gu, Yuling; Dalvi Mishra, Bhavana; Clark, Peter (2023): Do language models have coherent mental models of everyday things? In: Anna
+            Rogers, Jordan Boyd-Graber und Naoaki Okazaki (Hg.): Proceedings of the 61st Annual Meeting of the Association for Computational
+            Linguistics (Volume 1: Long Papers). 61st Annual Meeting of the Association for Computational Linguistics. Toronto, Canada, 09.07-
+            14.07.2023. Stroudsburg, PA, USA: Association for Computational Linguistics (ACL), S. 1892–1913.
+
         Args:
             model (TripleContainer[AbstractTriple]):    the model of geospatial relationship knowledge to calculate consistency for
 
@@ -246,6 +256,11 @@ class ConditionalViolation(ConstraintConsistency):
         2019 Conference on Empirical Methods in Natural Language Processing and 9th International Joint Conference on Natural
         Language Processing. Hong Kong, China, 03.11.-07.11.2019. Association for Computational Linguistics. Stroudsburg, PA, USA:
         Association for Computational Linguistics (ACL), S. 3924–3935.
+
+    Gu, Yuling; Dalvi Mishra, Bhavana; Clark, Peter (2023): Do language models have coherent mental models of everyday things? In: Anna
+        Rogers, Jordan Boyd-Graber und Naoaki Okazaki (Hg.): Proceedings of the 61st Annual Meeting of the Association for Computational
+        Linguistics (Volume 1: Long Papers). 61st Annual Meeting of the Association for Computational Linguistics. Toronto, Canada, 09.07-
+        14.07.2023. Stroudsburg, PA, USA: Association for Computational Linguistics (ACL), S. 1892–1913.
     '''
 
     @override

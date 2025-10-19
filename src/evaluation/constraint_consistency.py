@@ -20,19 +20,31 @@ class ConstraintConsistency(ModelConsistency, ABC):
         2019 Conference on Empirical Methods in Natural Language Processing and 9th International Joint Conference on Natural
         Language Processing. Hong Kong, China, 03.11.-07.11.2019. Association for Computational Linguistics. Stroudsburg, PA, USA:
         Association for Computational Linguistics (ACL), S. 3924–3935.
+
+    Gu, Yuling; Dalvi Mishra, Bhavana; Clark, Peter (2023): Do language models have coherent mental models of everyday things? In: Anna
+        Rogers, Jordan Boyd-Graber und Naoaki Okazaki (Hg.): Proceedings of the 61st Annual Meeting of the Association for Computational
+        Linguistics (Volume 1: Long Papers). 61st Annual Meeting of the Association for Computational Linguistics. Toronto, Canada, 09.07-
+        14.07.2023. Stroudsburg, PA, USA: Association for Computational Linguistics (ACL), S. 1892–1913.
     '''
 
-    def __init__(self, symmetric_relations: Iterable[str] = [], transitive_relations: Iterable[str] = [], inverse_relations: Iterable[tuple[str, str]] = []) -> None:
+    def __init__(self, symmetric_relations: Iterable[str] = [],
+                 transitive_relations: Iterable[str] = [],
+                 inverse_relations: Iterable[tuple[str, str]] = [],
+                 exclusive_relations: Iterable[str] = []
+                 ) -> None:
         '''Consistency Measure. One has to provide relationships for each constraint type, otherwise no consistency can be calculated.
 
         Args:
             symmetric_relations (Iterable[str]):            relations that are symmetric ArB <-> BrA (e.g. disjoint)
             transitive_relations (Iterable[str]):           relations that are transitive ArB and BrC -> ArC (e.g. within)
             inverse_relations (Iterable[tuple[str, str]]):  pairs of relations which are invers A r1 B <-> B r2 A (e.g. within and contains)
+            transitive_relations (Iterable[str]):           relations that are exclusive, i.e. if there is a triple with one of these relations,
+                                                            there should not be any other triple
         '''
         self.symmetric_relations = symmetric_relations
         self.transitive_relations = transitive_relations
         self.inverse_relations = inverse_relations
+        self.exclusive_relations = exclusive_relations
 
     def _get_entity_pairs[T1: AbstractTriple](self, model: TripleContainer[T1], relation: str) -> set[tuple[str, str]]:
         '''Helper method that returns the set of subject-object tuples for the given relation.
@@ -57,7 +69,7 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model to check for symmetric constraint violations
 
         Returns:
-            (dict[str, int]):   number of violations for each relationship separated by constraints. Therefore, each relation
+            (dict[str, int]):   number of violations for each relationship separated by relations and constraints. Therefore, each relation
                                 can occur more than once if it applies to more than one constraint.
         '''
         symmetric_entity_pairs = {rela + ' (symmetry)': self._get_entity_pairs(model, rela) for rela in self.symmetric_relations}
@@ -79,7 +91,7 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model to check for inverse constraint violations
 
         Returns:
-            (dict[str, int]):   number of violations for each relationship separated by constraints. Therefore, each relation
+            (dict[str, int]):   number of violations for each relationship separated by relations and constraints. Therefore, each relation
                                 can occur more than once if it applies to more than one constraint.
         '''
         invers_violations = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': 0 for rela_pair in self.inverse_relations}
@@ -89,9 +101,6 @@ class ConstraintConsistency(ModelConsistency, ABC):
             entity_pairs_B = self._get_entity_pairs(model, inverse_relation_pair[1])
             for entity_pair in entity_pairs_A:
                 if not (entity_pair[1], entity_pair[0]) in entity_pairs_B:
-                    violations +=1
-            for entity_pair in entity_pairs_B:
-                if not (entity_pair[1], entity_pair[0]) in entity_pairs_A:
                     violations +=1
             invers_violations[inverse_relation_pair[0] + ' ' + inverse_relation_pair[1] + ' (inverse)'] = violations
         return invers_violations
@@ -105,7 +114,7 @@ class ConstraintConsistency(ModelConsistency, ABC):
             model (TripleContainer[AbstractTriple]):    the model to check for transitive constraint violations
 
         Returns:
-            (dict[str, int]):   number of violations for each relationship separated by constraints. Therefore, each relation
+            (dict[str, int]):   number of violations for each relationship separated by relations and constraints. Therefore, each relation
                                 can occur more than once if it applies to more than one constraint.
         '''
         transitive_entity_pairs = {rela + ' (transitive)': self._get_entity_pairs(model, rela) for rela in self.transitive_relations}
@@ -122,6 +131,33 @@ class ConstraintConsistency(ModelConsistency, ABC):
                             violations +=1
             transitive_violations[rela] = violations
         return transitive_violations
+    
+    def count_exclusiveness_violations[T1: AbstractTriple](self, model: TripleContainer[T1]) -> dict[str, int]:
+        '''Counts violations of the exclusiveness constraint in the given model. I.e. counts all cases where
+        there are triples with the same subject and object but a different relation. Exclusive relations are specified
+        when instantiating this method's class.
+
+        Args:
+            model (TripleContainer[AbstractTriple]):    the model to check for exclusiveness constraint violations
+
+        Returns:
+            (dict[str, int]):   number of violations for each relationship separated by relations and constraints. Therefore, each relation
+                                can occur more than once if it applies to more than one constraint.
+        '''
+        exclusive_violations = {rela + ' (excl)': 0 for rela in self.exclusive_relations}
+
+        for rel in self.exclusive_relations:
+            violations = 0
+            rel_entity_pairs = self._get_entity_pairs(model, rel)
+            for entity_pair in rel_entity_pairs:
+                # iterating over all triples in the given model and check if subject and object are the same as the entities in the current pair
+                # but relationship is a different relationship than the current relation
+                for triple in model.get_model_triples():
+                    if triple.get_subject() == entity_pair[0] and triple.get_object() == entity_pair[1] and triple.get_predicate() != rel:
+                        violations += 1
+            exclusive_violations[rel+' (excl)'] = violations
+        
+        return exclusive_violations
 
     def aggregate[T1: AbstractTriple](self, model: TripleContainer[T1], numerator_result: dict[str, int], denominator_result: dict[str, int]) -> float|None:
         '''Aggregates results for different constraint types. This method can be overridden by subclasses if needed.
@@ -179,6 +215,11 @@ class ConstraintConsistency(ModelConsistency, ABC):
         Language Processing. Hong Kong, China, 03.11.-07.11.2019. Association for Computational Linguistics. Stroudsburg, PA, USA:
         Association for Computational Linguistics (ACL), S. 3924–3935.
 
+        Gu, Yuling; Dalvi Mishra, Bhavana; Clark, Peter (2023): Do language models have coherent mental models of everyday things? In: Anna
+            Rogers, Jordan Boyd-Graber und Naoaki Okazaki (Hg.): Proceedings of the 61st Annual Meeting of the Association for Computational
+            Linguistics (Volume 1: Long Papers). 61st Annual Meeting of the Association for Computational Linguistics. Toronto, Canada, 09.07-
+            14.07.2023. Stroudsburg, PA, USA: Association for Computational Linguistics (ACL), S. 1892–1913.
+
         Args:
             model (TripleContainer[AbstractTriple]):    the model of geospatial relationship knowledge to calculate consistency for
 
@@ -193,6 +234,7 @@ class ConstraintConsistency(ModelConsistency, ABC):
         violations_dict.update(self.count_inverse_violations(model))
         violations_dict.update(self.count_symmetric_violations(model))
         violations_dict.update(self.count_transitive_violations(model))
+        violations_dict.update(self.count_exclusiveness_violations(model))
 
         numerator_result = self.numerator(violations_dict, model)
         denominator_result = self.denominator(violations_dict, model)
@@ -214,6 +256,11 @@ class ConditionalViolation(ConstraintConsistency):
         2019 Conference on Empirical Methods in Natural Language Processing and 9th International Joint Conference on Natural
         Language Processing. Hong Kong, China, 03.11.-07.11.2019. Association for Computational Linguistics. Stroudsburg, PA, USA:
         Association for Computational Linguistics (ACL), S. 3924–3935.
+
+    Gu, Yuling; Dalvi Mishra, Bhavana; Clark, Peter (2023): Do language models have coherent mental models of everyday things? In: Anna
+        Rogers, Jordan Boyd-Graber und Naoaki Okazaki (Hg.): Proceedings of the 61st Annual Meeting of the Association for Computational
+        Linguistics (Volume 1: Long Papers). 61st Annual Meeting of the Association for Computational Linguistics. Toronto, Canada, 09.07-
+        14.07.2023. Stroudsburg, PA, USA: Association for Computational Linguistics (ACL), S. 1892–1913.
     '''
 
     @override
@@ -262,11 +309,13 @@ class ConditionalViolation(ConstraintConsistency):
         # if we interprete all triples of the respective relationships as part of D, we have to take their number as denominator
         # names of keys here must match names of keys in super-class' violations dict (potential problem)
         symmetry_denom = {symm_rela + ' (symmetry)': len(model.get_model_triples_by_predicate().get(symm_rela, set())) for symm_rela in self.symmetric_relations}
-        invers_denom = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': len(model.get_model_triples_by_predicate().get(rela_pair[0], set())) + len(model.get_model_triples_by_predicate().get(rela_pair[1], set())) for rela_pair in self.inverse_relations}
+        invers_denom = {rela_pair[0] + ' ' + rela_pair[1] + ' (inverse)': len(model.get_model_triples_by_predicate().get(rela_pair[0], set())) for rela_pair in self.inverse_relations}
+        exclusive_denom = {excl_rela + ' (excl)': len(model.get_model_triples_by_predicate().get(excl_rela, set())) for excl_rela in self.exclusive_relations}
 
         # combining all dicts together
         out_dict = {}
         out_dict.update(symmetry_denom)
         out_dict.update(invers_denom)
         out_dict.update(transitive_denom)
+        out_dict.update(exclusive_denom)
         return out_dict

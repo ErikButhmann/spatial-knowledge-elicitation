@@ -204,22 +204,22 @@ def create_case_studies_binary_classification_table(root_folders: list[Path],
     else:
         # only one col for each metric
         col_count = 2+len(case_study_names)
-    table = '\\begin{{tabular}}{{{}}} \n\\toprule \n'.format('l'*col_count)
+    table = '\\begin{{tabularx}}{{\\textwidth}}{{{}}} \n\\toprule \n'.format('l'*2 + 'X'*len(case_study_names))
 
     # using abbreviations for long eval names
     abrr_dict = {'FalseNegativeRate': '\\gls{fnr}', 'FalsePositiveRate': '\\gls{fpr}', 'TrueNegativeRate': '\\gls{tnr}'}
 
     # adding column headers. We have to use multicolumn if we want to show mean and std_dev
     if print_std_dev:
-        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join(['\\multicolumn{2}{c}{' + abrr_dict.get(case_study_name, case_study_name) + '}' for case_study_name in case_study_names]) + ' \\\\'
+        table += 'Prompt & \\gls{llm} & ' + ' & '.join([abrr_dict.get(case_study_name, case_study_name) for case_study_name in case_study_names]) + ' \\\\'
     else:
-        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join([abrr_dict.get(eval_name, eval_name) for eval_name in case_study_names]) + ' \\\\'
+        table += 'Prompt & \\gls{llm} & ' + ' & '.join([abrr_dict.get(case_study_name, case_study_name) for case_study_name in case_study_names]) + ' \\\\'
 
     for row, llm_name in enumerate(llm_names_table_entries):
         row_entry = ''
         if row % len(llm_names) == 0:
-            # inserting multirow to avoid repeats of prompty types
-            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{4em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
+            # inserting multirow to avoid repeats of prompt types
+            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{2em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
         else:
             row_entry += '\n'
 
@@ -230,21 +230,21 @@ def create_case_studies_binary_classification_table(root_folders: list[Path],
         for case_study in case_study_names:
             if row in best_value_index[case_study]:
                 if print_std_dev:
-                    row_entry += '& \\textbf{{{mean}}} & $\\pm$ {std_dev} '.format(mean=data_dict[case_study][row][0], std_dev=data_dict[case_study][row][1])
+                    row_entry += '& \\textbf{{{mean}}} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[case_study][row][0]), std_dev=replace_None(data_dict[case_study][row][1]))
                 else:
-                    row_entry += '& \\textbf{{{mean}}} '.format(mean=data_dict[case_study][row][0])
+                    row_entry += '& \\textbf{{{mean}}} '.format(mean=replace_None(data_dict[case_study][row][0]))
             else:
                 if print_std_dev:
-                    row_entry += '& {mean} & $\\pm$ {std_dev} '.format(mean=data_dict[case_study][row][0], std_dev=data_dict[case_study][row][1])
+                    row_entry += '& {mean} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[case_study][row][0]), std_dev=replace_None(data_dict[case_study][row][1]))
                 else:
-                    row_entry += '& {mean} '.format(mean=data_dict[case_study][row][0])
+                    row_entry += '& {mean} '.format(mean=replace_None(data_dict[case_study][row][0]))
 
         # adding line ending
         row_entry += '\\\\'
 
         table = table + row_entry
     
-    table += '\n\\bottomrule\n\\end{tabular}'
+    table += '\n\\bottomrule\n\\end{tabularx}'
 
 
     ### write table to file
@@ -428,3 +428,21 @@ def get_best_value_index(eval: str, value_list: list[tuple[float|None, float|Non
         value_list_rep = [-999 if val[0] is None else val[0] for val in value_list]
         max_val = max(value_list_rep)
         return [index for index, val in enumerate(value_list_rep) if val == max_val]
+
+
+def replace_None(input: float|None, replacement: str = '-') -> str:
+    '''Helper function. Allows to prevent that None will be printed in a table because this consumes much space.
+    If the input is None this function returns - instead. Otherwise a string representation of the input will
+    be returned.
+
+    Args:
+        input:      the input to check for None
+        replacemtn: the string to print instead of None. Default is "-"
+
+    Returns:
+        (str): string representation of the input or if input is None, the given replacement
+    '''
+    if input is None:
+        return replacement
+    else:
+        return str(input)

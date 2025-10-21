@@ -218,7 +218,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         rela_names_y = {rel for rel in y_dict.keys() for y_dict in data_dict['y']}
         rela_names = rela_names_x.union(rela_names_y)
         rela_names.remove('overall')
-        subplot_titles.extend(rela_names)
+        subplot_titles.extend(sorted(rela_names))
     rows = 4
     cols = 0
     while rows > 3:

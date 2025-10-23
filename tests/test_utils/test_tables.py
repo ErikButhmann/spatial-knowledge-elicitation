@@ -6,7 +6,7 @@ from pathlib import Path
 from src.evaluation.eval_data_types import EvalReport
 from src.evaluation.binary_classification import Accuracy, FalsePositiveRate, Precision
 from src.serialization.result_serialization import EvalSerialization, ModelSource
-from src.utils.tables import create_binary_classification_table, create_consistency_table
+from src.utils.tables import create_binary_classification_table, create_consistency_table, create_case_studies_binary_classification_table
 from src.utils.folder_system import create_folder_system
 
 # general fixtures
@@ -226,6 +226,113 @@ def test_relationship_exception(eval_results_folder_bin_class):
     with pytest.raises(KeyError):
         create_binary_classification_table(root_folder = eval_results_folder_bin_class, output_location = eval_results_folder_bin_class / 'tmp_out.tex', eval_techniques = [Accuracy], print_std_dev=False, relationship='something_wrong')
 
+
+## test create_case_studies_binary_classification_table
+
+# create second evaluation results that can be used for case studies table tests
+@pytest.fixture
+def eval_results_binary_classification2(dummy_model_source) -> list[EvalSerialization]:
+    '''structure of EvalSerializations to save and load
+    '''
+    eval_acc_1 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.982, relationships={'within': 0.4356, 'disjoint': 0.11111}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.6332, relationships={'within': 0.8888, 'disjoint': 0.5334}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.1753, relationships={'within': 0.979, 'disjoint': 0.9648}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval_acc_2 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.1743, relationships={'within': 0.2315, 'disjoint': 0.1458}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.6098, relationships={'within': 0.6478, 'disjoint': 0.5214}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.2112, relationships={'within': 0.4677, 'disjoint': 0.5333}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval_acc_3 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.3867, relationships={'within': 0.5427, 'disjoint': 0.0213}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.1244, relationships={'within': 0.7854, 'disjoint': 0.25}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.2564, relationships={'within': 0.7643, 'disjoint': 0.25}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    eval_acc_4 = EvalSerialization(model_source1=dummy_model_source, model_source2=dummy_model_source,
+                              std_dev=EvalReport(eval_name='Accuracy', overall=0.8643, relationships={'within': 0.7854, 'disjoint': 0.1254}), 
+                              mean=EvalReport(eval_name='Accuracy', overall=0.1742, relationships={'within': 0.4327, 'disjoint': 0.86964}),
+                              median=EvalReport(eval_name='Accuracy', overall=0.8675, relationships={'within': 0.6544, 'disjoint': 0.9843}),
+                              pop=2, count_None=EvalReport(eval_name='Accuracy', overall=0, relationships={'within': 0, 'disjoint': 0}))
+    return [eval_acc_1, eval_acc_2, eval_acc_3, eval_acc_4]
+
+@pytest.fixture
+def eval_results_folder_bin_class_case_studies(tmp_path, prompt_llm_names, eval_results_binary_classification, eval_results_binary_classification2) -> Path:
+    '''saves needed eval results in needed path and returns it. Creates two subfolders that represent case studies
+    '''
+    # creating folder structures
+    create_folder_system(tmp_path / 'case_study1', prompt_llm_names[0], prompt_llm_names[1])
+    create_folder_system(tmp_path / 'case_study2', prompt_llm_names[0], prompt_llm_names[1])
+    # saving eval serializations
+    i=0
+    for prompt_name in prompt_llm_names[0]:
+        for llm_name in prompt_llm_names[1]:
+            for _ in range(3):
+                eval_results_binary_classification[i].save(str(tmp_path / 'case_study1' / 'evaluation' / 'bin_class' / prompt_name / llm_name / (eval_results_binary_classification[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
+                i +=1
+    i=0
+    for prompt_name in prompt_llm_names[0]:
+        for llm_name in prompt_llm_names[1]:
+            eval_results_binary_classification2[i].save(str(tmp_path / 'case_study2' / 'evaluation' / 'bin_class' / prompt_name / llm_name / (eval_results_binary_classification2[i].eval_name + '_' + prompt_name + '_' + llm_name + '.json')))
+            i +=1
+    return tmp_path
+
+@pytest.fixture
+def expected_table_accuracy_overall() -> list[str]:
+    return [
+        '\\begin{tabularx}{\\textwidth}{llX} \n',
+        '\\toprule \n',
+        'Prompt & \\gls{llm} & case_study1 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.968} $\\pm$ 0.285 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.235 $\\pm$ 0.346 \\\\\n',
+        ' & Qwen3 235b a22b & 0.769 $\\pm$ 0.124 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabularx}'
+    ]
+
+@pytest.fixture
+def expected_table_precision_overall() -> list[str]:
+    return [
+        '\\begin{tabularx}{\\textwidth}{llX} \n',
+        '\\toprule \n',
+        'Prompt & \\gls{llm} & case_study1 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & - $\\pm$ - \\\\\n',
+        ' & Qwen3 235b a22b & 0.578 $\\pm$ 0.148 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.987 $\\pm$ 0.458 \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.988} $\\pm$ 0.224 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabularx}'
+    ]
+
+@pytest.fixture
+def expected_table_accuracy_double_case_studies_overall() -> list[str]:
+    return [
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
+        '\\toprule \n',
+        'Prompt & \\gls{llm} & case_study1 & case_study2 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 & \\textbf{0.633} $\\pm$ 0.982 \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.968} $\\pm$ 0.285 & 0.61 $\\pm$ 0.174 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.235 $\\pm$ 0.346 & 0.124 $\\pm$ 0.387 \\\\\n',
+        ' & Qwen3 235b a22b & 0.769 $\\pm$ 0.124 & 0.174 $\\pm$ 0.864 \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabularx}'
+    ]
+
+@pytest.mark.parametrize('eval_tech,print_std_dev,rela,expected', [(Accuracy, True, 'overall', lf('expected_table_accuracy_overall')),
+                                                                   (Precision, True, 'overall', lf('expected_table_precision_overall'))])
+def test_create_case_studies_binary_classification_table_single_case_study(eval_results_folder_bin_class_case_studies, eval_tech, print_std_dev, rela, expected):
+    create_case_studies_binary_classification_table(root_folders = [eval_results_folder_bin_class_case_studies / 'case_study1'], output_location = eval_results_folder_bin_class_case_studies / 'tmp_out.tex', eval_technique = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
+    with open(eval_results_folder_bin_class_case_studies /  'tmp_out.tex', mode='r') as f:
+        file_lines = f.readlines()
+    assert expected == file_lines
+
+@pytest.mark.parametrize('eval_tech,print_std_dev,rela,expected', [(Accuracy, True, 'overall', lf('expected_table_accuracy_double_case_studies_overall'))])
+def test_create_case_studies_binary_classification_table_double_case_study(eval_results_folder_bin_class_case_studies, eval_tech, print_std_dev, rela, expected):
+    create_case_studies_binary_classification_table(root_folders = [eval_results_folder_bin_class_case_studies / 'case_study1', eval_results_folder_bin_class_case_studies / 'case_study2'], output_location = eval_results_folder_bin_class_case_studies / 'tmp_out.tex', eval_technique = eval_tech, print_std_dev=print_std_dev, relationship=rela, round_decimal=3)
+    with open(eval_results_folder_bin_class_case_studies /  'tmp_out.tex', mode='r') as f:
+        file_lines = f.readlines()
+    assert expected == file_lines
 
 # consistency table fixtures
 @pytest.fixture

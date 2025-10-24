@@ -364,41 +364,41 @@ def eval_results_consistency(dummy_model_source) -> list[EvalSerialization]:
 @pytest.fixture
 def expected_table_consistency() -> list[str]:
     return [
-        '\\begin{tabular}{llllllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{overall} & \\multicolumn{2}{c}{invers} & \\multicolumn{2}{c}{symmetry} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & $\\pm$ 0.012 & 0.533 & $\\pm$ 0.111 & 0.889 & $\\pm$ 0.436 \\\\\n',
-        ' & Qwen3 235b a22b & None & $\\pm$ None & \\textbf{0.312} & $\\pm$ None & \\textbf{0.211} & $\\pm$ None \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & $\\pm$ 0.234 & 0.365 & $\\pm$ 0.025 & 0.446 & $\\pm$ 0.846 \\\\\n',
-        ' & Qwen3 235b a22b & 0.968 & $\\pm$ 0.285 & 0.521 & $\\pm$ 0.146 & 0.648 & $\\pm$ 0.232 \\\\\n',
+        'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 & 0.533 $\\pm$ 0.111 & 0.889 $\\pm$ 0.436 \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - & \\textbf{0.312} $\\pm$ - & \\textbf{0.211} $\\pm$ - \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} $\\pm$ 0.234 & 0.365 $\\pm$ 0.025 & 0.446 $\\pm$ 0.846 \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 $\\pm$ 0.285 & 0.521 $\\pm$ 0.146 & 0.648 $\\pm$ 0.232 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_consistency_no_std_dev() -> list[str]:
     return [
-        '\\begin{tabular}{lllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & overall & invers & symmetry \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & 0.533 & 0.889 \\\\\n',
-        ' & Qwen3 235b a22b & None & \\textbf{0.312} & \\textbf{0.211} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & 0.365 & 0.446 \\\\\n',
+        'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 & 0.533 & 0.889 \\\\\n',
+        ' & Qwen3 235b a22b & - & \\textbf{0.312} & \\textbf{0.211} \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & 0.365 & 0.446 \\\\\n',
         ' & Qwen3 235b a22b & 0.968 & 0.521 & 0.648 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_consistency_one_prompt() -> list[str]:
     return [
-        '\\begin{tabular}{llllllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{overall} & \\multicolumn{2}{c}{invers} & \\multicolumn{2}{c}{symmetry} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} & $\\pm$ 0.012 & 0.533 & $\\pm$ 0.111 & 0.889 & $\\pm$ 0.436 \\\\\n',
-        ' & Qwen3 235b a22b & None & $\\pm$ None & \\textbf{0.312} & $\\pm$ None & \\textbf{0.211} & $\\pm$ None \\\\\n',
+        'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} $\\pm$ 0.012 & 0.533 $\\pm$ 0.111 & 0.889 $\\pm$ 0.436 \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - & \\textbf{0.312} $\\pm$ - & \\textbf{0.211} $\\pm$ - \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture

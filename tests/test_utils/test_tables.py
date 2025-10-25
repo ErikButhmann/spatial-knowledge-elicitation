@@ -367,10 +367,10 @@ def expected_table_consistency() -> list[str]:
         '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
         'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
-        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 & 0.533 $\\pm$ 0.111 & 0.889 $\\pm$ 0.436 \\\\\n',
-        ' & Qwen3 235b a22b & - $\\pm$ - & \\textbf{0.312} $\\pm$ - & \\textbf{0.211} $\\pm$ - \\\\\\midrule\n',
-        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} $\\pm$ 0.234 & 0.365 $\\pm$ 0.025 & 0.446 $\\pm$ 0.846 \\\\\n',
-        ' & Qwen3 235b a22b & 0.968 $\\pm$ 0.285 & 0.521 $\\pm$ 0.146 & 0.648 $\\pm$ 0.232 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 (2) & 0.533 $\\pm$ 0.111 (2) & 0.889 $\\pm$ 0.436 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - (2) & \\textbf{0.312} $\\pm$ - (2) & \\textbf{0.211} $\\pm$ - (2) \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} $\\pm$ 0.234 (2) & 0.365 $\\pm$ 0.025 (2) & 0.446 $\\pm$ 0.846 (2) \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 $\\pm$ 0.285 (2) & 0.521 $\\pm$ 0.146 (2) & 0.648 $\\pm$ 0.232 (2) \\\\\n',
         '\\bottomrule\n',
         '\\end{tabularx}'
     ]
@@ -381,10 +381,10 @@ def expected_table_consistency_no_std_dev() -> list[str]:
         '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
         'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
-        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 & 0.533 & 0.889 \\\\\n',
-        ' & Qwen3 235b a22b & - & \\textbf{0.312} & \\textbf{0.211} \\\\\\midrule\n',
-        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & 0.365 & 0.446 \\\\\n',
-        ' & Qwen3 235b a22b & 0.968 & 0.521 & 0.648 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 (2) & 0.533 (2) & 0.889 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - (2) & \\textbf{0.312} (2) & \\textbf{0.211} (2) \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} (2) & 0.365 (2) & 0.446 (2) \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 (2) & 0.521 (2) & 0.648 (2) \\\\\n',
         '\\bottomrule\n',
         '\\end{tabularx}'
     ]
@@ -395,8 +395,8 @@ def expected_table_consistency_one_prompt() -> list[str]:
         '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
         'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
-        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} $\\pm$ 0.012 & 0.533 $\\pm$ 0.111 & 0.889 $\\pm$ 0.436 \\\\\n',
-        ' & Qwen3 235b a22b & - $\\pm$ - & \\textbf{0.312} $\\pm$ - & \\textbf{0.211} $\\pm$ - \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} $\\pm$ 0.012 (2) & 0.533 $\\pm$ 0.111 (2) & 0.889 $\\pm$ 0.436 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - (2) & \\textbf{0.312} $\\pm$ - (2) & \\textbf{0.211} $\\pm$ - (2) \\\\\n',
         '\\bottomrule\n',
         '\\end{tabularx}'
     ]

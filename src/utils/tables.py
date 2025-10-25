@@ -285,9 +285,10 @@ def create_consistency_table(root_folder: Path,
     
     ## load the data from the eval results
     # data_dict is a dictionary which holds a list of tuples for each relationship
-    # each tuple represents the mean and the standard deviation value. First entry is mean
-    # second entry is std_dev. The value pairs are ordered based on llm-order
-    data_dict: dict[str, list[tuple[float|None, float|None]]] = {}
+    # each tuple represents the mean, the standard deviation, and the number of data points 
+    # used to calculate these. First entry is mean second entry is std_dev. Third entry
+    # is the number of data points. The value triples are ordered based on llm-order
+    data_dict: dict[str, list[tuple[float|None, float|None, float]]] = {}
     for prompt_name in prompt_names:
         for llm_name in llm_names:
             eval_result = EvalSerialization.load(str(root_folder / 'evaluation' / 'consistency' / prompt_name / llm_name / ('ConditionalViolation_' + prompt_name + '_' + llm_name + '.json')))
@@ -295,23 +296,25 @@ def create_consistency_table(root_folder: Path,
             # adding overall values
             overall_mean_val = round_value(eval_result.mean.overall, round_decimal)
             overall_std_dev_val = round_value(eval_result.std_dev.overall, round_decimal)
+            overall_data_count = int(eval_result.pop - eval_result.count_None.overall)
 
             if 'overall' not in data_dict.keys():
-                data_dict['overall'] = [(overall_mean_val, overall_std_dev_val)]
+                data_dict['overall'] = [(overall_mean_val, overall_std_dev_val, overall_data_count)]
             else:
-                data_dict['overall'].append((overall_mean_val, overall_std_dev_val))
+                data_dict['overall'].append((overall_mean_val, overall_std_dev_val, overall_data_count))
             
             # adding relationship values
             for rela_name in eval_result.mean.relationships:
                 rela_mean_val = round_value(eval_result.mean.relationships[rela_name], round_decimal)
                 rela_std_dev_val = round_value(eval_result.std_dev.relationships[rela_name], round_decimal)
+                rela_data_count = int(eval_result.pop - eval_result.count_None.relationships[rela_name])
                 if rela_name not in data_dict.keys():
-                    data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val)]
+                    data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val, rela_data_count)]
                 else:
-                    data_dict[rela_name].append((rela_mean_val, rela_std_dev_val))
+                    data_dict[rela_name].append((rela_mean_val, rela_std_dev_val, rela_data_count))
 
     # get indexes with best values
-    best_value_index: dict[str, list[int]] = {rela_name:get_best_value_index('ConditionalViolation', value_list) for rela_name, value_list in data_dict.items()}
+    best_value_index: dict[str, list[int]] = {rela_name:get_best_value_index('ConditionalViolation', [(entry[0], entry[1]) for entry in value_list]) for rela_name, value_list in data_dict.items()}
 
     ### create string with table
     # in the result we want to have each llm name for each prompt type (if we use more than one prompt)
@@ -360,14 +363,14 @@ def create_consistency_table(root_folder: Path,
         for rela_name in rela_names:
             if row in best_value_index[rela_name]:
                 if print_std_dev:
-                    row_entry += '& \\textbf{{{mean}}} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[rela_name][row][0]), std_dev=replace_None(data_dict[rela_name][row][1]))
+                    row_entry += '& \\textbf{{{mean}}} $\\pm$ {std_dev} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), std_dev=replace_None(data_dict[rela_name][row][1]), count=data_dict[rela_name][row][2])
                 else:
-                    row_entry += '& \\textbf{{{mean}}} '.format(mean=replace_None(data_dict[rela_name][row][0]))
+                    row_entry += '& \\textbf{{{mean}}} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), count=data_dict[rela_name][row][2])
             else:
                 if print_std_dev:
-                    row_entry += '& {mean} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[rela_name][row][0]), std_dev=replace_None(data_dict[rela_name][row][1]))
+                    row_entry += '& {mean} $\\pm$ {std_dev} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), std_dev=replace_None(data_dict[rela_name][row][1]), count=data_dict[rela_name][row][2])
                 else:
-                    row_entry += '& {mean} '.format(mean=replace_None(data_dict[rela_name][row][0]))
+                    row_entry += '& {mean} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), count=data_dict[rela_name][row][2])
 
         # adding line ending
         row_entry += '\\\\'

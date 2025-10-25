@@ -256,7 +256,8 @@ def create_consistency_table(root_folder: Path,
                             output_location: Path,
                             print_std_dev: bool = True,
                             round_decimal: int = 2,
-                            prompts: list[str] = []) -> None:
+                            prompts: list[str] = [],
+                            constraints: list[str] = []) -> None:
     '''Creates a latex table that gives and overview of the consistency results. Therefore, it accesses
     consistency results of the conditional violation metric. Prints mean valus and standard deviations by
     default. Uses all relationships and the overall value.
@@ -272,6 +273,11 @@ def create_consistency_table(root_folder: Path,
                                                         This means that all prompts that exist in the given root-folder
                                                         will be used. The prompt names must match the prompt names used
                                                         during elicitation.
+        constraints (list[str]):                        a list of strings that indicate which constraints to use in the
+                                                        resulting table. The names of all results in the root_folder are
+                                                        checked against the strings in this list. Only those constraint names
+                                                        that contain one of the list's strings will be part of the output table.
+                                                        Default is an empty list that indicates that all constraints are considered.
     '''
     if not str(output_location.parts[-1]).endswith('.tex'):
         raise ValueError('Output file for table must be a .tex file.')
@@ -305,13 +311,14 @@ def create_consistency_table(root_folder: Path,
             
             # adding relationship values
             for rela_name in eval_result.mean.relationships:
-                rela_mean_val = round_value(eval_result.mean.relationships[rela_name], round_decimal)
-                rela_std_dev_val = round_value(eval_result.std_dev.relationships[rela_name], round_decimal)
-                rela_data_count = int(eval_result.pop - eval_result.count_None.relationships[rela_name])
-                if rela_name not in data_dict.keys():
-                    data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val, rela_data_count)]
-                else:
-                    data_dict[rela_name].append((rela_mean_val, rela_std_dev_val, rela_data_count))
+                if len(constraints) == 0 or any([constraint_part in rela_name for constraint_part in constraints]):
+                    rela_mean_val = round_value(eval_result.mean.relationships[rela_name], round_decimal)
+                    rela_std_dev_val = round_value(eval_result.std_dev.relationships[rela_name], round_decimal)
+                    rela_data_count = int(eval_result.pop - eval_result.count_None.relationships[rela_name])
+                    if rela_name not in data_dict.keys():
+                        data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val, rela_data_count)]
+                    else:
+                        data_dict[rela_name].append((rela_mean_val, rela_std_dev_val, rela_data_count))
 
     # get indexes with best values
     best_value_index: dict[str, list[int]] = {rela_name:get_best_value_index('ConditionalViolation', [(entry[0], entry[1]) for entry in value_list]) for rela_name, value_list in data_dict.items()}

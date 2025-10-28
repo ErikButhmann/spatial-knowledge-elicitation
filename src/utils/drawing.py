@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from typing import Type, TypedDict
 from math import ceil
 
@@ -479,7 +480,7 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         # if the subplot is not at the edges of the super-plot we do not draw ticks since there will
         # not be any labels because of the sharex and sharey
         if subplot_number//rows >= rows-1 or (cols==1 and subplot_number == rows-1):
-            current_axes.set_xticks(range(index_count), labels=labels, rotation=45, ha="right", rotation_mode="anchor", fontname='LMRoman8', fontsize=8)
+            current_axes.set_xticks(range(index_count), labels=labels, rotation=30, ha="right", rotation_mode="anchor", fontname='LMRoman8', fontsize=8)
         else:
             # deactivating ticks if subplot is not in the bottom row
             current_axes.tick_params(axis='x', which='both', bottom=False)
@@ -488,6 +489,8 @@ def draw_graph_comparison_heatmap(root_folder: Path,
         else:
             # deactivating ticks if subplot is not in the left column
             current_axes.tick_params(axis='y', which='both', left=False)
+
+        current_axes.set_aspect('auto')
 
         # setting numbers as text in cells
         for i in range(index_count):
@@ -501,15 +504,15 @@ def draw_graph_comparison_heatmap(root_folder: Path,
                 # adding std-dev in leight at bottom of cells
                 # , weight='bold', path_effects=[withStroke(linewidth=1, foreground="black")]
                 # , weight='ultralight', path_effects=[withStroke(linewidth=1, foreground="black")]
-                current_axes.text(j, i, current_mean_val, ha="center", va="bottom", color='black', fontname='LMRoman6', fontsize=6)
-                current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='black', fontname='LMRoman6', fontsize=6)
+                current_axes.text(j, i, current_mean_val, ha="center", va="bottom", color='white', fontname='LMRoman6', fontsize=6, weight='bold', path_effects=[withStroke(linewidth=0.8, foreground="black")])
+                current_axes.text(j, i, current_std_dev_val, ha="center", va="top", color='white', fontname='LMRoman6', fontsize=6, weight='ultralight', path_effects=[withStroke(linewidth=0.8, foreground="black")])
 
         # adding llm or prompt name as subtitle
         if mode=='graph_comp_promptVprompt':
             # for graph_comp_promptVprompt results we use the label names of the LLMs
-            current_axes.set_title(LLM_LOOKUP[name]['label_name'], fontname='LMRoman10', fontsize=10)
+            current_axes.set_title(LLM_LOOKUP[name]['label_name'], fontname='LMRoman8', fontsize=8)
         else:
-            current_axes.set_title(name, fontname='LMRoman10', fontsize=10)
+            current_axes.set_title(' '.join(re.findall('[A-Z][^A-Z]*', name)), fontname='LMRoman8', fontsize=8)
 
     # disabling axis of empty subplots
     empty_subplots = len(ax) - len(subplot_names)
@@ -520,9 +523,9 @@ def draw_graph_comparison_heatmap(root_folder: Path,
     #fig.suptitle(statisticial_measure.capitalize() + ' ' + relationship + ' ' + eval_technique_upper.__name__ + ' (upper triangle) and ' + eval_technique_lower.__name__ + ' (lower triangle) values', fontsize='x-large')
 
     # colorbar for whole image
-    cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.5, ticks=[i/10 for i in range(0,11)], label=[str(i/10) for i in range(0,11)])
+    cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.4, ticks=[i/10 for i in range(0,11)], label=[str(i/10) for i in range(0,11)])
     cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom', fontname='LMRoman8', fontsize=8)
-    cbar.ax.tick_params(labelsize=8, labelfontfamily='LMRoman8')
+    cbar.ax.tick_params(labelsize=6, labelfontfamily='LMRoman6')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
     if draw_mode == 'show':

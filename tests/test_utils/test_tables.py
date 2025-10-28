@@ -364,41 +364,69 @@ def eval_results_consistency(dummy_model_source) -> list[EvalSerialization]:
 @pytest.fixture
 def expected_table_consistency() -> list[str]:
     return [
-        '\\begin{tabular}{llllllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{overall} & \\multicolumn{2}{c}{invers} & \\multicolumn{2}{c}{symmetry} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & $\\pm$ 0.012 & 0.533 & $\\pm$ 0.111 & 0.889 & $\\pm$ 0.436 \\\\\n',
-        ' & Qwen3 235b a22b & None & $\\pm$ None & \\textbf{0.312} & $\\pm$ None & \\textbf{0.211} & $\\pm$ None \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & $\\pm$ 0.234 & 0.365 & $\\pm$ 0.025 & 0.446 & $\\pm$ 0.846 \\\\\n',
-        ' & Qwen3 235b a22b & 0.968 & $\\pm$ 0.285 & 0.521 & $\\pm$ 0.146 & 0.648 & $\\pm$ 0.232 \\\\\n',
+        'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 (2) & 0.533 $\\pm$ 0.111 (2) & 0.889 $\\pm$ 0.436 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - (2) & \\textbf{0.312} $\\pm$ - (2) & \\textbf{0.211} $\\pm$ - (2) \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} $\\pm$ 0.234 (2) & 0.365 $\\pm$ 0.025 (2) & 0.446 $\\pm$ 0.846 (2) \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 $\\pm$ 0.285 (2) & 0.521 $\\pm$ 0.146 (2) & 0.648 $\\pm$ 0.232 (2) \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_consistency_no_std_dev() -> list[str]:
     return [
-        '\\begin{tabular}{lllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & overall & invers & symmetry \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & 0.533 & 0.889 \\\\\n',
-        ' & Qwen3 235b a22b & None & \\textbf{0.312} & \\textbf{0.211} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} & 0.365 & 0.446 \\\\\n',
-        ' & Qwen3 235b a22b & 0.968 & 0.521 & 0.648 \\\\\n',
+        'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 (2) & 0.533 (2) & 0.889 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - (2) & \\textbf{0.312} (2) & \\textbf{0.211} (2) \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} (2) & 0.365 (2) & 0.446 (2) \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 (2) & 0.521 (2) & 0.648 (2) \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_consistency_one_prompt() -> list[str]:
     return [
-        '\\begin{tabular}{llllllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{overall} & \\multicolumn{2}{c}{invers} & \\multicolumn{2}{c}{symmetry} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} & $\\pm$ 0.012 & 0.533 & $\\pm$ 0.111 & 0.889 & $\\pm$ 0.436 \\\\\n',
-        ' & Qwen3 235b a22b & None & $\\pm$ None & \\textbf{0.312} & $\\pm$ None & \\textbf{0.211} & $\\pm$ None \\\\\n',
+        'Prompt & LLM & overall & invers & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & \\textbf{0.776} $\\pm$ 0.012 (2) & 0.533 $\\pm$ 0.111 (2) & 0.889 $\\pm$ 0.436 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - (2) & \\textbf{0.312} $\\pm$ - (2) & \\textbf{0.211} $\\pm$ - (2) \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
+    ]
+
+@pytest.fixture
+def expected_table_consistency_symmetry_constraint() -> list[str]:
+    return [
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
+        '\\toprule \n',
+        'Prompt & LLM & overall & symmetry \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 (2) & 0.889 $\\pm$ 0.436 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - (2) & \\textbf{0.211} $\\pm$ - (2) \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} $\\pm$ 0.234 (2) & 0.446 $\\pm$ 0.846 (2) \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 $\\pm$ 0.285 (2) & 0.648 $\\pm$ 0.232 (2) \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabularx}'
+    ]
+
+@pytest.fixture
+def expected_table_consistency_invers_constraint() -> list[str]:
+    return [
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
+        '\\toprule \n',
+        'Prompt & LLM & overall & invers \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 (2) & 0.533 $\\pm$ 0.111 (2) \\\\\n',
+        ' & Qwen3 235b a22b & - $\\pm$ - (2) & \\textbf{0.312} $\\pm$ - (2) \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.487} $\\pm$ 0.234 (2) & 0.365 $\\pm$ 0.025 (2) \\\\\n',
+        ' & Qwen3 235b a22b & 0.968 $\\pm$ 0.285 (2) & 0.521 $\\pm$ 0.146 (2) \\\\\n',
+        '\\bottomrule\n',
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
@@ -417,11 +445,18 @@ def eval_results_folder_consistency(tmp_path, prompt_llm_names, eval_results_con
 
 
 # tests
-@pytest.mark.parametrize('print_std_dev,prompts,expected', [(True, [], lf('expected_table_consistency')),
-                                                            (False, [], lf('expected_table_consistency_no_std_dev')),
-                                                            (True, ['prompt1Prompt'], lf('expected_table_consistency_one_prompt'))])
-def test_create_consistency_table(eval_results_folder_consistency, print_std_dev, prompts, expected):
-    create_consistency_table(root_folder = eval_results_folder_consistency, output_location = eval_results_folder_consistency / 'tmp_out.tex', print_std_dev=print_std_dev, round_decimal=3, prompts=prompts)
+@pytest.mark.parametrize('print_std_dev,prompts,constraints,expected', [(True, [], [], lf('expected_table_consistency')),
+                                                            (False, [], [], lf('expected_table_consistency_no_std_dev')),
+                                                            (True, ['prompt1Prompt'], [], lf('expected_table_consistency_one_prompt')),
+                                                            (True, [], ['symmetry'], lf('expected_table_consistency_symmetry_constraint')),
+                                                            (True, [], ['invers'], lf('expected_table_consistency_invers_constraint'))])
+def test_create_consistency_table(eval_results_folder_consistency, print_std_dev, prompts, constraints, expected):
+    create_consistency_table(root_folder = eval_results_folder_consistency,
+                             output_location = eval_results_folder_consistency / 'tmp_out.tex',
+                             print_std_dev=print_std_dev,
+                             round_decimal=3,
+                             prompts=prompts,
+                             constraints=constraints)
     with open(eval_results_folder_consistency / 'tmp_out.tex', mode='r') as f:
         file_lines = f.readlines()
     assert expected == file_lines

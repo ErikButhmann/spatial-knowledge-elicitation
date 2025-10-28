@@ -256,7 +256,8 @@ def create_consistency_table(root_folder: Path,
                             output_location: Path,
                             print_std_dev: bool = True,
                             round_decimal: int = 2,
-                            prompts: list[str] = []) -> None:
+                            prompts: list[str] = [],
+                            constraints: list[str] = []) -> None:
     '''Creates a latex table that gives and overview of the consistency results. Therefore, it accesses
     consistency results of the conditional violation metric. Prints mean valus and standard deviations by
     default. Uses all relationships and the overall value.
@@ -272,6 +273,11 @@ def create_consistency_table(root_folder: Path,
                                                         This means that all prompts that exist in the given root-folder
                                                         will be used. The prompt names must match the prompt names used
                                                         during elicitation.
+        constraints (list[str]):                        a list of strings that indicate which constraints to use in the
+                                                        resulting table. The names of all results in the root_folder are
+                                                        checked against the strings in this list. Only those constraint names
+                                                        that contain one of the list's strings will be part of the output table.
+                                                        Default is an empty list that indicates that all constraints are considered.
     '''
     if not str(output_location.parts[-1]).endswith('.tex'):
         raise ValueError('Output file for table must be a .tex file.')
@@ -285,9 +291,10 @@ def create_consistency_table(root_folder: Path,
     
     ## load the data from the eval results
     # data_dict is a dictionary which holds a list of tuples for each relationship
-    # each tuple represents the mean and the standard deviation value. First entry is mean
-    # second entry is std_dev. The value pairs are ordered based on llm-order
-    data_dict: dict[str, list[tuple[float|None, float|None]]] = {}
+    # each tuple represents the mean, the standard deviation, and the number of data points 
+    # used to calculate these. First entry is mean second entry is std_dev. Third entry
+    # is the number of data points. The value triples are ordered based on llm-order
+    data_dict: dict[str, list[tuple[float|None, float|None, float]]] = {}
     for prompt_name in prompt_names:
         for llm_name in llm_names:
             eval_result = EvalSerialization.load(str(root_folder / 'evaluation' / 'consistency' / prompt_name / llm_name / ('ConditionalViolation_' + prompt_name + '_' + llm_name + '.json')))
@@ -295,23 +302,26 @@ def create_consistency_table(root_folder: Path,
             # adding overall values
             overall_mean_val = round_value(eval_result.mean.overall, round_decimal)
             overall_std_dev_val = round_value(eval_result.std_dev.overall, round_decimal)
+            overall_data_count = int(eval_result.pop - eval_result.count_None.overall)
 
             if 'overall' not in data_dict.keys():
-                data_dict['overall'] = [(overall_mean_val, overall_std_dev_val)]
+                data_dict['overall'] = [(overall_mean_val, overall_std_dev_val, overall_data_count)]
             else:
-                data_dict['overall'].append((overall_mean_val, overall_std_dev_val))
+                data_dict['overall'].append((overall_mean_val, overall_std_dev_val, overall_data_count))
             
             # adding relationship values
             for rela_name in eval_result.mean.relationships:
-                rela_mean_val = round_value(eval_result.mean.relationships[rela_name], round_decimal)
-                rela_std_dev_val = round_value(eval_result.std_dev.relationships[rela_name], round_decimal)
-                if rela_name not in data_dict.keys():
-                    data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val)]
-                else:
-                    data_dict[rela_name].append((rela_mean_val, rela_std_dev_val))
+                if len(constraints) == 0 or any([constraint_part in rela_name for constraint_part in constraints]):
+                    rela_mean_val = round_value(eval_result.mean.relationships[rela_name], round_decimal)
+                    rela_std_dev_val = round_value(eval_result.std_dev.relationships[rela_name], round_decimal)
+                    rela_data_count = int(eval_result.pop - eval_result.count_None.relationships[rela_name])
+                    if rela_name not in data_dict.keys():
+                        data_dict[rela_name] = [(rela_mean_val, rela_std_dev_val, rela_data_count)]
+                    else:
+                        data_dict[rela_name].append((rela_mean_val, rela_std_dev_val, rela_data_count))
 
     # get indexes with best values
-    best_value_index: dict[str, list[int]] = {rela_name:get_best_value_index('ConditionalViolation', value_list) for rela_name, value_list in data_dict.items()}
+    best_value_index: dict[str, list[int]] = {rela_name:get_best_value_index('ConditionalViolation', [(entry[0], entry[1]) for entry in value_list]) for rela_name, value_list in data_dict.items()}
 
     ### create string with table
     # in the result we want to have each llm name for each prompt type (if we use more than one prompt)
@@ -337,19 +347,19 @@ def create_consistency_table(root_folder: Path,
     else:
         # only one col for each metric
         col_count = 2+len(rela_names)
-    table = '\\begin{{tabular}}{{{}}} \n\\toprule \n'.format('l'*col_count)
+    table = '\\begin{{tabularx}}{{\\textwidth}}{{{}}} \n\\toprule \n'.format('ll' + 'X'*len(rela_names))
 
     # adding column headers. We have to use multicolumn if we want to show mean and std_dev
     if print_std_dev:
-        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join(['\\multicolumn{2}{c}{' + rela_name + '}' for rela_name in rela_names]) + ' \\\\'
+        table += 'Prompt & LLM & ' + ' & '.join([rela_name for rela_name in rela_names]) + ' \\\\'
     else:
-        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join([rela_name for rela_name in rela_names]) + ' \\\\'
+        table += 'Prompt & LLM & ' + ' & '.join([rela_name for rela_name in rela_names]) + ' \\\\'
 
     for row, llm_name in enumerate(llm_names_table_entries):
         row_entry = ''
         if row % len(llm_names) == 0:
             # inserting multirow to avoid repeats of prompty types
-            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{4em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
+            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{2em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
         else:
             row_entry += '\n'
 
@@ -360,21 +370,138 @@ def create_consistency_table(root_folder: Path,
         for rela_name in rela_names:
             if row in best_value_index[rela_name]:
                 if print_std_dev:
-                    row_entry += '& \\textbf{{{mean}}} & $\\pm$ {std_dev} '.format(mean=data_dict[rela_name][row][0], std_dev=data_dict[rela_name][row][1])
+                    row_entry += '& \\textbf{{{mean}}} $\\pm$ {std_dev} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), std_dev=replace_None(data_dict[rela_name][row][1]), count=data_dict[rela_name][row][2])
                 else:
-                    row_entry += '& \\textbf{{{mean}}} '.format(mean=data_dict[rela_name][row][0])
+                    row_entry += '& \\textbf{{{mean}}} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), count=data_dict[rela_name][row][2])
             else:
                 if print_std_dev:
-                    row_entry += '& {mean} & $\\pm$ {std_dev} '.format(mean=data_dict[rela_name][row][0], std_dev=data_dict[rela_name][row][1])
+                    row_entry += '& {mean} $\\pm$ {std_dev} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), std_dev=replace_None(data_dict[rela_name][row][1]), count=data_dict[rela_name][row][2])
                 else:
-                    row_entry += '& {mean} '.format(mean=data_dict[rela_name][row][0])
+                    row_entry += '& {mean} ({count}) '.format(mean=replace_None(data_dict[rela_name][row][0]), count=data_dict[rela_name][row][2])
 
         # adding line ending
         row_entry += '\\\\'
 
         table = table + row_entry
     
-    table += '\n\\bottomrule\n\\end{tabular}'
+    table += '\n\\bottomrule\n\\end{tabularx}'
+
+
+    ### write table to file
+    with open(output_location, mode='w') as f:
+        f.write(table)
+
+def create_case_studies_consistency_table(root_folders: list[Path], 
+                                        output_location: Path,
+                                        print_std_dev: bool = True,
+                                        round_decimal: int = 2,
+                                        prompts: list[str] = []) -> None:
+    '''Creates a latex table that gives and overview of the consistency results per case study. Therefore, it accesses
+    consistency results of the conditional violation metric. Prints mean valus and standard deviations by
+    default. Only provides the overall value for each case study.
+
+    Args:
+        root_folders (list[Path]):                      paths to the root folder where elicitation results
+                                                        and evaluation results are stored
+        output_location (Path):                         the output file to store the table. Must end with .tex
+        print_std_dev (bool):                           if standard deviation values should be printed in addition
+                                                        to the mean values for each relationship
+        round_decimal (int)                             decimal digit to round to
+        prompts (list[str]):                            list of prompts to use in the table. Default is an empty list.
+                                                        This means that all prompts that exist in the given root-folder
+                                                        will be used. The prompt names must match the prompt names used
+                                                        during elicitation.
+    '''
+    if not str(output_location.parts[-1]).endswith('.tex'):
+        raise ValueError('Output file for table must be a .tex file.')
+
+    # get names of prompts, llms, and eval-techniques
+    # prompt and llm names are sorted
+    prompt_names, llm_names = get_llm_and_prompt_names(root_folders[0] / 'elicitation')
+    if len(prompts) != 0:
+        prompt_names = prompts
+        prompt_names.sort()
+    case_study_names = [case_study.parts[-1] for case_study in root_folders]
+    
+    ## load the data from the eval results
+    # data_dict is a dictionary which holds a list of tuples for each relationship
+    # each tuple represents the mean, the standard deviation, and the number of data points 
+    # used to calculate these. First entry is mean second entry is std_dev. Third entry
+    # is the number of data points. The value triples are ordered based on llm-order
+    data_dict: dict[str, list[tuple[float|None, float|None]]] = {case_study:[] for case_study in case_study_names}
+    for prompt_name in prompt_names:
+        for llm_name in llm_names:
+            for case_study_folder in root_folders:
+                try:
+                    eval_result = EvalSerialization.load(str(case_study_folder / 'evaluation' / 'consistency' / prompt_name / llm_name / ('ConditionalViolation_' + prompt_name + '_' + llm_name + '.json')))
+            
+                    # adding overall values
+                    overall_mean_val = round_value(eval_result.mean.overall, round_decimal)
+                    overall_std_dev_val = round_value(eval_result.std_dev.overall, round_decimal)
+
+                    data_dict[case_study_folder.parts[-1]].append((overall_mean_val, overall_std_dev_val))
+                except(FileNotFoundError):
+                    data_dict[case_study_folder.parts[-1]].append((None, None))
+
+    # get indexes with best values
+    best_value_index: dict[str, list[int]] = {case_study_name:get_best_value_index('ConditionalViolation',value_list) for case_study_name, value_list in data_dict.items()}
+
+    ### create string with table
+    # in the result we want to have each llm name for each prompt type (if we use more than one prompt)
+    # therefore we multiply the llm names with the len of the prompt names list
+    # the length of the resulting list must be the same as each list length in the data dict since each entry
+    # in these lists corresponds to one llm
+    llm_names_table_entries = llm_names * len(prompt_names)
+    for case_study, data_list in data_dict.items():
+        if not len(data_list) == len(llm_names_table_entries):
+            # maybe this case is impossible, but keeping it for security
+            raise AssertionError('Number of llm name rows {} does not match number of data rows {} for case study {}'.format(len(llm_names_table_entries), len(data_list), case_study))
+
+    # first table rows
+    if print_std_dev:
+        # we have two cols for each metric (one mean and one std_dev)
+        col_count = 2+(2*len(case_study_names))
+    else:
+        # only one col for each metric
+        col_count = 2+len(case_study_names)
+    table = '\\begin{{tabularx}}{{\\textwidth}}{{{}}} \n\\toprule \n'.format('ll' + 'X'*len(case_study_names))
+
+    # adding column headers. We have to use multicolumn if we want to show mean and std_dev
+    if print_std_dev:
+        table += 'Prompt & LLM & ' + ' & '.join([case_study for case_study in case_study_names]) + ' \\\\'
+    else:
+        table += 'Prompt & LLM & ' + ' & '.join([case_study for case_study in case_study_names]) + ' \\\\'
+
+    for row, llm_name in enumerate(llm_names_table_entries):
+        row_entry = ''
+        if row % len(llm_names) == 0:
+            # inserting multirow to avoid repeats of prompty types
+            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{2em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
+        else:
+            row_entry += '\n'
+
+        # adding current llm_name
+        row_entry += ' & ' + LLM_LOOKUP[llm_name]['label_name'] + ' '
+
+        # adding evaluation result, adding bold if it is the best value
+        for case_study in case_study_names:
+            if row in best_value_index[case_study]:
+                if print_std_dev:
+                    row_entry += '& \\textbf{{{mean}}} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[case_study][row][0]), std_dev=replace_None(data_dict[case_study][row][1]))
+                else:
+                    row_entry += '& \\textbf{{{mean}}} '.format(mean=replace_None(data_dict[case_study][row][0]))
+            else:
+                if print_std_dev:
+                    row_entry += '& {mean} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[case_study][row][0]), std_dev=replace_None(data_dict[case_study][row][1]))
+                else:
+                    row_entry += '& {mean} '.format(mean=replace_None(data_dict[case_study][row][0]))
+
+        # adding line ending
+        row_entry += '\\\\'
+
+        table = table + row_entry
+    
+    table += '\n\\bottomrule\n\\end{tabularx}'
 
 
     ### write table to file

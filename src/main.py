@@ -248,7 +248,8 @@ def evaluate_consistency(result_folder: str,
                         eval_techniques: list[Type[ConstraintConsistency]],
                         symmetric_relations: Iterable[str] = ['disjoint', 'touches', 'crosses'],
                         transitive_relations: Iterable[str] = ['within', 'contains'],
-                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains'), ('contains', 'within')]) -> None:
+                        inverse_relations: Iterable[tuple[str, str]] = [('within', 'contains'), ('contains', 'within')],
+                        exclusive_relations: Iterable[str] = ['disjoint', 'touches', 'crosses']) -> None:
     '''Evaluate the results of a spatial relationship elicitation by assessing the consistency of each LLM's response.
 
     Args:
@@ -260,6 +261,8 @@ def evaluate_consistency(result_folder: str,
         symmetric_relations (Iterable[str]):            relations that are symmetric ArB <-> BrA (e.g. disjoint). Defaults are disjoint and touches.
         transitive_relations (Iterable[str]):           relations that are transitive ArB and BrC -> ArC (e.g. within). Defaults are within and contains.
         inverse_relations (Iterable[tuple[str, str]]):  pairs of relations which are invers A r1 B <-> B r2 A (e.g. within and contains). Defaults are within and contains
+        exclusive_relations (Iterable[str]):            relations that are exclusive, i.e. that do not allow other relations between a pair of entities.
+                                                        Defaults are disjoint, touches, and crosses.
     '''
     p = pl.Path(result_folder)
     r = p / 'elicitation'
@@ -273,7 +276,8 @@ def evaluate_consistency(result_folder: str,
                     for eval_technique in eval_techniques:
                         technique = eval_technique(symmetric_relations=symmetric_relations,
                                                    transitive_relations=transitive_relations,
-                                                   inverse_relations=inverse_relations)
+                                                   inverse_relations=inverse_relations,
+                                                   exclusive_relations=exclusive_relations)
                         # this list holds all evaluation results for all llm responses for the current evaluation technique, prompt type and llm-model
                         eval_results = [technique.calc_consistency(response_serial.model_triples) for response_serial in response_serial_list]
                         # getting names of llm and prompt, calculating mean and standard deviation and saving it

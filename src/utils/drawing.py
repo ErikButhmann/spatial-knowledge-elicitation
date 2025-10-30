@@ -227,7 +227,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         rows = int(ceil(len(subplot_titles)/cols))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=True, figsize=figsize, dpi=600)
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=False, figsize=figsize, dpi=600)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -275,6 +275,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
         ax[j].set_axisbelow(True)
         ax[j].set_xlabel(x_axis.__name__, fontname='LMRoman8', fontsize=8)
+        ax[j].set_ylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
 
         # diagonal line if we draw TPR against FPR or TNR against FNR
         if (x_axis.__name__ == 'FalsePositiveRate' and y_axis.__name__ == 'Recall') or x_axis.__name__ == 'FalseNegativeRate' and y_axis.__name__ == 'TrueNegativeRate':
@@ -305,7 +306,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
     #fig.suptitle(statisticial_measure.capitalize() + ' ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
     # fig.supxlabel(x_axis.__name__, fontname='LMRoman8', fontsize=8)
-    fig.supylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
+    # fig.supylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
 
     if draw_mode == 'show':
         plt.show()

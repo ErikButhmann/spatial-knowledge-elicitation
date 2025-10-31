@@ -525,7 +525,11 @@ def draw_graph_comparison_heatmap(root_folder: Path,
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.4, ticks=[i/10 for i in range(0,11)], label=[str(i/10) for i in range(0,11)])
-    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom', fontname='LMRoman8', fontsize=8)
+    # set name euclidean to euclidean distance for colorbar label (class' name is Euclidean, but Euclidean distance is better for the plot)
+    y_label_upper = eval_technique_upper.__name__
+    if y_label_upper == 'Euclidean':
+        y_label_upper = 'Euclidean Distance'
+    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + y_label_upper + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom', fontname='LMRoman8', fontsize=8)
     cbar.ax.tick_params(labelsize=6, labelfontfamily='LMRoman6')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 

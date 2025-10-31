@@ -602,7 +602,7 @@ def draw_token_usage_boxplot(case_studies: list[Path],
             box_plot_list.append(data_dict[case_study][prompt])
 
         # actual boxplot
-        ax[case_study_index].boxplot(box_plot_list)
+        ax[case_study_index].boxplot(box_plot_list, medianprops = dict(linestyle='--', color='black'))
         ax[case_study_index].set_title(case_study.capitalize(), fontname='LMRoman10', fontsize=10)
         ax[case_study_index].set_ylabel('Number of Tokens', fontname='LMRoman8', fontsize=8)
         ax[case_study_index].set_xticks([1,2,3])

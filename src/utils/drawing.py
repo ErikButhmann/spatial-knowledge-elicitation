@@ -299,7 +299,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         legend_colors.append(mpatches.Patch(color=val, label=LLM_LOOKUP[key]['label_name'], alpha=0.75))
     legend_markers: list[Artist] = []
     for key, val in marker_map.items():
-        legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
+        legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=' '.join(re.findall('[A-Z][^A-Z]*', key))))
     fig.legend(handles=legend_markers, loc='outside lower left', title='Prompt Types', fancybox=False, frameon=False, prop=FontProperties(family='LMRoman8', size=8), title_fontproperties=FontProperties(family='LMRoman10', size=10))
     fig.legend(handles=legend_colors, loc='outside lower right', title='LLMs', fancybox=False, frameon=False, ncols=2, prop=FontProperties(family='LMRoman8', size=8), title_fontproperties=FontProperties(family='LMRoman10', size=10))
 

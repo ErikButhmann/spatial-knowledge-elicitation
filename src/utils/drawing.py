@@ -227,7 +227,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         rows = int(ceil(len(subplot_titles)/cols))
 
     # creating figure with subplots
-    fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=True, figsize=figsize, dpi=600)
+    fig, axs = plt.subplots(rows, cols, layout='constrained', sharey=False, figsize=figsize, dpi=600)
 
     # if there is only one subplot, axs will be an Axes object otherwise an ndarray
     if type(axs) == np.ndarray:
@@ -275,6 +275,7 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         ax[j].set_yticks([i/10 for i in range(1, 11, 2)], minor=True)
         ax[j].set_axisbelow(True)
         ax[j].set_xlabel(x_axis.__name__, fontname='LMRoman8', fontsize=8)
+        ax[j].set_ylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
 
         # diagonal line if we draw TPR against FPR or TNR against FNR
         if (x_axis.__name__ == 'FalsePositiveRate' and y_axis.__name__ == 'Recall') or x_axis.__name__ == 'FalseNegativeRate' and y_axis.__name__ == 'TrueNegativeRate':
@@ -298,14 +299,14 @@ def draw_binary_classification_scatter(root_folder: Path, x_axis: Type[ModelComp
         legend_colors.append(mpatches.Patch(color=val, label=LLM_LOOKUP[key]['label_name'], alpha=0.75))
     legend_markers: list[Artist] = []
     for key, val in marker_map.items():
-        legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=key))
+        legend_markers.append(mlines.Line2D([], [], marker=val, linewidth=0, color='black', markersize=10 , label=' '.join(re.findall('[A-Z][^A-Z]*', key))))
     fig.legend(handles=legend_markers, loc='outside lower left', title='Prompt Types', fancybox=False, frameon=False, prop=FontProperties(family='LMRoman8', size=8), title_fontproperties=FontProperties(family='LMRoman10', size=10))
     fig.legend(handles=legend_colors, loc='outside lower right', title='LLMs', fancybox=False, frameon=False, ncols=2, prop=FontProperties(family='LMRoman8', size=8), title_fontproperties=FontProperties(family='LMRoman10', size=10))
 
     # fig.get_layout_engine().set(w_pad=4/72, h_pad=4/72, hspace=0.2, wspace=0.2) #type: ignore
     #fig.suptitle(statisticial_measure.capitalize() + ' ' + y_axis.__name__ + ' and ' + x_axis.__name__ + ' for different LLMs and Prompt Types', fontsize='x-large')
     # fig.supxlabel(x_axis.__name__, fontname='LMRoman8', fontsize=8)
-    fig.supylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
+    # fig.supylabel(y_axis.__name__, fontname='LMRoman8', fontsize=8)
 
     if draw_mode == 'show':
         plt.show()
@@ -524,7 +525,11 @@ def draw_graph_comparison_heatmap(root_folder: Path,
 
     # colorbar for whole image
     cbar = fig.colorbar(im, ax=axs, orientation='vertical', location='right', shrink=0.4, ticks=[i/10 for i in range(0,11)], label=[str(i/10) for i in range(0,11)])
-    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + eval_technique_upper.__name__ + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom', fontname='LMRoman8', fontsize=8)
+    # set name euclidean to euclidean distance for colorbar label (class' name is Euclidean, but Euclidean distance is better for the plot)
+    y_label_upper = eval_technique_upper.__name__
+    if y_label_upper == 'Euclidean':
+        y_label_upper = 'Euclidean Distance'
+    cbar.ax.set_ylabel(ylabel='Similarity (' + statisticial_measure.capitalize() + ' ' + y_label_upper + ' or ' + eval_technique_lower.__name__ + ')', rotation=-90, va='bottom', fontname='LMRoman8', fontsize=8)
     cbar.ax.tick_params(labelsize=6, labelfontfamily='LMRoman6')
     fig.get_layout_engine().set(hspace=0.1) #type: ignore
 
@@ -597,7 +602,7 @@ def draw_token_usage_boxplot(case_studies: list[Path],
             box_plot_list.append(data_dict[case_study][prompt])
 
         # actual boxplot
-        ax[case_study_index].boxplot(box_plot_list)
+        ax[case_study_index].boxplot(box_plot_list, medianprops = dict(linestyle='--', color='black'))
         ax[case_study_index].set_title(case_study.capitalize(), fontname='LMRoman10', fontsize=10)
         ax[case_study_index].set_ylabel('Number of Tokens', fontname='LMRoman8', fontsize=8)
         ax[case_study_index].set_xticks([1,2,3])

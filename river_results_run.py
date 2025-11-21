@@ -175,11 +175,11 @@ elbe_admin_entities = all_entities[all_entities['GEN_EN'].isin(['Germany','Brand
 
 # get relations between admin entities using dataframe triple list generator
 generator_df = TripleListDfGenerator(name_col='GEN_EN')
-elbe_admin_ground_truth = generator_df.create_triple_container(elbe_admin_entities, relationships=[geopd.GeoSeries.crosses, geopd.GeoSeries.touches, geopd.GeoSeries.disjoint])
+elbe_admin_ground_truth = generator_df.create_triple_container(elbe_admin_entities, relationships=[geopd.GeoSeries.crosses, geopd.GeoSeries.touches, geopd.GeoSeries.disjoint]) # type: ignore
 
 # combining triples from hand-crafted triple-lists and admin-triple-list
 generator_set = TripleListSetGenerator()
-elbe_ground_truth = generator_set.create_triple_container((elbe_admin_ground_truth.get_model_triples().union(elbe_triple_list.get_model_triples())), relationships=[])
+elbe_ground_truth = generator_set.create_triple_container((elbe_admin_ground_truth.get_model_triples().union(elbe_triple_list.get_model_triples())), relationships=[]) #type: ignore
 
 
 

@@ -193,25 +193,25 @@ elicit_spatial_relationship_knowledge(ground_truth=elbe_ground_truth,
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
                                          llms= ['qwen3-235b-a22b', 'deepseek-r1', 'gemma-3-27b-it', 'gemini-2.5-flash', 'gpt-5-mini', 'claude-sonnet-4'],
                                          runs=5,
-                                         save_folder=str(DATA_DIR / 'results_3' / 'river'))
+                                         save_folder=str(DATA_DIR / 'results' / 'river'))
 
 
 # evaluation with binary classification
-evaluate_binary_classification(result_folder=str(DATA_DIR / 'results_3' / 'river'),
+evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'river'),
                                             eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
 
 
 # evaluation with graph comparison prompt vs. prompt
 # the following three functions produce results that were not part of the original thesis but were implemented anyways
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results_3' / 'river'),
+evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'river'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
 
 # evaluation with graph comparison LLM vs. LLM
-evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results_3' / 'river'),
+evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'river'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
 
 # evaluation with consistency
-evaluate_consistency(result_folder=str(DATA_DIR / 'results_3' / 'river'),
+evaluate_consistency(result_folder=str(DATA_DIR / 'results' / 'river'),
                                                     eval_techniques=[ConditionalViolation])

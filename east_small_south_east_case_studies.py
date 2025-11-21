@@ -120,7 +120,7 @@ GERMAN_TO_ENGLISH = {
     'Erfurt': 'Erfurt'
 }
 # apply translations to dataframe
-# adds a new column which English names
+# adds a new column with English names
 all_entities['GEN_EN'] = all_entities['GEN'].apply(lambda german_name: GERMAN_TO_ENGLISH.get(german_name, german_name))
 
 

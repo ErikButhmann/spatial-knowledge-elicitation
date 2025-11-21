@@ -25,7 +25,7 @@ There are six directories in this repository [src](src) folder:
 Moreover, the [main.py](src/main.py) module provides the most important functions to interact with the code.
 It contains the following important functions:
 
-- **elicitate_spatial_relationship_knowledge** elicits models of geospatial knowledge from LLMs based on the given ground truth
+- **elicit_spatial_relationship_knowledge** elicits models of geospatial knowledge from LLMs based on the given ground truth
 - **evaluate_binary_classification** evaluates LLMs' models of geospatial knowledge using binary classification metrics
 - **evaluate_graph_comparison_LLMvLLM** evaluates LLMs' models of geospatial knowledge using graph comparison metrics
 - **evaluate_consistency** evaluates models of geospatial knowledge using a consistency metric

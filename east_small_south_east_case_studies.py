@@ -3,7 +3,7 @@ import pandas as pd
 import geopandas as geopd
 
 # import main functions
-from src.main import elicitate_spatial_relationship_knowledge, evaluate_binary_classification, evaluate_graph_comparison_promptvprompt, evaluate_graph_comparison_LLMvLLM, evaluate_consistency
+from src.main import elicit_spatial_relationship_knowledge, evaluate_binary_classification, evaluate_graph_comparison_promptvprompt, evaluate_graph_comparison_LLMvLLM, evaluate_consistency
 
 # import Prompt Types
 from src.prompts.bool_prompt import BoolPrompt
@@ -141,7 +141,7 @@ entities_selection_south = all_entities[all_entities['GEN_EN'].isin(['Germany', 
 #### elicitation and evaluation ####
 
 # eliciting knowledge from LLMs
-elicitate_spatial_relationship_knowledge(entities=entities_selection_south, #type: ignore
+elicit_spatial_relationship_knowledge(entities=entities_selection_south, #type: ignore
                                          name_col='GEN_EN',
                                          relationships=[geopd.GeoSeries.disjoint, geopd.GeoSeries.within, geopd.GeoSeries.contains, geopd.GeoSeries.touches],
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
@@ -149,7 +149,7 @@ elicitate_spatial_relationship_knowledge(entities=entities_selection_south, #typ
                                          runs=5,
                                          save_folder=str(DATA_DIR / 'results' / 'south'))
 
-elicitate_spatial_relationship_knowledge(entities=entities_selection_east_small, #type: ignore
+elicit_spatial_relationship_knowledge(entities=entities_selection_east_small, #type: ignore
                                          name_col='GEN_EN',
                                          relationships=[geopd.GeoSeries.disjoint, geopd.GeoSeries.within, geopd.GeoSeries.contains, geopd.GeoSeries.touches],
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
@@ -159,7 +159,7 @@ elicitate_spatial_relationship_knowledge(entities=entities_selection_east_small,
 
 # qwen3-235b-a22b produces timeout errors because it takes too long to answer cloze-prompts (and presumably BoolPrompts)
 # Therefore, I remove qwen3-235b-a22b here from the list of LLMs
-elicitate_spatial_relationship_knowledge(entities=entities_selection_east, #type: ignore
+elicit_spatial_relationship_knowledge(entities=entities_selection_east, #type: ignore
                                          name_col='GEN_EN',
                                          relationships=[geopd.GeoSeries.disjoint, geopd.GeoSeries.within, geopd.GeoSeries.contains, geopd.GeoSeries.touches],
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],

@@ -3,7 +3,7 @@ import pandas as pd
 import geopandas as geopd
 
 # import main functions
-from src.main import elicitate_spatial_relationship_knowledge, evaluate_binary_classification, evaluate_graph_comparison_promptvprompt, evaluate_graph_comparison_LLMvLLM, evaluate_consistency
+from src.main import elicit_spatial_relationship_knowledge, evaluate_binary_classification, evaluate_graph_comparison_promptvprompt, evaluate_graph_comparison_LLMvLLM, evaluate_consistency
 
 # import triple support
 from src.triple_structure.triple import Triple
@@ -189,7 +189,7 @@ elbe_ground_truth = generator_set.create_triple_container((elbe_admin_ground_tru
 # eliciting knowledge from LLMs
 # qwen3-235b-a22b produces timeout errors because it takes too long to answer cloze-prompts (and presumably BoolPrompts)
 # Therefore, we remove qwen3-235b-a22b here from the list of LLMs
-elicitate_spatial_relationship_knowledge(ground_truth=elbe_ground_truth,
+elicit_spatial_relationship_knowledge(ground_truth=elbe_ground_truth,
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
                                          llms= ['qwen3-235b-a22b', 'deepseek-r1', 'gemma-3-27b-it', 'gemini-2.5-flash', 'gpt-5-mini', 'claude-sonnet-4'],
                                          runs=5,

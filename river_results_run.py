@@ -128,7 +128,7 @@ GERMAN_TO_ENGLISH = {
     'Erfurt': 'Erfurt'
 }
 # apply translations to dataframe
-# adds a new column which English names
+# adds a new column with English names
 all_entities['GEN_EN'] = all_entities['GEN'].apply(lambda german_name: GERMAN_TO_ENGLISH.get(german_name, german_name))
 
 
@@ -169,36 +169,7 @@ elbe_triple_list = TripleList[Triple](triples=[
     ]
 )
 
-
-# ## Rhine
-# # create Rhine relations by hand
-# rhine_triple_list = TripleList[Triple](triples=[
-#         Triple(subject='Rhine', predicate='crosses', object='Germany'),
-#         Triple(subject='Rhine', predicate='crosses', object='Duisburg'),
-#         Triple(subject='Rhine', predicate='crosses', object='Düsseldorf'),
-#         Triple(subject='Rhine', predicate='crosses', object='Cologne'),
-#         Triple(subject='Rhine', predicate='crosses', object='North Rhine-Westphalia'),
-#         Triple(subject='Rhine', predicate='crosses', object='Rhineland-Palatinate'),
-#         Triple(subject='Rhine', predicate='touches', object='Baden-Württemberg'),
-#         Triple(subject='Rhine', predicate='touches', object='Hesse'),
-#         Triple(subject='Rhine', predicate='touches', object='Mainz'),
-#         Triple(subject='Rhine', predicate='touches', object='Wiesbaden'),
-
-#         Triple(subject='Germany', predicate='crosses', object='Rhine'),
-#         Triple(subject='Duisburg', predicate='crosses', object='Rhine'),
-#         Triple(subject='Düsseldorf', predicate='crosses', object='Rhine'),
-#         Triple(subject='Cologne', predicate='crosses', object='Rhine'),
-#         Triple(subject='North Rhine-Westphalia', predicate='crosses', object='Rhine'),
-#         Triple(subject='Rhineland-Palatinate', predicate='crosses', object='Rhine'),
-#         Triple(subject='Baden-Württemberg', predicate='touches', object='Rhine'),
-#         Triple(subject='Hesse', predicate='touches', object='Rhine'),
-#         Triple(subject='Mainz', predicate='touches', object='Rhine'),
-#         Triple(subject='Wiesbaden', predicate='touches', object='Rhine')
-#     ]
-# )
-
-
-### elbe admin entities
+## elbe admin entities
 # select admin entities from all_entities
 elbe_admin_entities = all_entities[all_entities['GEN_EN'].isin(['Germany','Brandenburg', 'Mecklenburg-Western Pomerania', 'Saxony', 'Saxony-Anhalt', 'Dresden', 'Magdeburg', 'Schleswig-Holstein', 'Hamburg', 'Lower Saxony', 'Potsdam', 'Schwerin', 'Hannover', 'Kiel']) ]
 
@@ -209,31 +180,6 @@ elbe_admin_ground_truth = generator_df.create_triple_container(elbe_admin_entiti
 # combining triples from hand-crafted triple-lists and admin-triple-list
 generator_set = TripleListSetGenerator()
 elbe_ground_truth = generator_set.create_triple_container((elbe_admin_ground_truth.get_model_triples().union(elbe_triple_list.get_model_triples())), relationships=[])
-
-# for rel in sorted(elbe_ground_truth.get_model_predicates()):
-#     print('===========\n' + rel)
-#     rela_list = []
-#     for triple in elbe_ground_truth.get_model_triples_by_predicate()[rel]:
-#         rela_list.append(triple.get_subject() + ', ' + triple.get_predicate() + ', ' + triple.get_object())
-#     rela_list.sort()
-#     for trip in rela_list:
-#         print(trip)
-
-# my_bool_prompt_south = BoolPrompt(elbe_ground_truth)
-# user_prompt = my_bool_prompt_south.get_user_content()
-# print('Elbe: ' + str(len(user_prompt)))
-
-# ### rhine and elbe admin entities
-# # select admin entities from all_entities
-# rhine_elbe_admin_entities = all_entities[all_entities['GEN_EN'].isin(['Germany','Brandenburg', 'Mecklenburg-Western Pomerania', 'Saxony', 'Saxony-Anhalt', 'Dresden', 'Magdeburg', 'Schleswig-Holstein', 'Hamburg', 'Lower Saxony', 'Duisburg', 'Düsseldorf', 'Cologne', 'North Rhine-Westphalia', 'Rhineland-Palatinate', 'Baden-Württemberg', 'Hesse', 'Mainz', 'Wiesbaden']) ]
-
-# # get relations between admin entities using dataframe triple list generator
-# generator_df = TripleListDfGenerator(name_col='GEN_EN')
-# rhine_elbe_admin_ground_truth = generator_df.create_triple_container(rhine_elbe_admin_entities, relationships=[geopd.GeoSeries.crosses, geopd.GeoSeries.touches])
-
-# # combining triples from hand-crafted triple-lists and admin-triple-list
-# generator_set = TripleListSetGenerator()
-# rhine_elbe_ground_truth = generator_set.create_triple_container((rhine_elbe_admin_ground_truth.get_model_triples().union(rhine_triple_list.get_model_triples()).union(elbe_triple_list.get_model_triples())), relationships=[])
 
 
 

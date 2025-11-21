@@ -20,6 +20,8 @@ PROJECT_ROOT = Path().resolve()
 DATA_DIR = PROJECT_ROOT / 'data'
 
 #####################################################################################
+# to use this script you must make sure that the OUTPUT FOLDERS specified in the elicitation and evaluation function at the end of this script EXIST. If they do not exist the script will fail. You can specify your own folders if you wish.
+# in addition you must make sure that the DATA that is linked in the Readme.md in the data directory IS AVAILABLE in the data directory
 # this script creates the ground truth and elicits models of geospatial knowledge from the LLMs for the east_smal, the east, and the south case studies
 # first the ground truth data is prepared using GeoPandas
 # after this the functions from the main module are used to elicit and to evaluate models of geospatial knowledge

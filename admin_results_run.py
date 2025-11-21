@@ -145,7 +145,7 @@ elicitate_spatial_relationship_knowledge(entities=entities_selection_south, #typ
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
                                          llms= ['qwen3-235b-a22b', 'deepseek-r1', 'gemma-3-27b-it', 'claude-sonnet-4', 'gemini-2.5-flash', 'gpt-5-mini'],
                                          runs=5,
-                                         save_folder=str(DATA_DIR / 'results_3' / 'south'))
+                                         save_folder=str(DATA_DIR / 'results' / 'south'))
 
 elicitate_spatial_relationship_knowledge(entities=entities_selection_east_small, #type: ignore
                                          name_col='GEN_EN',
@@ -153,7 +153,7 @@ elicitate_spatial_relationship_knowledge(entities=entities_selection_east_small,
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
                                          llms= ['qwen3-235b-a22b', 'deepseek-r1', 'gemma-3-27b-it', 'claude-sonnet-4', 'gemini-2.5-flash', 'gpt-5-mini'],
                                          runs=5,
-                                         save_folder=str(DATA_DIR / 'results_3' / 'east_small'))
+                                         save_folder=str(DATA_DIR / 'results' / 'east_small'))
 
 # qwen3-235b-a22b produces timeout errors because it takes too long to answer cloze-prompts (and presumably BoolPrompts)
 # Therefore, I remove qwen3-235b-a22b here from the list of LLMs
@@ -163,49 +163,49 @@ elicitate_spatial_relationship_knowledge(entities=entities_selection_east, #type
                                          prompts=[BoolPrompt, ClozePrompt, TripleCreationPrompt],
                                          llms= ['deepseek-r1', 'gemma-3-27b-it', 'claude-sonnet-4', 'gemini-2.5-flash', 'gpt-5-mini'],
                                          runs=5,
-                                         save_folder=str(DATA_DIR / 'results_3' / 'east'))
+                                         save_folder=str(DATA_DIR / 'results' / 'east'))
 
 
 # evaluation with binary classification metrics
-evaluate_binary_classification(result_folder=str(DATA_DIR / 'results_3' / 'south'),
+evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'south'),
                                             eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
 
-evaluate_binary_classification(result_folder=str(DATA_DIR / 'results_3' / 'east_small'),
+evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'east_small'),
                                             eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
 
-evaluate_binary_classification(result_folder=str(DATA_DIR / 'results_3' / 'east'),
+evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'east'),
                                             eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
 
 
 # evaluation with graph comparison prompt vs. prompt
 # the following three functions produce results that were not part of the original thesis but were implemented anyways
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results_3' / 'south'),
+evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'south'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results_3' / 'east_small'),
+evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'east_small'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results_3' / 'east'),
+evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'east'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
 
 # evaluation with graph comparison LLM vs. LLM
-evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results_3' / 'south'),
+evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'south'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
-evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results_3' / 'east_small'),
+evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'east_small'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
-evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results_3' / 'east'),
+evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'east'),
                                             eval_techniques=[DeltaCon, Euclidean, Jaccard])
 
 
 # evaluation with consistency
-evaluate_consistency(result_folder=str(DATA_DIR / 'results_3' / 'south'),
+evaluate_consistency(result_folder=str(DATA_DIR / 'results' / 'south'),
                                                     eval_techniques=[ConditionalViolation])
 
-evaluate_consistency(result_folder=str(DATA_DIR / 'results_3' / 'east_small'),
+evaluate_consistency(result_folder=str(DATA_DIR / 'results' / 'east_small'),
                                                     eval_techniques=[ConditionalViolation])
 
-evaluate_consistency(result_folder=str(DATA_DIR / 'results_3' / 'east'),
+evaluate_consistency(result_folder=str(DATA_DIR / 'results' / 'east'),
                                                     eval_techniques=[ConditionalViolation])

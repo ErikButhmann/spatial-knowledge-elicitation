@@ -19,7 +19,7 @@ from src.utils.eval_utils import calc_and_save_statistics, cross_compare
 from src.utils.llm_lookup import LLM_LOOKUP
 
 
-def elicitate_spatial_relationship_knowledge(
+def elicit_spatial_relationship_knowledge(
         ground_truth: TripleList[Triple] | None = None,
         entities: geopd.GeoDataFrame | None = None,
         name_col: str = 'GEN_EN',

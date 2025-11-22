@@ -198,18 +198,12 @@ elicit_spatial_relationship_knowledge(ground_truth=elbe_ground_truth,
 
 # evaluation with binary classification
 evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'river'),
-                                            eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
-
-
-# evaluation with graph comparison prompt vs. prompt
-# the following three functions produce results that were not part of the original thesis but were implemented anyways
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'river'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
+                                            eval_techniques=[Accuracy, Precision, Recall, F1])
 
 
 # evaluation with graph comparison LLM vs. LLM
 evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'river'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
+                                            eval_techniques=[DeltaCon, Euclidean])
 
 
 # evaluation with consistency

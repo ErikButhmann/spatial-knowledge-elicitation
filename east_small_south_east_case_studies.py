@@ -170,36 +170,24 @@ elicit_spatial_relationship_knowledge(entities=entities_selection_east, #type: i
 
 # evaluation with binary classification metrics
 evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'south'),
-                                            eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
+                                            eval_techniques=[Accuracy, Precision, Recall, F1])
 
 evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'east_small'),
-                                            eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
+                                            eval_techniques=[Accuracy, Precision, Recall, F1])
 
 evaluate_binary_classification(result_folder=str(DATA_DIR / 'results' / 'east'),
-                                            eval_techniques=[Accuracy, Precision, Recall, TrueNegativeRate, FalsePositiveRate, FalseNegativeRate, F1])
-
-
-# evaluation with graph comparison prompt vs. prompt
-# the following three functions produce results that were not part of the original thesis but were implemented anyways
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'south'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
-
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'east_small'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
-
-evaluate_graph_comparison_promptvprompt(result_folder=str(DATA_DIR / 'results' / 'east'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
+                                            eval_techniques=[Accuracy, Precision, Recall, F1])
 
 
 # evaluation with graph comparison LLM vs. LLM
 evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'south'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
+                                            eval_techniques=[DeltaCon, Euclidean])
 
 evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'east_small'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
+                                            eval_techniques=[DeltaCon, Euclidean])
 
 evaluate_graph_comparison_LLMvLLM(result_folder=str(DATA_DIR / 'results' / 'east'),
-                                            eval_techniques=[DeltaCon, Euclidean, Jaccard])
+                                            eval_techniques=[DeltaCon, Euclidean])
 
 
 # evaluation with consistency

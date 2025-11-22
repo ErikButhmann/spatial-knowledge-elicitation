@@ -42,7 +42,7 @@ For a replication of this thesis one should follow these steps (on windows):
 
 - clone the repository to your local machine
 - (recommended) setup a virtual environment and activate it. This thesis used [venv](https://docs.python.org/3.12/library/venv.html#module-venv).
-- install dependencies. All dependencies are listet in [requirements.txt](requirements.txt). With pip one can simply use the following command: ``` pip install requirements.txt ```. If you use a virtual environment, make sure that the dependencies are installed in this environment.
+- install dependencies. All dependencies are listet in [requirements.txt](requirements.txt). With pip one can simply use the following command: ``` pip install -r requirements.txt ```. If you use a virtual environment, make sure that the dependencies are installed in this environment.
 - prepare your LLM-API-keys. This thesis used API-Keys of [OpenAI](https://platform.openai.com/docs/overview), [Google (Gemini)](https://ai.google.dev/) , [Anthropic](https://www.anthropic.com/), and [SAIA](https://docs.hpc.gwdg.de/services/saia/index.html). The keys have to be stored in a **.env-file** in the root folder. The file's content should looks like this:
 
     ```

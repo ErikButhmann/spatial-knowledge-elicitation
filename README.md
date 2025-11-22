@@ -53,6 +53,14 @@ For a replication of this thesis one should follow these steps (on windows):
     ```
 - (optional) if you want to reproduce this thesis with the exact same data you have to put the data that was used for this thesis in the [data](data) directory. You can find the input data as well as the results under [this link](https://datashare.tu-dresden.de/s/NRySbpAWpScm9rF).
 
+## LLM Selection
+
+New LLMs are developed rapidly.
+Therefore, the selection of LLMs used in this thesis will be outdated soon.
+If you want to use additional LLMs please refer to the modules [src/utils/llm_lookup.py](src/utils/llm_lookup.py) and [src/llm_connector/llm_api.py](src/llm_connector/llm_api.py).
+In the first you can add LLMs and adress them in the code using abbreviations instead of their full name.
+The second module might need some adjustments so that the code recognises the right API and SDK to use for the new model.
+
 ## References
 
 For a full list of references, please see the bibliography of the thesis.

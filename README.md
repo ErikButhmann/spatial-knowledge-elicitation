@@ -40,10 +40,11 @@ Furthermore, the following section provides information on how to setup your env
 
 For a replication of this thesis one should follow these steps (on windows):
 
-- clone the repository to your local machine
-- (recommended) setup a virtual environment and activate it. This thesis used [venv](https://docs.python.org/3.12/library/venv.html#module-venv).
-- install dependencies. All dependencies are listet in [requirements.txt](requirements.txt). With pip one can simply use the following command: ``` pip install -r requirements.txt ```. If you use a virtual environment, make sure that the dependencies are installed in this environment.
-- prepare your LLM-API-keys. This thesis used API-Keys of [OpenAI](https://platform.openai.com/docs/overview), [Google (Gemini)](https://ai.google.dev/) , [Anthropic](https://www.anthropic.com/), and [SAIA](https://docs.hpc.gwdg.de/services/saia/index.html). The keys have to be stored in a **.env-file** in the root folder. The file's content should looks like this:
+- Install Python 3.12.10. The code was developed using this Python version. It can work with other versions but this has not been tested.
+- Clone the repository to your local machine
+- (recommended) Setup a virtual environment and activate it. This thesis used [venv](https://docs.python.org/3.12/library/venv.html#module-venv).
+- Install dependencies. All dependencies are listet in [requirements.txt](requirements.txt). With pip one can simply use the following command: ``` pip install -r requirements.txt ```. If you use a virtual environment, make sure that the dependencies are installed in this environment.
+- Prepare your LLM-API-keys. This thesis used API-Keys of [OpenAI](https://platform.openai.com/docs/overview), [Google (Gemini)](https://ai.google.dev/) , [Anthropic](https://www.anthropic.com/), and [SAIA](https://docs.hpc.gwdg.de/services/saia/index.html). The keys have to be stored in a **.env-file** in the root folder. The file's content should looks like this:
 
     ```
     OPENAI_API_KEY= <your-openai-key>
@@ -51,7 +52,7 @@ For a replication of this thesis one should follow these steps (on windows):
     GEMINI_API_KEY= <your-gemini-key>
     ANTHROPIC_API_KEY= <your-anthropic-key>
     ```
-- (optional) if you want to reproduce this thesis with the exact same data you have to put the data that was used for this thesis in the [data](data) directory. You can find the input data as well as the results under [this link](https://datashare.tu-dresden.de/s/NRySbpAWpScm9rF).
+- (optional) If you want to reproduce this thesis with the exact same data you have to put the data that was used for this thesis in the [data](data) directory. You can find the input data as well as the results under [this link](https://datashare.tu-dresden.de/s/NRySbpAWpScm9rF).
 
 ## LLM Selection
 

@@ -3,7 +3,7 @@ import pandas as pd
 import geopandas as geopd
 
 # import main functions
-from src.main import elicit_spatial_relationship_knowledge, evaluate_binary_classification, evaluate_graph_comparison_promptvprompt, evaluate_graph_comparison_LLMvLLM, evaluate_consistency
+from src.main import elicit_spatial_relationship_knowledge, evaluate_binary_classification, evaluate_graph_comparison_LLMvLLM, evaluate_consistency
 
 # import Prompt Types
 from src.prompts.bool_prompt import BoolPrompt
@@ -11,9 +11,9 @@ from src.prompts.cloze_prompt import ClozePrompt
 from src.prompts.triple_creation_prompt import TripleCreationPrompt
 
 # import evaluation measures
-from src.evaluation.binary_classification import Accuracy, FalseNegativeRate, FalsePositiveRate, Precision, Recall, TrueNegativeRate, F1
+from src.evaluation.binary_classification import Accuracy, Precision, Recall, F1
 from src.evaluation.constraint_consistency import ConditionalViolation
-from src.evaluation.graph_similarity import DeltaCon, Euclidean, Jaccard
+from src.evaluation.graph_similarity import DeltaCon, Euclidean
 
 # path organization
 PROJECT_ROOT = Path().resolve()

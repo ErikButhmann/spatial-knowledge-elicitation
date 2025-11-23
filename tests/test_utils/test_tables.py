@@ -93,99 +93,99 @@ def eval_results_binary_classification(dummy_model_source) -> list[EvalSerializa
 @pytest.fixture
 def expected_table_accuracy_mean_overall() -> list[str]:
     return [
-        '\\begin{tabular}{lll} \n',
+        '\\begin{tabularx}{\\textwidth}{llX} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 \\\\\n',
         ' & Qwen3 235b a22b & \\textbf{0.968} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.235 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.235 \\\\\n',
         ' & Qwen3 235b a22b & 0.769 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_accuracy_precision_mean_overall() -> list[str]:
     return [
-        '\\begin{tabular}{llll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & None \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 & - \\\\\n',
         ' & Qwen3 235b a22b & \\textbf{0.968} & 0.578 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.235 & 0.987 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.235 & 0.987 \\\\\n',
         ' & Qwen3 235b a22b & 0.769 & \\textbf{0.988} \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_accuracy_precision_stdev_overall() -> list[str]:
     return [
-        '\\begin{tabular}{llllll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
         '\\toprule \n',
-        'Prompt Type & \\gls{llm} & \\multicolumn{2}{c}{Accuracy} & \\multicolumn{2}{c}{Precision} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.776 & $\\pm$ 0.012 & None & $\\pm$ None \\\\\n',
-        ' & Qwen3 235b a22b & \\textbf{0.968} & $\\pm$ 0.285 & 0.578 & $\\pm$ 0.148 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.235 & $\\pm$ 0.346 & 0.987 & $\\pm$ 0.458 \\\\\n',
-        ' & Qwen3 235b a22b & 0.769 & $\\pm$ 0.124 & \\textbf{0.988} & $\\pm$ 0.224 \\\\\n',
+        'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.776 $\\pm$ 0.012 & - $\\pm$ - \\\\\n',
+        ' & Qwen3 235b a22b & \\textbf{0.968} $\\pm$ 0.285 & 0.578 $\\pm$ 0.148 \\\\\\midrule\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.235 $\\pm$ 0.346 & 0.987 $\\pm$ 0.458 \\\\\n',
+        ' & Qwen3 235b a22b & 0.769 $\\pm$ 0.124 & \\textbf{0.988} $\\pm$ 0.224 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_accuracy_mean_within() -> list[str]:
     return [
-        '\\begin{tabular}{lll} \n',
+        '\\begin{tabularx}{\\textwidth}{llX} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & \\textbf{0.889} \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & \\textbf{0.889} \\\\\n',
         ' & Qwen3 235b a22b & 0.648 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.785 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.785 \\\\\n',
         ' & Qwen3 235b a22b & 0.433 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_accuracy_precision_mean_disjoint() -> list[str]:
     return [
-        '\\begin{tabular}{llll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & Accuracy & Precision \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.533 & 0.312 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.533 & 0.312 \\\\\n',
         ' & Qwen3 235b a22b & 0.521 & \\textbf{0.988} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & 0.25 & 0.968 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & 0.25 & 0.968 \\\\\n',
         ' & Qwen3 235b a22b & \\textbf{0.87} & 0.877 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_fpr_mean_overall() -> list[str]:
     return [
-        '\\begin{tabular}{lll} \n',
+        '\\begin{tabularx}{\\textwidth}{llX} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & \\gls{fpr} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.487 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.487 \\\\\n',
         ' & Qwen3 235b a22b & 0.784 \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.058} \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.058} \\\\\n',
         ' & Qwen3 235b a22b & 0.785 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture
 def expected_table_fpr_accuracy_mean_overall() -> list[str]:
     return [
-        '\\begin{tabular}{llll} \n',
+        '\\begin{tabularx}{\\textwidth}{llXX} \n',
         '\\toprule \n',
         'Prompt Type & \\gls{llm} & \\gls{fpr} & Accuracy \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt1} & Gpt 5-mini NT & 0.487 & 0.776 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt1} & Gpt 5-mini NT & 0.487 & 0.776 \\\\\n',
         ' & Qwen3 235b a22b & 0.784 & \\textbf{0.968} \\\\\\midrule\n',
-        '\\multirow[t]{2}{4em}{prompt2} & Gpt 5-mini NT & \\textbf{0.058} & 0.235 \\\\\n',
+        '\\multirow[t]{2}{2em}{prompt2} & Gpt 5-mini NT & \\textbf{0.058} & 0.235 \\\\\n',
         ' & Qwen3 235b a22b & 0.785 & 0.769 \\\\\n',
         '\\bottomrule\n',
-        '\\end{tabular}'
+        '\\end{tabularx}'
     ]
 
 @pytest.fixture

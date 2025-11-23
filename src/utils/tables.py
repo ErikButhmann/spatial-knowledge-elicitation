@@ -79,14 +79,14 @@ def create_binary_classification_table(root_folder: Path,
     else:
         # only one col for each metric
         col_count = 2+len(eval_technique_names)
-    table = '\\begin{{tabular}}{{{}}} \n\\toprule \n'.format('l'*col_count)
+    table = '\\begin{{tabularx}}{{\\textwidth}}{{{}}} \n\\toprule \n'.format('l'*2 + 'X'*len(eval_technique_names))
 
     # using abbreviations for long eval names
     abrr_dict = {'FalseNegativeRate': '\\gls{fnr}', 'FalsePositiveRate': '\\gls{fpr}', 'TrueNegativeRate': '\\gls{tnr}'}
 
     # adding column headers. We have to use multicolumn if we want to show mean and std_dev
     if print_std_dev:
-        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join(['\\multicolumn{2}{c}{' + abrr_dict.get(eval_name, eval_name) + '}' for eval_name in eval_technique_names]) + ' \\\\'
+        table += 'Prompt Type & \\gls{llm} & ' + ' & '.join([abrr_dict.get(eval_name, eval_name) for eval_name in eval_technique_names]) + ' \\\\'
     else:
         table += 'Prompt Type & \\gls{llm} & ' + ' & '.join([abrr_dict.get(eval_name, eval_name) for eval_name in eval_technique_names]) + ' \\\\'
 
@@ -94,7 +94,7 @@ def create_binary_classification_table(root_folder: Path,
         row_entry = ''
         if row % len(llm_names) == 0:
             # inserting multirow to avoid repeats of prompty types
-            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{4em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
+            row_entry += '\\midrule\n\\multirow[t]{{{0}}}{{2em}}{{{1}}}'.format(len(llm_names), prompt_names[row // len(llm_names)][:-6])
         else:
             row_entry += '\n'
 
@@ -105,21 +105,21 @@ def create_binary_classification_table(root_folder: Path,
         for eval in eval_technique_names:
             if row in best_value_index[eval]:
                 if print_std_dev:
-                    row_entry += '& \\textbf{{{mean}}} & $\\pm$ {std_dev} '.format(mean=data_dict[eval][row][0], std_dev=data_dict[eval][row][1])
+                    row_entry += '& \\textbf{{{mean}}} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[eval][row][0]), std_dev=replace_None(data_dict[eval][row][1]))
                 else:
-                    row_entry += '& \\textbf{{{mean}}} '.format(mean=data_dict[eval][row][0])
+                    row_entry += '& \\textbf{{{mean}}} '.format(mean=replace_None(data_dict[eval][row][0]))
             else:
                 if print_std_dev:
-                    row_entry += '& {mean} & $\\pm$ {std_dev} '.format(mean=data_dict[eval][row][0], std_dev=data_dict[eval][row][1])
+                    row_entry += '& {mean} $\\pm$ {std_dev} '.format(mean=replace_None(data_dict[eval][row][0]), std_dev=replace_None(data_dict[eval][row][1]))
                 else:
-                    row_entry += '& {mean} '.format(mean=data_dict[eval][row][0])
+                    row_entry += '& {mean} '.format(mean=replace_None(data_dict[eval][row][0]))
 
         # adding line ending
         row_entry += '\\\\'
 
         table = table + row_entry
     
-    table += '\n\\bottomrule\n\\end{tabular}'
+    table += '\n\\bottomrule\n\\end{tabularx}'
 
 
     ### write table to file

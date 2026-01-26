@@ -8,6 +8,23 @@ The main purpose of this repository is to make the master's thesis reproducible.
 However, one can use and extend the code for future research.
 If you do so, please reference this repository.
 
+## Thesis Abstract
+Large Language Models (LLMs) are frequently used to provide knowledge on diverse topics including Earth’s geography.
+In consequence, recent research examines LLMs’ geospatial knowledge and reasoning capabilites.
+However, LLMs’ geospatial knowledge of topological relationships between named real-world geospatial entities has received little attention.
+Therefore, this thesis examines LLMs’ geospatial knowledge on networks that consist of named geospatial entities as nodes and topological relationships of the Dimensionally Extended 9-Intersection Model (DE-9IM) as edges.
+    
+The conducted workflow uses four case studies and develops three prompt types (called Bool Prompt, Cloze Prompt, and Triple Creation Prompt) to elicit these networks from six LLMs.
+The LLMs’ outputs are evaluated from three different angles: comparison with a ground truth via binary classification metrics, consistency with constraints via the conditional violation metric, and similarity of different LLMs’ outputs via graph comparison measures.
+
+The results indicate that LLMs return accurate and precise but incomplete geospatial knowledge.
+Moreover, they violate consistency constraints frequently.
+In addition, the values of the graph comparison metrics show that different LLMs provide dissimilar networks.
+These findings depend on the used prompt type.
+The Cloze Prompt elicits the most performant results.
+
+The LLMs’ performance and the dissimilarity of their provided networks exemplify limitations in LLMs’ geospatial knowledge and emphasise the necessity to question geospatial information that stems from LLMs.
+
 ## Structure of this repository
 
 The code was developed in an object-oriented manner.
